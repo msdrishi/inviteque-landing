@@ -78,7 +78,7 @@ export default function RoyalHeirloomStory({
       </div>
 
       {/* 3 Cascading Polaroid Cards Overlapping & Filling the Section Naturally */}
-      <div className="relative z-10 w-full max-w-[430px] my-auto py-2 px-3">
+      <div className="relative z-10 w-full max-w-[430px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[580px] my-auto py-2 px-3">
         
         {/* Ambient Romantic Handwritten Lettering & Stamp Backdrop */}
         <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden flex flex-col justify-between py-2 px-1">

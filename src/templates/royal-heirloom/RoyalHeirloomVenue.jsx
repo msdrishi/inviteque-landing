@@ -23,14 +23,14 @@ export default function RoyalHeirloomVenue({
   const bgImg = ourVenueBgMobile || "/assets/templates/royal-heirloom/hotel-bg.webp"
 
   return (
-    <section className="relative w-full aspect-[941/1672] min-h-[100svh] flex flex-col px-6 pt-10 pb-8 bg-[#F4EDE2] border-t border-[#D5C6AC] overflow-hidden">
+    <section className="relative w-full min-h-[100svh] flex flex-col px-6 pt-10 pb-8 bg-[#F4EDE2] border-t border-[#D5C6AC] overflow-hidden">
       {/* Background architectural heritage illustration */}
       <div 
         className="absolute inset-0 z-0 pointer-events-none"
         style={{
           backgroundImage: `url(${bgImg})`,
           backgroundSize: 'cover',
-          backgroundPosition: 'center',
+          backgroundPosition: 'center bottom',
           backgroundRepeat: 'no-repeat',
         }}
       />
@@ -57,7 +57,7 @@ export default function RoyalHeirloomVenue({
         initial="hidden"
         whileInView="visible"
         viewport={{ once: false, amount: 0.15 }}
-        className="relative z-10 w-full max-w-[340px] mx-auto flex flex-col items-center text-center mt-2 sm:mt-4"
+        className="relative z-10 w-full max-w-[340px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[480px] mx-auto flex flex-col items-center text-center mt-2 sm:mt-4"
       >
         <motion.span variants={itemVariants} className="font-['Cinzel'] text-[13px] sm:text-[14px] tracking-[0.26em] uppercase text-[#8C5D38] font-bold">
           CELEBRATION VENUE

@@ -26,14 +26,14 @@ export default function PinkBlossomVenue({ data, fontStyles, sectionStyle, bgSty
       viewport={{ once: false, amount: 0.3 }}
       variants={sectionAnim}
     >
-      <img src={data.venue?.bgImage || ASSETS.venueBg} alt="Venue Background" style={bgStyle} />
+      <img src={data.venue?.bgImage || ASSETS.venueBg} alt="Venue Background" style={{ ...bgStyle, objectPosition: 'center bottom' }} />
       
       {(!data.venue?.headerOnlyVenue) && (
         <div className="relative z-10 w-full flex flex-col items-center text-center pt-10">
           <motion.p variants={fadeAnim} style={{ ...smallCaps, marginBottom: '4px', textWrap: 'balance' }}>
             {data.venue.headerSubtitle || 'WHERE WE UNITE'}
           </motion.p>
-          <motion.h2 variants={fadeAnim} style={{ ...smallCaps, fontSize: '24px', marginBottom: '8px', textWrap: 'balance' }}>
+          <motion.h2 variants={fadeAnim} style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '28px' : '24px', marginBottom: '8px', textWrap: 'balance' }}>
             {data.venue.headerTitle || 'OUR VENUE'}
           </motion.h2>
           <motion.p variants={fadeAnim} style={{ ...serif, fontSize: '16px', maxWidth: '300px', margin: '0 auto 20px', textWrap: 'balance' }}>
@@ -44,7 +44,7 @@ export default function PinkBlossomVenue({ data, fontStyles, sectionStyle, bgSty
 
       <motion.div variants={fadeAnim} style={{
         position: 'relative', zIndex: 10, textAlign: 'center',
-        maxWidth: '340px', width: '84%', marginTop: data.venue?.headerOnlyVenue ? '50px' : '20px'
+        maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '480px' : '340px', width: '84%', marginTop: data.venue?.headerOnlyVenue ? '50px' : '20px'
       }}>
         {data.venue.time ? (
           <p style={{ ...smallCaps, fontSize: '15px', color: COLORS.primary, fontWeight: 'bold', marginBottom: '10px' }}>
@@ -69,7 +69,7 @@ export default function PinkBlossomVenue({ data, fontStyles, sectionStyle, bgSty
             fontWeight: 700,
             display: 'block',
             marginBottom: '10px',
-            fontSize: '24px',
+            fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '28px' : '24px',
             letterSpacing: '0.1em',
             color: '#C8195E',
             textShadow: '0 1px 3px rgba(255,255,255,0.8)'
@@ -78,7 +78,7 @@ export default function PinkBlossomVenue({ data, fontStyles, sectionStyle, bgSty
           </h3>
           <p style={{
             fontFamily: "'Cormorant Garamond', 'Spectral', serif",
-            fontSize: '17px',
+            fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '20px' : '17px',
             color: '#2E4427',
             lineHeight: 1.75,
             fontWeight: 600,

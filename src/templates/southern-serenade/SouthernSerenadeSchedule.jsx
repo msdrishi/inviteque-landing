@@ -9,7 +9,7 @@ import {
   slowContainerAnim,
 } from './theme'
 
-export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false }) {
+export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false, isTablet = false }) {
   // Default 3 synchronized events: Haldi, Wedding, Reception
   const defaultEvents = [
     {
@@ -166,7 +166,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
           position: 'relative',
           zIndex: 10,
           width: '100%',
-          maxWidth: 430,
+          maxWidth: isTablet ? 560 : 430,
           minHeight: `${svgHeight}px`,
           margin: '0 auto',
         }}
@@ -232,14 +232,14 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
                   boxSizing: 'border-box',
                 }}
               >
-                {/* Event Milestone Item: width ~152px so curve never overlaps */}
+                {/* Event Milestone Item: wider on tablet so it fills flanks nicely */}
                 <div
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     textAlign: 'center',
-                    width: 152,
+                    width: isTablet ? 200 : 152,
                     userSelect: 'none',
                   }}
                 >
@@ -260,8 +260,8 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      width: 46,
-                      height: 46,
+                      width: isTablet ? 56 : 46,
+                      height: isTablet ? 56 : 46,
                       borderRadius: '50%',
                       background: '#FAF6EF',
                       border: `1.2px solid ${COLORS.borderGold}`,
@@ -270,7 +270,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
                     }}
                   >
                     {/* Auspicious Icon SVG: Lotus / Lamp */}
-                    <svg viewBox="0 0 24 24" width={24} height={24} fill="none">
+                    <svg viewBox="0 0 24 24" width={isTablet ? 28 : 24} height={isTablet ? 28 : 24} fill="none">
                       <path
                         d="M12 21 C12 21 6 15 4 10 C7 12 9.5 13 12 13 C14.5 13 17 12 20 10 C18 15 12 21 12 21Z"
                         fill={COLORS.primary}
@@ -284,7 +284,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
                   <div
                     style={{
                       fontFamily: FONTS.label,
-                      fontSize: '15.5px',
+                      fontSize: isTablet ? '17.5px' : '15.5px',
                       fontWeight: 700,
                       letterSpacing: '0.06em',
                       color: COLORS.primary,
@@ -299,7 +299,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
                   <h4
                     style={{
                       fontFamily: FONTS.heading,
-                      fontSize: '13.5px',
+                      fontSize: isTablet ? '16px' : '13.5px',
                       fontWeight: 600,
                       letterSpacing: '0.12em',
                       color: COLORS.secondary,
@@ -315,7 +315,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false 
                   <span
                     style={{
                       fontFamily: FONTS.label,
-                      fontSize: '11px',
+                      fontSize: isTablet ? '12.5px' : '11px',
                       letterSpacing: '0.14em',
                       textTransform: 'uppercase',
                       color: COLORS.primary,

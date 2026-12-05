@@ -188,7 +188,7 @@ function CleanPhotoCard({ photo, rotation = 0, delay = 0.1, className = '' }) {
       viewport={{ once: false, amount: 0.2 }}
       transition={{ duration: 1.3, delay, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ scale: 1.04, rotate: 0, zIndex: 40 }}
-      className={`w-[215px] sm:w-[235px] bg-[#FFFDFA] p-2.5 pb-3 rounded-2xl shadow-[0_16px_36px_rgba(122,18,40,0.13),0_3px_12px_rgba(0,0,0,0.06)] border border-[#C59A4E]/60 ring-1 ring-[#C59A4E]/25 cursor-pointer select-none relative transition-shadow ${className}`}
+      className={`w-[215px] sm:w-[235px] md:w-[255px] bg-[#FFFDFA] p-2.5 pb-3 rounded-2xl shadow-[0_16px_36px_rgba(122,18,40,0.13),0_3px_12px_rgba(0,0,0,0.06)] border border-[#C59A4E]/60 ring-1 ring-[#C59A4E]/25 cursor-pointer select-none relative transition-shadow ${className}`}
     >
       {/* Clearly visible portrait image container with generous aspect ratio */}
       <div className="w-full aspect-[4/4.9] overflow-hidden rounded-xl bg-[#EAE0D2] shadow-sm relative">
@@ -303,7 +303,7 @@ export default function RajasthaniVowsStory({
       </div>
 
       {/* ── PHOTO CARDS AREA WITH CURVY FESTOON LIGHTS IN TOP & BOTTOM AREAS ── */}
-      <div className="relative w-full max-w-[440px] min-h-[620px] my-auto pt-4 pb-6 px-2 flex flex-col justify-center">
+      <div className="relative w-full max-w-[440px] md:max-w-[580px] min-h-[620px] my-auto pt-4 pb-6 px-2 flex flex-col justify-center">
         {/* 1. Curvy Festoon Lights — Top area and Bottom area behind cards (z-[2]) */}
         <CurvyFestoonFairyLights />
 

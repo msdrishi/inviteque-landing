@@ -9,7 +9,7 @@ import {
   slowContainerAnim,
 } from './theme.jsx'
 
-export default function SouthernSerenadeEventSection({ event, isDesktop = false }) {
+export default function SouthernSerenadeEventSection({ event, isDesktop = false, isTablet = false }) {
   if (!event) return null
 
   return (
@@ -26,10 +26,10 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
         justifyContent: 'flex-start',
         overflow: 'hidden',
         // Text kept strictly in the top-to-middle area, leaving bottom artwork completely clear
-        paddingTop: isDesktop ? '11svh' : '9.5svh',
-        paddingBottom: isDesktop ? '38svh' : '36svh',
-        paddingLeft: 20,
-        paddingRight: 20,
+        paddingTop: isDesktop ? '11svh' : (isTablet ? '9svh' : '9.5svh'),
+        paddingBottom: isDesktop ? '38svh' : (isTablet ? '42svh' : '36svh'),
+        paddingLeft: isTablet ? 32 : 20,
+        paddingRight: isTablet ? 32 : 20,
         boxSizing: 'border-box',
       }}
     >
@@ -44,7 +44,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition: 'center bottom',
           zIndex: 0,
         }}
         loading="lazy"
@@ -59,7 +59,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
         style={{
           position: 'relative',
           zIndex: 10,
-          maxWidth: isDesktop ? 540 : 380,
+          maxWidth: isDesktop ? 540 : (isTablet ? 540 : 380),
           width: '100%',
           textAlign: 'center',
           display: 'flex',
@@ -72,7 +72,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.heading,
-            fontSize: isDesktop ? '2.3rem' : '1.85rem',
+            fontSize: isDesktop ? '2.3rem' : (isTablet ? '2.45rem' : '1.85rem'),
             color: COLORS.primary,
             margin: '0 0 6px 0',
             letterSpacing: '0.04em',
@@ -85,7 +85,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
 
         {/* 2. Winged Lotus Divider */}
         <motion.div variants={slowLineAnim} style={{ marginBottom: 10 }}>
-          <LotusDivider color={COLORS.gold} width={130} />
+          <LotusDivider color={COLORS.gold} width={isTablet ? 160 : 130} />
         </motion.div>
 
         {/* 3. Date (and Time only if present in data) */}
@@ -103,7 +103,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
           <span
             style={{
               fontFamily: FONTS.label,
-              fontSize: isDesktop ? '13px' : '12px',
+              fontSize: isDesktop ? '13px' : (isTablet ? '14px' : '12px'),
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
               color: COLORS.primary,
@@ -118,7 +118,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
               <span
                 style={{
                   fontFamily: FONTS.label,
-                  fontSize: isDesktop ? '12px' : '11px',
+                  fontSize: isDesktop ? '12px' : (isTablet ? '13.5px' : '11px'),
                   letterSpacing: '0.14em',
                   textTransform: 'uppercase',
                   color: COLORS.secondary,
@@ -136,7 +136,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
           <p
             style={{
               fontFamily: FONTS.heading,
-              fontSize: isDesktop ? '1.25rem' : '1.15rem',
+              fontSize: isDesktop ? '1.25rem' : (isTablet ? '1.4rem' : '1.15rem'),
               color: COLORS.primary,
               margin: '0 0 2px 0',
               fontWeight: 600,
@@ -153,7 +153,7 @@ export default function SouthernSerenadeEventSection({ event, isDesktop = false 
             variants={slowLineAnim}
             style={{
               fontFamily: FONTS.body,
-              fontSize: isDesktop ? '17px' : '15.5px',
+              fontSize: isDesktop ? '17px' : (isTablet ? '18.5px' : '15.5px'),
               lineHeight: 1.55,
               color: COLORS.darkText,
               margin: '4px auto 14px auto',

@@ -261,8 +261,9 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
     setHasOpened(true)
   }
 
-  const isDesktop = windowWidth > 1024
-  const isTablet = windowWidth > 600 && windowWidth <= 1024
+  const isLandscape = typeof window !== 'undefined' && window.innerHeight < windowWidth * 0.85
+  const isDesktop = false
+  const isTablet = windowWidth >= 600 && windowWidth <= 1024 && !isLandscape
 
   const fontStyles = getFontStyles(isDesktop, isTablet)
 
@@ -322,7 +323,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
   }
 
   const Watermark = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-[100] opacity-[0.25] select-none">
+    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.25] select-none">
       {['10%', '50%', '90%'].map(top => (
         <span
           key={top}
@@ -349,7 +350,8 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
   ) : null
 
   return (
-    <div className="w-full overflow-x-hidden relative" style={{ backgroundColor: COLORS.ivory }}>
+    <div className="w-full min-h-[100svh] flex justify-center overflow-x-hidden relative" style={{ backgroundColor: '#F3E5EC' }}>
+      <div className="w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] shadow-[0_0_60px_rgba(80,20,45,0.12)] overflow-x-hidden relative" style={{ backgroundColor: COLORS.ivory }}>
       <Watermark />
       <PreviewNav />
       
@@ -551,6 +553,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
           }} 
         />
       )}
+      </div>
     </div>
   )
 }

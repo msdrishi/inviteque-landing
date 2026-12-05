@@ -239,7 +239,7 @@ export default function ParchmentRevealWithThread({ children, ornamentImage = nu
         )}
 
         {/* ═══ Parchment Container ═══ */}
-        <div className="relative w-[90%] max-w-[440px] flex flex-col items-center justify-center pointer-events-auto">
+        <div className="relative w-[90%] max-w-[440px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[560px] flex flex-col items-center justify-center pointer-events-auto">
 
           {/* ═══ Top Roller ═══ */}
           <motion.div

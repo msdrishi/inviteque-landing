@@ -23,7 +23,7 @@ export default function RajasthaniVowsVenue({
   bgImageMobile,
   isDesktop = false,
 }) {
-  const isTablet = typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024
+  const isTablet = typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85
 
   const bgSrc = isDesktop
     ? (data.bgImageDesktop || bgImageDesktop || "/assets/templates/rajestani-vows/venue-mobile.webp")
@@ -70,7 +70,7 @@ export default function RajasthaniVowsVenue({
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition: 'center bottom',
           zIndex: 0,
         }}
         loading="lazy"
@@ -90,7 +90,7 @@ export default function RajasthaniVowsVenue({
           alignItems: 'center',
           textAlign: 'center',
           width: '100%',
-          maxWidth: isDesktop ? 600 : (isTablet ? 500 : 380),
+          maxWidth: isDesktop ? 600 : (isTablet ? 540 : 380),
         }}
       >
         {/* Consistent Section Header */}
@@ -105,7 +105,7 @@ export default function RajasthaniVowsVenue({
             variants={lineAnim}
             style={{
               fontFamily: "'Cinzel', serif",
-              fontSize: isDesktop ? '20px' : (isTablet ? '22px' : '17px'),
+              fontSize: isDesktop ? '20px' : (isTablet ? '24px' : '17px'),
               fontWeight: 700,
               textTransform: 'uppercase',
               color: '#7A1228',
@@ -129,7 +129,7 @@ export default function RajasthaniVowsVenue({
                 style={{
                   fontFamily: "'Cinzel', serif",
                   fontWeight: 600,
-                  fontSize: isDesktop ? '12px' : (isTablet ? '13px' : '11px'),
+                  fontSize: isDesktop ? '12px' : (isTablet ? '14px' : '11px'),
                   color: '#8A1D33',
                   margin: 0,
                   lineHeight: 1.45,

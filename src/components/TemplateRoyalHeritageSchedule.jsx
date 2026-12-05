@@ -88,7 +88,7 @@ export default function TemplateRoyalHeritageSchedule({ scheduleItems, weddingDa
         </motion.h2>
       </div>
 
-      <div className="relative z-10 w-full max-w-[420px] my-auto py-4" style={{ minHeight: `${svgHeight}px` }}>
+      <div className="relative z-10 w-full max-w-[420px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[580px] my-auto py-4" style={{ minHeight: `${svgHeight}px` }}>
         <svg viewBox={`0 0 400 ${svgHeight}`} className="absolute inset-0 w-full h-full pointer-events-none z-0" fill="none" preserveAspectRatio="none">
           <defs>
             <linearGradient id="scheduleCurve" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -116,7 +116,7 @@ export default function TemplateRoyalHeritageSchedule({ scheduleItems, weddingDa
                 style={{ minHeight: `${itemRowHeight}px` }}
                 className={`relative flex items-center w-full ${isLeft ? 'justify-start pl-1 sm:pl-2' : 'justify-end pr-1 sm:pr-2'}`}
               >
-                <div className="flex flex-col items-center text-center w-[138px] sm:w-[148px] select-none">
+                <div className="flex flex-col items-center text-center w-[138px] sm:w-[148px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:w-[200px] select-none">
                   <motion.div 
                     animate={{ y: [0, -4, 0], rotate: isLeft ? [-2, 2, -2] : [2, -2, 2] }}
                     transition={{ duration: 3.2 + (idx % 3) * 0.4, repeat: Infinity, ease: "easeInOut", delay: idx * 0.3 }}

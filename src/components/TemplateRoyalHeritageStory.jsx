@@ -46,7 +46,7 @@ export default function TemplateRoyalHeritageStory({ data, fontStyles, sectionSt
         </motion.div>
       </div>
 
-      <div className="relative z-10 w-full max-w-[430px] my-auto py-2 px-3">
+      <div className="relative z-10 w-full max-w-[430px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[580px] my-auto py-2 px-3">
         
         {/* Ambient Romantic Handwritten Lettering Background */}
         <div className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden flex flex-col justify-between py-2 px-1">
@@ -73,7 +73,7 @@ export default function TemplateRoyalHeritageStory({ data, fontStyles, sectionSt
                 viewport={{ once: false, amount: 0.2 }}
                 transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ scale: 1.04, rotate: 0, zIndex: 40 }}
-                className="w-[195px] sm:w-[215px] bg-[#F9F5EC] p-2.5 pb-4 rounded-[4px] shadow-xl border border-[rgba(138,32,42,0.3)] cursor-pointer select-none transition-shadow relative"
+                className="w-[195px] sm:w-[215px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:w-[245px] bg-[#F9F5EC] p-2.5 pb-4 rounded-[4px] shadow-xl border border-[rgba(138,32,42,0.3)] cursor-pointer select-none transition-shadow relative"
               >
                 <div className="w-full aspect-[4/4.3] overflow-hidden rounded-[2px] bg-[#E8DDD0]">
                   <img src={storyPhotos[0]} alt="Moment 1" className="w-full h-full object-cover select-none pointer-events-none" />
@@ -95,7 +95,7 @@ export default function TemplateRoyalHeritageStory({ data, fontStyles, sectionSt
                 viewport={{ once: false, amount: 0.2 }}
                 transition={{ duration: 1.4, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ scale: 1.04, rotate: 0, zIndex: 40 }}
-                className="w-[200px] sm:w-[220px] bg-[#F9F5EC] p-2.5 pb-4 rounded-[4px] shadow-xl border border-[rgba(138,32,42,0.3)] cursor-pointer select-none transition-shadow relative"
+                className="w-[200px] sm:w-[220px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:w-[250px] bg-[#F9F5EC] p-2.5 pb-4 rounded-[4px] shadow-xl border border-[rgba(138,32,42,0.3)] cursor-pointer select-none transition-shadow relative"
               >
                 <div className="w-full aspect-[4/4.3] overflow-hidden rounded-[2px] bg-[#E8DDD0]">
                   <img src={storyPhotos[1]} alt="Moment 2" className="w-full h-full object-cover select-none pointer-events-none" />
@@ -117,7 +117,7 @@ export default function TemplateRoyalHeritageStory({ data, fontStyles, sectionSt
                 viewport={{ once: false, amount: 0.2 }}
                 transition={{ duration: 1.4, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ scale: 1.04, rotate: 0, zIndex: 40 }}
-                className="w-[195px] sm:w-[215px] bg-[#F9F5EC] p-2.5 pb-4 rounded-[4px] shadow-xl border border-[rgba(138,32,42,0.3)] cursor-pointer select-none transition-shadow relative"
+                className="w-[195px] sm:w-[215px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:w-[245px] bg-[#F9F5EC] p-2.5 pb-4 rounded-[4px] shadow-xl border border-[rgba(138,32,42,0.3)] cursor-pointer select-none transition-shadow relative"
               >
                 <div className="w-full aspect-[4/4.3] overflow-hidden rounded-[2px] bg-[#E8DDD0]">
                   <img src={storyPhotos[2]} alt="Moment 3" className="w-full h-full object-cover select-none pointer-events-none" />

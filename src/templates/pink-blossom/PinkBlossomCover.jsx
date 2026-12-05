@@ -26,10 +26,10 @@ export default function PinkBlossomCover({
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] } }}
           style={{ pointerEvents: hasOpened ? 'none' : 'auto' }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A0A12] max-w-[480px] md:max-w-[820px] mx-auto overflow-hidden cursor-pointer select-none"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A0A12] overflow-hidden cursor-pointer select-none"
           onClick={handleOpenCover}
         >
-          <div className="w-full h-full relative overflow-hidden">
+          <div className="w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] h-full relative overflow-hidden">
             {/* Always mounted video element for immediate playback */}
             <video
               ref={videoRef}
@@ -42,7 +42,7 @@ export default function PinkBlossomCover({
               controls={false}
               onTimeUpdate={handleTimeUpdate}
               onEnded={handleVideoEnded}
-              className="w-full h-full object-cover select-none pointer-events-none scale-[1.04]"
+              className="w-full h-full object-cover select-none pointer-events-none scale-[1.01]"
             />
 
             {/* Floating star decorations (only visible prior to tap) */}

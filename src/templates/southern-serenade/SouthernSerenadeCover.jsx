@@ -36,8 +36,8 @@ export default function SouthernSerenadeCover({
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#EBDCB9] overflow-hidden cursor-pointer select-none"
           onClick={handleOpenCover}
         >
-          {/* Centered Phone / Mobile Frame */}
-          <div className="relative w-full max-w-[440px] h-full overflow-hidden shadow-[0_0_80px_rgba(40,10,15,0.25)] flex items-center justify-center bg-[#1A050A]">
+          {/* Centered Phone / Tablet Frame */}
+          <div className="relative w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] h-full overflow-hidden shadow-[0_0_80px_rgba(40,10,15,0.25)] flex items-center justify-center bg-[#1A050A]">
             {/* Always mounted video element for immediate playback */}
             <video
               ref={videoRef}
@@ -113,7 +113,7 @@ export default function SouthernSerenadeCover({
                     className="flex flex-col items-center gap-2"
                   >
                     <div
-                      className="flex items-center gap-2 px-6 py-2.5 rounded-full shadow-[0_8px_24px_rgba(115,25,36,0.22)]"
+                      className="flex items-center gap-2 px-6 py-2.5 md:px-8 md:py-3.5 rounded-full shadow-[0_8px_24px_rgba(115,25,36,0.22)]"
                       style={{
                         background: 'linear-gradient(135deg, #ECC876 0%, #C5A059 50%, #99742A 100%)',
                         border: '1.5px solid #FFF5DB',
@@ -121,7 +121,7 @@ export default function SouthernSerenadeCover({
                       }}
                     >
                       <span
-                        className="text-[11.5px] sm:text-[12.5px] tracking-[0.28em] font-bold uppercase select-none leading-none"
+                        className="text-[11.5px] sm:text-[12.5px] md:text-[14px] tracking-[0.28em] font-bold uppercase select-none leading-none"
                         style={{
                           fontFamily: FONTS.label,
                           color: '#3B050D',

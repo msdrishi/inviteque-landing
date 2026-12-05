@@ -232,8 +232,10 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
     setHasTriggeredHeroText(true)
   }
 
-  const isDesktop = windowWidth > 1024
-  const isTablet = windowWidth > 600 && windowWidth <= 1024
+  const isLandscape = typeof window !== 'undefined' && window.innerHeight < windowWidth * 0.85
+  const isDesktop = false
+  const isTablet = windowWidth >= 600 && windowWidth <= 1024 && !isLandscape
+
 
   const fontStyles = {
     cursive: {
@@ -242,13 +244,13 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
       fontWeight: 'normal',
       lineHeight: 1.15,
       textShadow: '0 1px 2px rgba(255,255,255,0.4)',
-      fontSize: isDesktop ? '80px' : (isTablet ? '90px' : '65px'),
+      fontSize: isDesktop ? '80px' : (isTablet ? '78px' : '65px'),
       margin: 0
     },
     serif: {
       fontFamily: "'Cormorant Garamond', serif",
       color: '#4A3E20',
-      fontSize: isDesktop ? '18px' : '15px',
+      fontSize: isDesktop ? '18px' : (isTablet ? '17px' : '15px'),
       lineHeight: 1.6,
       textShadow: '0 1px 2px rgba(255,255,255,0.4)',
     },
@@ -257,7 +259,7 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
       color: '#8A202A',
       textTransform: 'uppercase',
       letterSpacing: '0.2em',
-      fontSize: isDesktop ? '14px' : (isTablet ? '16px' : '11px'),
+      fontSize: isDesktop ? '14px' : (isTablet ? '15px' : '11px'),
       fontWeight: '600',
       textShadow: '0 1px 2px rgba(255,255,255,0.4)',
     }
@@ -342,7 +344,7 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
   }
 
   const Watermark = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-[100] opacity-[0.25] select-none">
+    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.25] select-none">
       {['10%', '50%', '90%'].map(top => (
         <span
           key={top}
@@ -369,7 +371,8 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
   ) : null
 
   return (
-    <div className="w-full bg-[#F9F5EC] overflow-x-hidden relative">
+    <div className="w-full min-h-[100svh] bg-[#EFE7D6] flex justify-center overflow-x-hidden relative">
+      <div className="w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] bg-[#F9F5EC] shadow-[0_0_60px_rgba(60,40,20,0.12)] overflow-x-hidden relative">
       <Watermark />
       <PreviewNav />
       
@@ -466,6 +469,7 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
           border: 'rgba(249, 245, 236, 0.2)'
         }} 
       />
+      </div>
     </div>
   )
 }

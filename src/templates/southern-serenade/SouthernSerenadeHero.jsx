@@ -12,23 +12,25 @@ import {
   slowContainerAnim,
 } from './theme'
 
-export default function SouthernSerenadeHero({ data = {}, isDesktop = false, hasOpened = true }) {
+export default function SouthernSerenadeHero({ data = {}, isDesktop = false, isTablet: isTabletProp, hasOpened = true }) {
   const { scrollY } = useScroll()
   const rawY = useTransform(scrollY, [0, 800], ['0%', '-4%'])
   const bgY = useSpring(rawY, { stiffness: 55, damping: 18 })
 
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== 'undefined' ? window.innerWidth : 768
-  )
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 768,
+    height: typeof window !== 'undefined' ? window.innerHeight : 1024,
+  }))
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth)
+    const handleResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight })
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Frame is strictly mobile sized (max-w-[440px])
-  const isTablet = false
+  const isTablet = isTabletProp !== undefined
+    ? isTabletProp
+    : (!isDesktop && viewport.width >= 600 && viewport.width <= 1024 && viewport.height >= viewport.width * 0.85)
 
   // Fallback defaults matching the template
   const groomName = data.groomName || 'Abhishek'
@@ -83,8 +85,8 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
         alignItems: 'center',
         textAlign: 'center',
         // Carefully measured: begins below the feet illustration and flower petals
-        paddingTop: isDesktop ? '44vh' : 'clamp(340px, 44svh, 430px)',
-        paddingBottom: isDesktop ? '32px' : '18px',
+        paddingTop: isDesktop ? '44vh' : (isTablet ? '51svh' : 'clamp(340px, 44svh, 430px)'),
+        paddingBottom: isDesktop ? '32px' : (isTablet ? '28px' : '18px'),
         paddingLeft: isTablet ? 32 : 16,
         paddingRight: isTablet ? 32 : 16,
         boxSizing: 'border-box',
@@ -97,7 +99,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
           position: 'absolute',
           inset: 0,
           zIndex: 0,
-          scale: isDesktop ? 1.18 : (isTablet ? 1.05 : 1.10),
+          scale: isDesktop ? 1.18 : (isTablet ? 1.03 : 1.10),
           transformOrigin: 'center top',
           y: bgY,
         }}
@@ -168,7 +170,9 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
             fontFamily: FONTS.heading,
             fontSize: isDesktop
               ? `calc(clamp(2.4rem, 4.0vw, 3.2rem) * ${groomScale})`
-              : `calc(clamp(2.1rem, 7.6vw, 2.75rem) * ${groomScale})`,
+              : (isTablet
+                  ? `calc(clamp(2.5rem, 5.2vw, 3.6rem) * ${groomScale})`
+                  : `calc(clamp(2.1rem, 7.6vw, 2.75rem) * ${groomScale})`),
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: COLORS.primary,
@@ -243,7 +247,9 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
             fontFamily: FONTS.heading,
             fontSize: isDesktop
               ? `calc(clamp(2.4rem, 4.0vw, 3.2rem) * ${brideScale})`
-              : `calc(clamp(2.1rem, 7.6vw, 2.75rem) * ${brideScale})`,
+              : (isTablet
+                  ? `calc(clamp(2.5rem, 5.2vw, 3.6rem) * ${brideScale})`
+                  : `calc(clamp(2.1rem, 7.6vw, 2.75rem) * ${brideScale})`),
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
             color: COLORS.primary,
@@ -321,7 +327,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
           <span
             style={{
               fontFamily: FONTS.label,
-              fontSize: isDesktop ? '11.5px' : '10.5px',
+              fontSize: isDesktop ? '11.5px' : (isTablet ? '13px' : '10.5px'),
               letterSpacing: '0.32em',
               textTransform: 'uppercase',
               color: COLORS.secondary,
@@ -339,7 +345,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
               alignItems: 'center',
               justifyContent: 'center',
               width: '100%',
-              gap: 12,
+              gap: isTablet ? 16 : 12,
             }}
           >
             {/* Left: Day of Week */}
@@ -348,7 +354,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
                 flex: 1,
                 textAlign: 'right',
                 fontFamily: FONTS.label,
-                fontSize: isDesktop ? '12px' : '11px',
+                fontSize: isDesktop ? '12px' : (isTablet ? '13.5px' : '11px'),
                 letterSpacing: '0.18em',
                 textTransform: 'uppercase',
                 color: COLORS.primary,
@@ -362,7 +368,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
             <span
               style={{
                 width: 1,
-                height: 20,
+                height: isTablet ? 26 : 20,
                 background: COLORS.gold,
                 opacity: 0.65,
               }}
@@ -372,7 +378,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
             <span
               style={{
                 fontFamily: FONTS.heading,
-                fontSize: isDesktop ? '2.5rem' : '2.15rem',
+                fontSize: isDesktop ? '2.5rem' : (isTablet ? '2.85rem' : '2.15rem'),
                 color: COLORS.primary,
                 fontWeight: 700,
                 lineHeight: 1,
@@ -386,7 +392,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
             <span
               style={{
                 width: 1,
-                height: 20,
+                height: isTablet ? 26 : 20,
                 background: COLORS.gold,
                 opacity: 0.65,
               }}
@@ -398,7 +404,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
                 flex: 1,
                 textAlign: 'left',
                 fontFamily: FONTS.label,
-                fontSize: isDesktop ? '12px' : '11px',
+                fontSize: isDesktop ? '12px' : (isTablet ? '13.5px' : '11px'),
                 letterSpacing: '0.18em',
                 textTransform: 'uppercase',
                 color: COLORS.primary,
@@ -414,7 +420,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
             <span
               style={{
                 fontFamily: FONTS.body,
-                fontSize: isDesktop ? '14px' : '13px',
+                fontSize: isDesktop ? '14px' : (isTablet ? '15.5px' : '13px'),
                 letterSpacing: '0.16em',
                 textTransform: 'uppercase',
                 color: COLORS.secondary,
@@ -440,12 +446,12 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
           }}
         >
           <div style={{ marginBottom: 2 }}>
-            <PinIcon size={14} color={COLORS.secondary} />
+            <PinIcon size={isTablet ? 16 : 14} color={COLORS.secondary} />
           </div>
           <p
             style={{
               fontFamily: FONTS.heading,
-              fontSize: isDesktop ? '1.2rem' : '1.1rem',
+              fontSize: isDesktop ? '1.2rem' : (isTablet ? '1.35rem' : '1.1rem'),
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
               color: COLORS.primary,
@@ -459,7 +465,7 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, has
           <p
             style={{
               fontFamily: FONTS.label,
-              fontSize: isDesktop ? '10.5px' : '10px',
+              fontSize: isDesktop ? '10.5px' : (isTablet ? '12px' : '10px'),
               letterSpacing: '0.18em',
               textTransform: 'uppercase',
               color: COLORS.secondary,

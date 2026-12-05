@@ -111,7 +111,7 @@ export default function RajasthaniVowsSchedule({
       {/* Dynamic S-Curve Timeline Container */}
       {n > 0 && (
         <div
-          className="relative z-10 w-full max-w-[420px] my-auto py-4"
+          className="relative z-10 w-full max-w-[420px] md:max-w-[580px] my-auto py-4"
           style={{ minHeight: `${svgHeight}px` }}
         >
           {/* S-Curve SVG */}
@@ -204,7 +204,7 @@ export default function RajasthaniVowsSchedule({
                     )}
 
                     {/* 2. BANNER FOR ONLY TEXT CONTENT — Staggered line by line */}
-                    <div className="w-[158px] sm:w-[172px] px-3.5 py-2.5 rounded-xl bg-[#FAF5EB]/95 border border-[#C59A4E]/60 shadow-[0_8px_20px_rgba(122,18,40,0.09)] backdrop-blur-sm flex flex-col items-center text-center group-hover:shadow-[0_10px_26px_rgba(122,18,40,0.14)] transition-shadow">
+                    <div className="w-[158px] sm:w-[172px] md:w-[220px] px-3.5 py-2.5 rounded-xl bg-[#FAF5EB]/95 border border-[#C59A4E]/60 shadow-[0_8px_20px_rgba(122,18,40,0.09)] backdrop-blur-sm flex flex-col items-center text-center group-hover:shadow-[0_10px_26px_rgba(122,18,40,0.14)] transition-shadow">
                       {/* Time — Line 1 */}
                       {ev.time && (
                         <motion.span

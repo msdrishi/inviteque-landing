@@ -125,7 +125,7 @@ export default function RoyalHeirloomSchedule({ scheduleItems, weddingDate, wedd
 
       {/* Dynamic S-Curve Timeline Container */}
       <div 
-        className="relative z-10 w-full max-w-[420px] my-auto py-4"
+        className="relative z-10 w-full max-w-[420px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[580px] my-auto py-4"
         style={{ minHeight: `${svgHeight}px` }}
       >
         {/* Dynamic S-Curve SVG: Auto-adjusts with number of events and never overlaps cards */}
@@ -176,7 +176,7 @@ export default function RoyalHeirloomSchedule({ scheduleItems, weddingDate, wedd
                 }`}
               >
                 {/* Event Card: max width 145px with generous margin so curve never touches */}
-                <div className="flex flex-col items-center text-center w-[138px] sm:w-[148px] select-none">
+                <div className="flex flex-col items-center text-center w-[138px] sm:w-[148px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:w-[200px] select-none">
                   
                   {/* Floating Micro-Animated Icon Badge */}
                   <motion.div 

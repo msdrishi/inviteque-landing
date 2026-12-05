@@ -405,7 +405,7 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
 
   // ── Watermark ─────────────────────────────────────────────────
   const Watermark = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-[100] opacity-[0.30] select-none">
+    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.30] select-none">
       {['8%', '50%', '92%'].map(top => (
         <span
           key={top}
@@ -435,7 +435,7 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
   return (
     <div className="relative min-h-screen bg-[#181311] text-[#4A3326] flex justify-center selection:bg-[#E8C29D]/40">
       {/* Mobile/Tablet Screen Constraint Wrapper with exact requested #ECE3D1 background */}
-      <main className="relative w-full max-w-[480px] md:max-w-[820px] mx-auto bg-[#ECE3D1] shadow-[0_0_80px_rgba(0,0,0,0.7)] overflow-hidden flex flex-col">
+      <main className="relative w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] mx-auto bg-[#ECE3D1] shadow-[0_0_80px_rgba(0,0,0,0.7)] overflow-hidden flex flex-col">
 
         <Watermark />
         <PreviewNav />

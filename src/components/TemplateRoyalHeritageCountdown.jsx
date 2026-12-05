@@ -117,18 +117,18 @@ export default function TemplateRoyalHeritageCountdown({ data, fontStyles, secti
       viewport={{ once: true, amount: 0.3 }}
       variants={sectionAnim}
     >
-      <img src={countdownBg} alt="Countdown Background" style={bgStyle} />
+      <img src={countdownBg} alt="Countdown Background" style={{ ...bgStyle, objectPosition: 'center bottom' }} />
       <FallingRoyalFlowers />
-      <motion.div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: '-15vh' }}>
+      <motion.div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '-8vh' : '-15vh' }}>
         <motion.div variants={fadeAnim} style={{ textAlign: 'center', marginBottom: '35px' }}>
-          <h2 style={{ ...smallCaps, fontSize: '20px', letterSpacing: '0.25em', margin: 0, color: '#8A202A', lineHeight: 1.4 }}>
+          <h2 style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '25px' : '20px', letterSpacing: '0.25em', margin: 0, color: '#8A202A', lineHeight: 1.4 }}>
             THE COUNTDOWN
           </h2>
-          <h2 style={{ ...smallCaps, fontSize: '20px', letterSpacing: '0.25em', margin: 0, color: '#8A202A', lineHeight: 1.4 }}>
+          <h2 style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '25px' : '20px', letterSpacing: '0.25em', margin: 0, color: '#8A202A', lineHeight: 1.4 }}>
             BEGINS
           </h2>
         </motion.div>
-      <motion.div variants={fadeAnim} style={{ display: 'flex', gap: '24px', justifyContent: 'center' }}>
+      <motion.div variants={fadeAnim} style={{ display: 'flex', gap: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '36px' : '24px', justifyContent: 'center' }}>
          {[
            { label: 'DAYS', value: timeLeft.days }, 
            { label: 'HOURS', value: timeLeft.hours }, 
@@ -136,10 +136,10 @@ export default function TemplateRoyalHeritageCountdown({ data, fontStyles, secti
            { label: 'SECS', value: timeLeft.seconds }
          ].map((item, idx) => (
            <div key={idx} style={{ textAlign: 'center', minWidth: '45px' }}>
-             <div style={{ ...serif, fontSize: '38px', color: '#8A202A', fontWeight: 'bold', lineHeight: 1 }}>
+             <div style={{ ...serif, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '48px' : '38px', color: '#8A202A', fontWeight: 'bold', lineHeight: 1 }}>
                {String(item.value).padStart(2, '0')}
              </div>
-             <div style={{ ...smallCaps, fontSize: '9px', marginTop: '10px', color: '#8A202A', letterSpacing: '0.15em', fontWeight: 'bold' }}>{item.label}</div>
+             <div style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '11.5px' : '9px', marginTop: '10px', color: '#8A202A', letterSpacing: '0.15em', fontWeight: 'bold' }}>{item.label}</div>
            </div>
          ))}
       </motion.div>

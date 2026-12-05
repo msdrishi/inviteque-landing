@@ -75,7 +75,7 @@ export default function RoyalHeirloomStoryText({ brideName, groomName, welcomeMe
       <div className="relative z-10 w-full flex flex-col items-center mt-3 flex-1 mb-8">
         
         {/* The Printer Machine Body (Matches reference image style: outer frame + inner deep hole) */}
-        <div className="relative z-10 w-full max-w-[350px] bg-gradient-to-b from-[#8C5D38] to-[#6B401D] pt-3 pb-2 px-3 rounded-md shadow-[0_6px_12px_rgba(40,20,10,0.2)] border-t border-[#A87442]">
+        <div className="relative z-10 w-full max-w-[350px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[480px] bg-gradient-to-b from-[#8C5D38] to-[#6B401D] pt-3 pb-2 px-3 rounded-md shadow-[0_6px_12px_rgba(40,20,10,0.2)] border-t border-[#A87442]">
           {/* Inner dark hole where paper comes out */}
           <div className="relative w-full h-[14px] bg-[#150A03] rounded-sm shadow-[inset_0_5px_8px_rgba(0,0,0,0.95)]" />
           
@@ -88,7 +88,7 @@ export default function RoyalHeirloomStoryText({ brideName, groomName, welcomeMe
         </div>
 
         {/* Stationary Cast Shadow (Simulates the shadow cast by the top lip of the hole onto the paper) */}
-        <div className="absolute top-[12px] w-full max-w-[310px] h-[12px] bg-gradient-to-b from-[#0a0502]/90 to-transparent z-30 pointer-events-none" />
+        <div className="absolute top-[12px] w-full max-w-[310px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[430px] h-[12px] bg-gradient-to-b from-[#0a0502]/90 to-transparent z-30 pointer-events-none" />
 
         {/* The Output Area */}
         <motion.div 
@@ -97,7 +97,7 @@ export default function RoyalHeirloomStoryText({ brideName, groomName, welcomeMe
           viewport={{ once: false, amount: 0.1 }}
           // Paper wrapper is narrower (310px) than the frame (350px).
           // Tucked precisely to align with the top edge of the hole: pb-2 (8px) + hole (14px) = 22px
-          className="relative z-20 w-full max-w-[310px] -mt-[22px]"
+          className="relative z-20 w-full max-w-[310px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[430px] -mt-[22px]"
           // clipPath cuts off exactly at the top edge, masking the paper "inside" the machine,
           // while allowing the drop shadow to spill out on the sides and bottom.
           style={{ minHeight: '400px', clipPath: 'polygon(-30% 0%, 130% 0%, 130% 150%, -30% 150%)' }}

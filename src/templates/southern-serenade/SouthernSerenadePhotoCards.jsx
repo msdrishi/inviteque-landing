@@ -65,6 +65,7 @@ export default function SouthernSerenadePhotoCards({
   brideName = 'Anaya',
   photos = [],
   isDesktop = false,
+  isTablet = false,
 }) {
   const containerRef = useRef(null)
 
@@ -221,8 +222,8 @@ export default function SouthernSerenadePhotoCards({
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: isDesktop ? '1060px' : '440px',
-          padding: '0 20px',
+          maxWidth: isDesktop ? '1060px' : (isTablet ? '600px' : '440px'),
+          padding: isTablet ? '0 32px' : '0 20px',
           display: 'flex',
           flexDirection: isDesktop ? 'row' : 'column',
           justifyContent: isDesktop ? 'space-around' : 'center',

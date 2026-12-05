@@ -189,6 +189,19 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
 
   const customEvents = activeData?.customEvents || savedData?.customEvents || null
 
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 768,
+    height: typeof window !== 'undefined' ? window.innerHeight : 1024,
+  }))
+
+  useEffect(() => {
+    const handleResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight })
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
+  const isTablet = viewport.width >= 600 && viewport.width <= 1024 && viewport.height >= viewport.width * 0.85
+
   // ── Envelope Opening & Audio State (Midnight Waltz Architecture) ──
   const [hasOpened, setHasOpened] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -287,7 +300,7 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
   const effectiveShowWatermark = savedData?.showWatermark === false ? false : showWatermark
 
   const WatermarkMobile = () => effectiveShowWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-[100] opacity-[0.28] select-none">
+    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.28] select-none">
       {['8%', '50%', '92%'].map(top => (
         <span
           key={top}
@@ -353,16 +366,16 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
         </motion.button>
       )}
 
-      {/* ── STRICT MOBILE VIEW FRAME ON DESKTOP ── */}
+      {/* ── RESPONSIVE PORTRAIT FRAME (MOBILE / TABLET / DESKTOP) ── */}
       <div className="flex justify-center items-start min-h-screen bg-[#EBDCB9]">
-        <div className="relative w-full max-w-[440px] min-h-[100svh] bg-[#F8F3EA] shadow-[0_0_80px_rgba(40,10,15,0.25)]">
+        <div className="relative w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] min-h-[100svh] bg-[#F8F3EA] shadow-[0_0_80px_rgba(40,10,15,0.25)]">
           <WatermarkMobile />
           {isCustomPreview && (
             <TemplatePreviewBar templateId="southern-serenade" draftData={draftData} primaryColor="#731924" />
           )}
 
           {/* 1. Hero Section */}
-          <SouthernSerenadeHero data={data.hero} isDesktop={false} hasOpened={hasOpened} />
+          <SouthernSerenadeHero data={data.hero} isDesktop={false} isTablet={isTablet} hasOpened={hasOpened} />
 
           {/* 2. Photo Cards Section */}
           {showPhotoCards && (
@@ -371,25 +384,26 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
               brideName={data.hero.brideName}
               photos={userPhotos}
               isDesktop={false}
+              isTablet={isTablet}
             />
           )}
 
           {/* 3. Welcome Section (using Welcome Tray artwork directly, no div banner) */}
-          <SouthernSerenadeWelcome data={data.invitation} isDesktop={false} />
+          <SouthernSerenadeWelcome data={data.invitation} isDesktop={false} isTablet={isTablet} />
 
           {/* Dedicated Custom Event Sections (if provided) */}
           {customEvents && customEvents.map((event) => (
-            <SouthernSerenadeEventSection key={event.id} event={event} isDesktop={false} />
+            <SouthernSerenadeEventSection key={event.id} event={event} isDesktop={false} isTablet={isTablet} />
           ))}
 
           {/* 4. Venue Section (directly on venue artwork, no div banner) */}
           {showVenue && (
-            <SouthernSerenadeVenue data={data.venue} isDesktop={false} />
+            <SouthernSerenadeVenue data={data.venue} isDesktop={false} isTablet={isTablet} />
           )}
 
           {/* 5. Wedding Schedule (Royal Heirloom style S-Curve, Haldi/Wedding/Reception) */}
           {showSchedule && (
-            <SouthernSerenadeSchedule data={data.events} isDesktop={false} />
+            <SouthernSerenadeSchedule data={data.events} isDesktop={false} isTablet={isTablet} />
           )}
 
           {/* 6. Default RSVP with matching theme color & matching events */}
@@ -423,7 +437,7 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
           )}
 
           {/* 7. Countdown Section (directly on gopuram artwork, no div banner) */}
-          <SouthernSerenadeCountdown data={data.countdown} isDesktop={false} />
+          <SouthernSerenadeCountdown data={data.countdown} isDesktop={false} isTablet={isTablet} />
 
           {/* 8. InviteQue Footer */}
           <Footer data={data.footer} theme="traditional" isDesktop={false} />

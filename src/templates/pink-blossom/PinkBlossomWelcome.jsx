@@ -73,7 +73,7 @@ export default function PinkBlossomWelcome({ data, fontStyles, isDesktop, isTabl
               alignItems: 'center', 
               justifyContent: 'center', 
               gap: '6px', 
-              fontSize: isDesktop ? '64px' : '48px', 
+              fontSize: isDesktop ? '64px' : ((typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '58px' : '48px'), 
               color: COLORS.primaryDark, 
               mixBlendMode: 'multiply' 
             }}>
@@ -81,12 +81,12 @@ export default function PinkBlossomWelcome({ data, fontStyles, isDesktop, isTabl
             </h2>
           </motion.div>
 
-          <div style={{ width: '84%', maxWidth: '380px', margin: '0 auto' }}>
+          <div style={{ width: '84%', maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '500px' : '380px', margin: '0 auto' }}>
             <AnimatedWordText 
               text={data.welcomeMessage || "Your presence adds warmth and joy to our special day. We are truly delighted to have you with us as we begin this beautiful new chapter together."}
               style={{ 
                 fontFamily: data.welcomeMessageFont || "'Cormorant Garamond', 'Spectral', serif", 
-                fontSize: isDesktop ? '18px' : '16.5px', 
+                fontSize: isDesktop ? '18px' : ((typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '19px' : '16.5px'), 
                 lineHeight: 1.8, 
                 color: '#243B1E', 
                 mixBlendMode: 'multiply', 
@@ -98,7 +98,7 @@ export default function PinkBlossomWelcome({ data, fontStyles, isDesktop, isTabl
           </div>
           
           {data.welcomeSignoff && (
-            <motion.div variants={lineContainer} initial="hidden" whileInView="visible" viewport={{ once: false }} style={{ marginTop: '24px', width: '84%', maxWidth: '360px', margin: '24px auto 0' }}>
+            <motion.div variants={lineContainer} initial="hidden" whileInView="visible" viewport={{ once: false }} style={{ marginTop: '24px', width: '84%', maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '480px' : '360px', margin: '24px auto 0' }}>
               {data.welcomeSignoff.split('\n').map((line, idx, arr) => (
                 <motion.span variants={lineAnim} key={idx} style={{ 
                   ...(data.welcomeSignoffUniformFont 

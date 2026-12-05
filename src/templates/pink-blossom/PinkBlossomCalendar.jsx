@@ -156,7 +156,7 @@ export default function PinkBlossomCalendar({ calendarData, fontStyles, sectionS
       )}
 
       {/* Vertical Banner Container */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 20px', width: '100%', maxWidth: '360px', zIndex: 10, marginTop: '20px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 20px', width: '100%', maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '460px' : '360px', zIndex: 10, marginTop: '20px' }}>
         <div style={{
           backgroundColor: 'rgba(251, 246, 237, 0.93)',
           backdropFilter: 'blur(8px)',
@@ -187,7 +187,7 @@ export default function PinkBlossomCalendar({ calendarData, fontStyles, sectionS
             whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-[280px] rounded-[16px] p-2 flex flex-col items-center text-center"
+            className="relative w-full max-w-[280px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[380px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:p-6 rounded-[16px] p-2 flex flex-col items-center text-center"
             style={{ backgroundColor: 'transparent' }}
           >
             <span style={{ ...smallCaps, fontSize: '12px', fontWeight: 'bold', marginBottom: '12px', color: COLORS.primary }}>

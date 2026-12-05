@@ -75,7 +75,7 @@ export default function RajasthaniVowsCountdown({
         src={bgImage}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover z-0"
+        className="absolute inset-0 h-full w-full object-cover object-bottom z-0"
       />
 
       {/* Royal Falling Flowers Petals Animation */}
@@ -87,7 +87,7 @@ export default function RajasthaniVowsCountdown({
         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         viewport={{ once: false, amount: 0.2 }}
         transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 flex flex-col items-center max-w-[420px] w-full"
+        className="relative z-10 flex flex-col items-center max-w-[420px] md:max-w-[540px] w-full"
       >
         {/* Consistent Section Header */}
         <SectionHeader
@@ -117,13 +117,13 @@ export default function RajasthaniVowsCountdown({
                 show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
               }}
               whileHover={{ scale: 1.05 }}
-              className="flex-1 max-w-[80px] sm:max-w-[88px] flex flex-col items-center justify-center py-3.5 px-2 rounded-xl bg-[#FAF5EB]/95 border-2 border-[#C59A4E]/50 shadow-[0_8px_24px_rgba(122,18,40,0.14)] backdrop-blur-sm"
+              className="flex-1 max-w-[80px] sm:max-w-[88px] md:max-w-[108px] flex flex-col items-center justify-center py-3.5 px-2 rounded-xl bg-[#FAF5EB]/95 border-2 border-[#C59A4E]/50 shadow-[0_8px_24px_rgba(122,18,40,0.14)] backdrop-blur-sm"
             >
-              <span className="font-['Cinzel'] text-[24px] sm:text-[30px] font-bold text-[#7A1228] leading-none mb-1">
+              <span className="font-['Cinzel'] text-[24px] sm:text-[30px] md:text-[36px] font-bold text-[#7A1228] leading-none mb-1">
                 {String(b.value).padStart(2, '0')}
               </span>
               {b.label && (
-                <span className="font-['Cinzel'] text-[9px] sm:text-[10px] tracking-[0.16em] uppercase font-bold text-[#8A1D33]">
+                <span className="font-['Cinzel'] text-[9px] sm:text-[10px] md:text-[11px] tracking-[0.16em] uppercase font-bold text-[#8A1D33]">
                   {b.label}
                 </span>
               )}

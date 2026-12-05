@@ -21,11 +21,11 @@ export default function RajasthaniVowsCover({
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAF6EE] overflow-hidden cursor-pointer"
           onClick={handleOpenCover}
         >
-          <div className="w-full h-full max-w-none lg:max-w-[720px] relative overflow-hidden flex items-center justify-center shadow-2xl">
+          <div className="w-full h-full max-w-[min(100%,65svh)] relative overflow-hidden flex items-center justify-center shadow-2xl">
             {/* Real Video Element for opening animation */}
             <video
               ref={videoRef}
-              src={coverVideoSrc}
+              src={`${coverVideoSrc}#t=0.001`}
               poster={coverPosterSrc}
               playsInline
               webkit-playsinline="true"

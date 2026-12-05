@@ -121,7 +121,7 @@ export default function PinkBlossomHero({ data, fontStyles, sectionStyle, bgStyl
   
   const firstNameSize = isDesktop ? `calc(58px * ${firstScale})` : (isTablet ? `calc(66px * ${firstScale})` : `calc(46px * ${firstScale})`)
   const secondNameSize = isDesktop ? `calc(58px * ${secondScale})` : (isTablet ? `calc(66px * ${secondScale})` : `calc(46px * ${secondScale})`)
-  const bgScale = data.hero.heroBgScale || 1.08
+  const bgScale = data.hero.heroBgScale || ((typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? 1.0 : 1.04)
 
   return (
     <section 
@@ -185,11 +185,11 @@ export default function PinkBlossomHero({ data, fontStyles, sectionStyle, bgStyl
       >
         
         {/* Intro text */}
-        <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: data.hero.heroOnlyInvite ? '20px' : '15px', marginTop: '-35px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-          <span style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', color: COLORS.textDark, textWrap: 'balance' }}>
+        <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: data.hero.heroOnlyInvite ? '20px' : '15px', marginTop: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '-22px' : '-35px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+          <span style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '14px' : '11px', letterSpacing: '0.25em', color: COLORS.textDark, textWrap: 'balance' }}>
             {data.hero.heroIntroLine1 || 'TOGETHER WITH'}
           </span>
-          <span style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', color: COLORS.textDark, textWrap: 'balance' }}>
+          <span style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '14px' : '11px', letterSpacing: '0.25em', color: COLORS.textDark, textWrap: 'balance' }}>
             {data.hero.heroIntroLine2 || (data.hero.heroOnlyInvite ? 'LOVE' : 'OUR FAMILIES')}
           </span>
         </motion.div>
@@ -230,9 +230,9 @@ export default function PinkBlossomHero({ data, fontStyles, sectionStyle, bgStyl
         ) : (
           <>
             {/* Middle text */}
-            <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '10px', maxWidth: '240px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <span style={{ ...smallCaps, fontSize: '10px', letterSpacing: '0.2em', color: COLORS.textDark, fontWeight: 'bold' }}>TWO HEARTS</span>
-              <span style={{ ...smallCaps, fontSize: '10px', letterSpacing: '0.2em', color: COLORS.textDark, fontWeight: 'bold' }}>ONE BEAUTIFUL JOURNEY</span>
+            <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '10px', maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '360px' : '240px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              <span style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '13px' : '10px', letterSpacing: '0.2em', color: COLORS.textDark, fontWeight: 'bold' }}>TWO HEARTS</span>
+              <span style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '13px' : '10px', letterSpacing: '0.2em', color: COLORS.textDark, fontWeight: 'bold' }}>ONE BEAUTIFUL JOURNEY</span>
             </motion.div>
 
             {/* Decorative separator */}
@@ -242,13 +242,13 @@ export default function PinkBlossomHero({ data, fontStyles, sectionStyle, bgStyl
 
             {/* Date Block */}
             <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '10px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-              <div style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', color: COLORS.textDark }}>
+              <div style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '14px' : '11px', letterSpacing: '0.25em', color: COLORS.textDark }}>
                 {dayStr}
               </div>
-              <div style={{ fontFamily: "'Cinzel', serif", fontSize: '18px', fontWeight: 'bold', letterSpacing: '0.15em', color: COLORS.primary }}>
+              <div style={{ fontFamily: "'Cinzel', serif", fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '22px' : '18px', fontWeight: 'bold', letterSpacing: '0.15em', color: COLORS.primary }}>
                 {data.hero.weddingDate || '22'} {monthStr} {data.hero.weddingYear || '2026'}
               </div>
-              <div style={{ ...smallCaps, fontSize: '10px', letterSpacing: '0.2em', color: COLORS.textDark }}>
+              <div style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '13px' : '10px', letterSpacing: '0.2em', color: COLORS.textDark }}>
                 AT {data.hero.weddingTime || '5:00 PM'} ONWARDS
               </div>
             </motion.div>
@@ -261,10 +261,10 @@ export default function PinkBlossomHero({ data, fontStyles, sectionStyle, bgStyl
             {/* Venue Location */}
             {(!data.hero.hideVenueLocation) && (
               <motion.div variants={lineAnim} style={{ paddingBottom: '10px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                <span style={{ ...smallCaps, fontSize: '12px', fontWeight: 'bold', color: COLORS.primary, letterSpacing: '0.2em' }}>
+                <span style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '15px' : '12px', fontWeight: 'bold', color: COLORS.primary, letterSpacing: '0.2em' }}>
                   {data.hero.mahalName}
                 </span>
-                <span style={{ ...smallCaps, fontSize: '10px', color: COLORS.textDark, letterSpacing: '0.2em', opacity: 0.9 }}>
+                <span style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '13px' : '10px', color: COLORS.textDark, letterSpacing: '0.2em', opacity: 0.9 }}>
                   {data.venue?.venueCity}
                 </span>
               </motion.div>

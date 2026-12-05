@@ -104,7 +104,7 @@ export default function PinkBlossomFamilyInvitation({ data, fontStyles, sectionS
           position: 'relative',
           zIndex: 10,
           width: '84%',
-          maxWidth: '380px',
+          maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '520px' : '380px',
           margin: '0 auto',
           padding: family.noCard ? '16px 8px' : '32px 18px',
           backgroundColor: family.noCard ? 'transparent' : 'rgba(255, 255, 255, 0.72)',
@@ -119,11 +119,11 @@ export default function PinkBlossomFamilyInvitation({ data, fontStyles, sectionS
         }}
       >
         {/* Top Flourish / Header quote */}
-        <motion.div variants={lineAnim} style={{ width: '92%', maxWidth: '340px', marginBottom: '22px' }}>
+        <motion.div variants={lineAnim} style={{ width: '92%', maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '460px' : '340px', marginBottom: '22px' }}>
           <p
             style={{
               fontFamily: "'Cormorant Garamond', 'Spectral', serif",
-              fontSize: isDesktop ? '18px' : '17px',
+              fontSize: isDesktop ? '18px' : ((typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '20px' : '17px'),
               color: '#2E4427',
               lineHeight: 1.75,
               fontWeight: 600,

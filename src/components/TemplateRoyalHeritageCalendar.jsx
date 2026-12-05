@@ -196,7 +196,7 @@ export default function TemplateRoyalHeritageCalendar({ calendarData, fontStyles
         whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-[280px] bg-[#F9F5EC] border border-[rgba(138,32,42,0.15)] rounded-[16px] p-4 shadow-2xl flex flex-col items-center text-center mt-[10vh]"
+        className="relative z-10 w-full max-w-[280px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:max-w-[380px] [@media(min-width:600px)_and_(max-width:1024px)_and_(max-aspect-ratio:115/100)]:p-6 bg-[#F9F5EC] border border-[rgba(138,32,42,0.15)] rounded-[16px] p-4 shadow-2xl flex flex-col items-center text-center mt-[10vh]"
       >
         <span style={{ ...smallCaps, fontSize: '12px', fontWeight: 'bold', marginBottom: '12px', color: '#8A202A' }}>
           {calendarData.monthName} {calendarData.year}

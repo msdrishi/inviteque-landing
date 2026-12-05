@@ -25,7 +25,7 @@ export default function RoyalHeirloomCover({
           onClick={handleOpenCover}
         >
           {/* Centered Phone / Mobile Frame */}
-          <div className="relative w-full max-w-[440px] md:max-w-[480px] h-full overflow-hidden shadow-[0_0_80px_rgba(40,10,15,0.25)] flex items-center justify-center bg-[#1A1412]">
+          <div className="relative w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] h-full overflow-hidden shadow-[0_0_80px_rgba(40,10,15,0.25)] flex items-center justify-center bg-[#1A1412]">
             {/* Always mounted video element for immediate playback */}
             <video
               ref={videoRef}

@@ -106,17 +106,18 @@ export default function RajasthaniVowsHero({
   const rawY = useTransform(scrollY, [0, 800], ['0%', '-4%'])
   const bgY = useSpring(rawY, { stiffness: 55, damping: 18 })
 
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== 'undefined' ? window.innerWidth : 768
-  )
+  const [viewport, setViewport] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 768,
+    height: typeof window !== 'undefined' ? window.innerHeight : 1024,
+  }))
 
   useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth)
+    const handleResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight })
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  const isTablet = !isDesktop && windowWidth >= 600 && windowWidth <= 1024
+  const isTablet = !isDesktop && viewport.width >= 600 && viewport.width <= 1024 && viewport.height >= viewport.width * 0.85
   const bgSrc = isDesktop
     ? (data.bgImageDesktop || "/assets/templates/rajestani-vows/hero-mobile.webp")
     : (data.bgImageMobile || "/assets/templates/rajestani-vows/hero-mobile.webp")
@@ -160,10 +161,10 @@ export default function RajasthaniVowsHero({
         alignItems: 'center',
         justifyContent: 'flex-start',
         textAlign: 'center',
-        paddingTop: isDesktop ? '46vh' : (isTablet ? '56svh' : '49.5svh'),
-        paddingBottom: isTablet ? '54px' : '28px',
-        paddingLeft: isTablet ? 24 : 16,
-        paddingRight: isTablet ? 24 : 16,
+        paddingTop: isDesktop ? '46vh' : (isTablet ? '51svh' : '49.5svh'),
+        paddingBottom: isTablet ? '44px' : '28px',
+        paddingLeft: isTablet ? 28 : 16,
+        paddingRight: isTablet ? 28 : 16,
         boxSizing: 'border-box',
         userSelect: 'none',
         backgroundColor: '#FAF6EE',
@@ -174,7 +175,7 @@ export default function RajasthaniVowsHero({
         initial={{
           clipPath: 'circle(0% at 50% 50%)',
           opacity: 0,
-          scale: isDesktop ? 1.25 : 1.18,
+          scale: isDesktop ? 1.25 : 1.12,
           filter: 'blur(10px)',
         }}
         animate={
@@ -182,13 +183,13 @@ export default function RajasthaniVowsHero({
             ? {
                 clipPath: 'circle(135% at 50% 50%)',
                 opacity: 1,
-                scale: isDesktop ? 1.15 : (isTablet ? 1.30 : 1.08),
+                scale: isDesktop ? 1.15 : (isTablet ? 1.02 : 1.08),
                 filter: 'blur(0px)',
               }
             : {
                 clipPath: 'circle(0% at 50% 50%)',
                 opacity: 0,
-                scale: isDesktop ? 1.25 : 1.18,
+                scale: isDesktop ? 1.25 : 1.12,
                 filter: 'blur(10px)',
               }
         }
@@ -200,7 +201,7 @@ export default function RajasthaniVowsHero({
           position: 'absolute',
           inset: 0,
           zIndex: 0,
-          transformOrigin: 'center',
+          transformOrigin: 'center top',
           y: bgY,
         }}
       >
@@ -212,7 +213,7 @@ export default function RajasthaniVowsHero({
             width: '100%',
             height: '100%',
             objectFit: 'cover',
-            objectPosition: isTablet ? 'center -14svh' : 'center top',
+            objectPosition: 'center top',
             display: 'block',
           }}
           loading="eager"

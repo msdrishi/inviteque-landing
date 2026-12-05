@@ -32,7 +32,7 @@ export default function TemplateRoyalHeritageVenue({ data, fontStyles, sectionSt
       viewport={{ once: false, amount: 0.3 }}
       variants={sectionAnim}
     >
-      <img src={data.venue?.bgImage || venueBg} alt="Venue Background" style={bgStyle} />
+      <img src={data.venue?.bgImage || venueBg} alt="Venue Background" style={{ ...bgStyle, objectPosition: 'center bottom' }} />
       
       <div className="relative z-10 w-full flex flex-col items-center text-center pt-10">
         <motion.p variants={fadeAnim} style={{ ...smallCaps, marginBottom: '4px' }}>
@@ -50,12 +50,12 @@ export default function TemplateRoyalHeritageVenue({ data, fontStyles, sectionSt
         position: 'relative',
         zIndex: 10,
         textAlign: 'center',
-        maxWidth: '340px',
+        maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '480px' : '340px',
         width: '90%',
         marginTop: '20px'
       }}>
         {data.venue.time ? (
-          <p style={{ ...smallCaps, fontSize: '15px', color: '#8A202A', fontWeight: 'bold', marginBottom: '10px' }}>
+          <p style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '17.5px' : '15px', color: '#8A202A', fontWeight: 'bold', marginBottom: '10px' }}>
             {data.venue.time}
           </p>
         ) : (
@@ -63,7 +63,7 @@ export default function TemplateRoyalHeritageVenue({ data, fontStyles, sectionSt
             CELEBRATION VENUE
           </p>
         )}
-        <p style={{ ...serif, fontSize: '15px', color: '#4A3E20', marginBottom: '25px', lineHeight: 1.8 }}>
+        <p style={{ ...serif, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '17.5px' : '15px', color: '#4A3E20', marginBottom: '25px', lineHeight: 1.8 }}>
           <span style={{fontWeight: 'bold', display: 'block', marginBottom: '4px', ...smallCaps, fontSize: '14px'}}>{data.venue.mahalName}</span>
           {data.venue.venueAddress}, {data.venue.venueCity}
         </p>
@@ -71,7 +71,7 @@ export default function TemplateRoyalHeritageVenue({ data, fontStyles, sectionSt
         {data.venue.mapUrl && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ padding: '6px', backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: '10px', border: '1px solid rgba(138,32,42,0.3)', boxShadow: '0 6px 20px rgba(0,0,0,0.1)' }}>
-              <img src={qrCodeUrl} alt="Scan for Directions" style={{ width: '70px', height: '70px', opacity: 0.9 }} />
+              <img src={qrCodeUrl} alt="Scan for Directions" style={{ width: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '86px' : '70px', height: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '86px' : '70px', opacity: 0.9 }} />
             </div>
             <span style={{ ...smallCaps, fontSize: '10px', marginTop: '10px', fontWeight: 'bold' }}>
               Scan to Navigate

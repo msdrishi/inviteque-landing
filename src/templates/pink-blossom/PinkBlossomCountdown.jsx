@@ -87,18 +87,18 @@ export default function PinkBlossomCountdown({ data, fontStyles, sectionStyle, b
       viewport={{ once: true, amount: 0.3 }}
       variants={sectionAnim}
     >
-      <img src={data?.countdown?.bgImage || ASSETS.countdownBg} alt="Countdown Background" style={bgStyle} />
+      <img src={data?.countdown?.bgImage || ASSETS.countdownBg} alt="Countdown Background" style={{ ...bgStyle, objectPosition: 'center bottom' }} />
       <FallingPinkPetals />
-      <motion.div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: '-22vh' }}>
+      <motion.div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginTop: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '-10vh' : '-22vh' }}>
         <motion.div variants={fadeAnim} style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <h2 style={{ ...smallCaps, fontSize: '15px', letterSpacing: '0.22em', margin: 0, color: COLORS.primary, lineHeight: 1.35 }}>
+          <h2 style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '19px' : '15px', letterSpacing: '0.22em', margin: 0, color: COLORS.primary, lineHeight: 1.35 }}>
             THE COUNTDOWN
           </h2>
-          <h2 style={{ ...smallCaps, fontSize: '15px', letterSpacing: '0.22em', margin: 0, color: COLORS.primary, lineHeight: 1.35 }}>
+          <h2 style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '19px' : '15px', letterSpacing: '0.22em', margin: 0, color: COLORS.primary, lineHeight: 1.35 }}>
             BEGINS
           </h2>
         </motion.div>
-        <motion.div variants={fadeAnim} style={{ display: 'flex', gap: '24px', justifyContent: 'center' }}>
+        <motion.div variants={fadeAnim} style={{ display: 'flex', gap: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '36px' : '24px', justifyContent: 'center' }}>
           {[
             { label: 'DAYS', value: timeLeft.days }, 
             { label: 'HOURS', value: timeLeft.hours }, 
@@ -106,10 +106,10 @@ export default function PinkBlossomCountdown({ data, fontStyles, sectionStyle, b
             { label: 'SECS', value: timeLeft.seconds }
           ].map((item, idx) => (
             <div key={idx} style={{ textAlign: 'center', minWidth: '45px' }}>
-              <div style={{ ...serif, fontSize: '38px', color: COLORS.primary, fontWeight: 'bold', lineHeight: 1 }}>
+              <div style={{ ...serif, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '48px' : '38px', color: COLORS.primary, fontWeight: 'bold', lineHeight: 1 }}>
                 {String(item.value).padStart(2, '0')}
               </div>
-              <div style={{ ...smallCaps, fontSize: '9px', marginTop: '10px', color: COLORS.primary, letterSpacing: '0.15em', fontWeight: 'bold' }}>{item.label}</div>
+              <div style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '11.5px' : '9px', marginTop: '10px', color: COLORS.primary, letterSpacing: '0.15em', fontWeight: 'bold' }}>{item.label}</div>
             </div>
           ))}
         </motion.div>

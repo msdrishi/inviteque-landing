@@ -10,7 +10,7 @@ import {
   slowContainerAnim,
 } from './theme'
 
-export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }) {
+export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false, isTablet = false }) {
   const welcomeMessage =
     data.message ||
     'With the divine blessings of the Almighty and our elders, we cordially invite you and your family to celebrate the sacred union of our children. Your presence, love, and prayers will make this joyous occasion truly unforgettable.'
@@ -29,10 +29,10 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
         justifyContent: 'flex-start',
         overflow: 'hidden',
         // Text is placed in the clear upper-middle negative space above the kalash tray
-        paddingTop: isDesktop ? '14svh' : '11svh',
-        paddingBottom: isDesktop ? '38svh' : '36svh',
-        paddingLeft: 22,
-        paddingRight: 22,
+        paddingTop: isDesktop ? '14svh' : (isTablet ? '10svh' : '11svh'),
+        paddingBottom: isDesktop ? '38svh' : (isTablet ? '42svh' : '36svh'),
+        paddingLeft: isTablet ? 36 : 22,
+        paddingRight: isTablet ? 36 : 22,
         boxSizing: 'border-box',
       }}
     >
@@ -47,7 +47,7 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition: 'center bottom',
           zIndex: 0,
         }}
       />
@@ -61,7 +61,7 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
         style={{
           position: 'relative',
           zIndex: 10,
-          maxWidth: isDesktop ? 620 : 380,
+          maxWidth: isDesktop ? 620 : (isTablet ? 540 : 380),
           width: '100%',
           textAlign: 'center',
         }}
@@ -71,7 +71,7 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.label,
-            fontSize: isDesktop ? '12px' : '11.5px',
+            fontSize: isDesktop ? '12px' : (isTablet ? '13.5px' : '11.5px'),
             letterSpacing: '0.28em',
             textTransform: 'uppercase',
             color: COLORS.secondary,
@@ -87,7 +87,7 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.heading,
-            fontSize: isDesktop ? '2.5rem' : '2.05rem',
+            fontSize: isDesktop ? '2.5rem' : (isTablet ? '2.65rem' : '2.05rem'),
             color: COLORS.primary,
             margin: '0 0 6px 0',
             lineHeight: 1.15,
@@ -99,7 +99,7 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
         </motion.h2>
 
         <motion.div variants={slowLineAnim}>
-          <LotusDivider color={COLORS.gold} width={140} />
+          <LotusDivider color={COLORS.gold} width={isTablet ? 170 : 140} />
         </motion.div>
 
         {/* Body Message */}
@@ -107,7 +107,7 @@ export default function SouthernSerenadeWelcome({ data = {}, isDesktop = false }
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.body,
-            fontSize: isDesktop ? '18px' : '15.5px',
+            fontSize: isDesktop ? '18px' : (isTablet ? '19px' : '15.5px'),
             lineHeight: 1.65,
             color: COLORS.darkText,
             margin: '16px auto',

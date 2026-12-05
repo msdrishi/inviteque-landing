@@ -64,16 +64,16 @@ export default function TemplateRoyalHeritageWelcome({ data, fontStyles, section
       >
         {/* Welcome Title */}
         <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 1.2 } } }} style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <h2 style={{ ...cursive, margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: isDesktop ? '60px' : '45px', color: '#8A202A' }}>
+          <h2 style={{ ...cursive, margin: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', fontSize: isDesktop ? '60px' : ((typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '56px' : '45px'), color: '#8A202A' }}>
             Welcome <span style={{fontSize: '0.5em', color: '#8A202A', marginTop: '10px'}}>♡</span>
           </h2>
         </motion.div>
 
         {/* Welcome Message with Random Letter Animation */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 20px', maxWidth: '300px', textAlign: 'center', marginTop: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 20px', maxWidth: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '440px' : '300px', textAlign: 'center', marginTop: '10px' }}>
           <AnimatedText 
             text={data.welcomeMessage || "Your presence adds warmth and joy to our special day. We are truly delighted to have you with us as we begin this beautiful new chapter together."}
-            style={{ ...serif, fontSize: '13px', lineHeight: 1.8, color: '#4A3E20' }} 
+            style={{ ...serif, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '15.5px' : '13px', lineHeight: 1.8, color: '#4A3E20' }} 
           />
           {data.welcomeSignoff && (
             <motion.div variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { delay: 1.5, duration: 1 } } }} style={{ marginTop: '20px' }}>

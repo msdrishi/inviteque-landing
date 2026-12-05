@@ -196,7 +196,7 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
       <FallingRoyalFlowers />
       
       <motion.div 
-        style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', padding: '0 20px', paddingTop: '8vh' }}
+        style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', padding: '0 20px', paddingTop: isTablet ? '9.5svh' : '8vh' }}
         initial="hidden"
         animate={hasTriggeredHeroText ? "visible" : "hidden"}
         viewport={{ amount: 0.3 }}
@@ -204,9 +204,9 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
       >
         
         {/* Intro text */}
-        <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '35px', marginTop: '-35px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
-          <span style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', color: '#8A202A' }}>{data.hero.topMessageLine1 || 'WEDDING'}</span>
-          <span style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', color: '#8A202A' }}>{data.hero.topMessageLine2 || 'INVITATION'}</span>
+        <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '35px', marginTop: isTablet ? '-24px' : '-35px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <span style={{ ...smallCaps, fontSize: isTablet ? '13.5px' : '11px', letterSpacing: '0.25em', color: '#8A202A' }}>{data.hero.topMessageLine1 || 'WEDDING'}</span>
+          <span style={{ ...smallCaps, fontSize: isTablet ? '13.5px' : '11px', letterSpacing: '0.25em', color: '#8A202A' }}>{data.hero.topMessageLine2 || 'INVITATION'}</span>
         </motion.div>
 
         {/* Names */}
@@ -218,8 +218,8 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
         
         <AnimatedCoupleName name={brideName} style={{ ...cursive, fontSize: brideNameSize, marginBottom: '12px' }} variants={letterContainer} />
 
-        <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '15px', maxWidth: '240px' }}>
-          <p style={{ ...smallCaps, fontSize: '8.5px', letterSpacing: '0.18em', lineHeight: '1.5', color: '#4A3E20' }}>
+        <motion.div variants={lineAnim} style={{ textAlign: 'center', marginBottom: '15px', maxWidth: isTablet ? '360px' : '240px' }}>
+          <p style={{ ...smallCaps, fontSize: isTablet ? '11.5px' : '8.5px', letterSpacing: '0.18em', lineHeight: '1.5', color: '#4A3E20' }}>
             {data.hero.invitationMessage || 'TOGETHER WITH THEIR FAMILIES INVITE YOU TO THEIR WEDDING CELEBRATION'}
           </p>
         </motion.div>
@@ -232,16 +232,16 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
           justifyContent: 'center',
           marginBottom: '15px',
           width: '100%',
-          maxWidth: '280px',
+          maxWidth: isTablet ? '400px' : '280px',
         }}>
-          <span style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', fontWeight: 'bold', color: '#8A202A' }}>
+          <span style={{ ...smallCaps, fontSize: isTablet ? '13.5px' : '11px', letterSpacing: '0.25em', fontWeight: 'bold', color: '#8A202A' }}>
             {monthStr}
           </span>
           
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', margin: '8px 0' }}>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <div style={{ height: '1px', width: '90%', backgroundColor: '#4A3E20', opacity: 0.5, marginBottom: '6px' }} />
-              <span style={{ ...smallCaps, fontSize: '8.5px', letterSpacing: '0.15em', color: '#4A3E20' }}>{dayStr}</span>
+              <span style={{ ...smallCaps, fontSize: isTablet ? '11.5px' : '8.5px', letterSpacing: '0.15em', color: '#4A3E20' }}>{dayStr}</span>
               <div style={{ height: '1px', width: '90%', backgroundColor: '#4A3E20', opacity: 0.5, marginTop: '6px' }} />
             </div>
             
@@ -253,12 +253,12 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
             
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <div style={{ height: '1px', width: '90%', backgroundColor: '#4A3E20', opacity: 0.5, marginBottom: '6px' }} />
-              <span style={{ ...smallCaps, fontSize: '8.5px', letterSpacing: '0.12em', whiteSpace: 'nowrap', color: '#4A3E20' }}>{data.hero.weddingTime?.split('-')[0].trim() || '1:00 PM'}</span>
+              <span style={{ ...smallCaps, fontSize: isTablet ? '11.5px' : '8.5px', letterSpacing: '0.12em', whiteSpace: 'nowrap', color: '#4A3E20' }}>{data.hero.weddingTime?.split('-')[0].trim() || '1:00 PM'}</span>
               <div style={{ height: '1px', width: '90%', backgroundColor: '#4A3E20', opacity: 0.5, marginTop: '6px' }} />
             </div>
           </div>
 
-          <span style={{ ...smallCaps, fontSize: '11px', letterSpacing: '0.25em', fontWeight: 'bold', color: '#8A202A' }}>
+          <span style={{ ...smallCaps, fontSize: isTablet ? '13.5px' : '11px', letterSpacing: '0.25em', fontWeight: 'bold', color: '#8A202A' }}>
             {data.hero.weddingYear || '2024'}
           </span>
         </motion.div>
@@ -272,7 +272,7 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
             <span style={{ ...smallCaps, fontSize: '10px', fontWeight: 'bold', color: '#8A202A', marginBottom: '2px', letterSpacing: '0.15em' }}>
               {data.hero.mahalName}
             </span>
-            <p style={{ ...smallCaps, fontSize: '8px', color: '#4A3E20', letterSpacing: '0.15em', lineHeight: '1.5', maxWidth: '240px', opacity: 0.9 }}>
+            <p style={{ ...smallCaps, fontSize: '8px', color: '#4A3E20', letterSpacing: '0.15em', lineHeight: '1.5', maxWidth: isTablet ? '360px' : '240px', opacity: 0.9 }}>
               {data.venue?.venueAddress}, {data.venue?.venueCity}, {data.venue?.state}
             </p>
           </motion.div>

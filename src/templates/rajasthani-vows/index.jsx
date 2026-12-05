@@ -279,7 +279,7 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
 
   // ── Watermark ─────────────────────────────────────────────────
   const WatermarkMobile = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-[100] opacity-[0.25] select-none">
+    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] z-[100] opacity-[0.25] select-none">
       {['8%', '50%', '92%'].map(top => (
         <span
           key={top}
@@ -370,9 +370,9 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
         handleVideoEnded={handleVideoEnded}
       />
 
-      {/* ── MOBILE & TABLET VIEW ── */}
-      <div className="lg:hidden w-full min-h-screen bg-[#FAF6EE]">
-        <div className="relative w-full min-h-[100svh] bg-[#FAF6EE]">
+      {/* ── MOBILE & TABLET VIEW (Up to 1024px portrait/tablet) ── */}
+      <div className="min-[1025px]:hidden flex justify-center items-start w-full min-h-screen bg-[#EFE5D5]">
+        <div className="relative w-full max-w-[min(100%,65svh)] min-h-[100svh] bg-[#FAF6EE] shadow-[0_0_80px_rgba(84,18,27,0.16)]">
           <WatermarkMobile />
           <PreviewNavMobile />
 
@@ -469,7 +469,7 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
       </div>
 
       {/* ── DESKTOP VIEW ── */}
-      <div className="hidden lg:block w-full min-h-screen bg-[#FAF6EE] relative">
+      <div className="hidden min-[1025px]:block w-full min-h-screen bg-[#FAF6EE] relative">
         <WatermarkDesktop />
         <PreviewNavDesktop />
 

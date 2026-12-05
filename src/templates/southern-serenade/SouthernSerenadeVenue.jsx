@@ -10,7 +10,7 @@ import {
   slowContainerAnim,
 } from './theme'
 
-export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) {
+export default function SouthernSerenadeVenue({ data = {}, isDesktop = false, isTablet = false }) {
   const venueName = data.venueName || 'SRI NARAYANA VANAM'
   const mapUrl = data.mapUrl || 'https://maps.google.com'
 
@@ -35,10 +35,10 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
         alignItems: 'center',
         justifyContent: 'flex-start',
         overflow: 'hidden',
-        paddingTop: isDesktop ? '12svh' : '10svh',
-        paddingBottom: isDesktop ? '38svh' : '36svh', // Space for the bottom mandap house
-        paddingLeft: 20,
-        paddingRight: 20,
+        paddingTop: isDesktop ? '12svh' : (isTablet ? '9svh' : '10svh'),
+        paddingBottom: isDesktop ? '38svh' : (isTablet ? '42svh' : '36svh'), // Space for the bottom mandap house
+        paddingLeft: isTablet ? 32 : 20,
+        paddingRight: isTablet ? 32 : 20,
         boxSizing: 'border-box',
       }}
     >
@@ -53,7 +53,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition: 'center bottom',
           zIndex: 0,
         }}
       />
@@ -67,7 +67,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
         style={{
           position: 'relative',
           zIndex: 10,
-          maxWidth: isDesktop ? 520 : 370,
+          maxWidth: isDesktop ? 520 : (isTablet ? 520 : 370),
           width: '100%',
           textAlign: 'center',
         }}
@@ -76,7 +76,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.label,
-            fontSize: isDesktop ? '12px' : '11.5px',
+            fontSize: isDesktop ? '12px' : (isTablet ? '13.5px' : '11.5px'),
             letterSpacing: '0.28em',
             textTransform: 'uppercase',
             color: COLORS.secondary,
@@ -91,7 +91,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.heading,
-            fontSize: isDesktop ? '2.2rem' : '1.85rem',
+            fontSize: isDesktop ? '2.2rem' : (isTablet ? '2.4rem' : '1.85rem'),
             color: COLORS.primary,
             margin: '0 0 6px 0',
             letterSpacing: '0.04em',
@@ -103,7 +103,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
         </motion.h2>
 
         <motion.div variants={slowLineAnim} style={{ marginBottom: 12 }}>
-          <LotusDivider color={COLORS.gold} width={135} />
+          <LotusDivider color={COLORS.gold} width={isTablet ? 165 : 135} />
         </motion.div>
 
         {/* Address Lines */}
@@ -111,7 +111,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
           <p
             style={{
               fontFamily: FONTS.body,
-              fontSize: isDesktop ? '17.5px' : '16px',
+              fontSize: isDesktop ? '17.5px' : (isTablet ? '19.5px' : '16px'),
               color: COLORS.darkText,
               margin: '0 0 4px 0',
               fontWeight: 600,
@@ -123,7 +123,7 @@ export default function SouthernSerenadeVenue({ data = {}, isDesktop = false }) 
           <p
             style={{
               fontFamily: FONTS.body,
-              fontSize: isDesktop ? '16px' : '15px',
+              fontSize: isDesktop ? '16px' : (isTablet ? '18px' : '15px'),
               color: COLORS.secondary,
               margin: 0,
               fontWeight: 600,

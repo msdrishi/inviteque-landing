@@ -7,7 +7,7 @@ export default function RajasthaniVowsWelcome({
   bgImageMobile,
   isDesktop = false,
 }) {
-  const isTablet = typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024
+  const isTablet = typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85
 
   const bgSrc = isDesktop
     ? (data.bgImageDesktop || bgImageDesktop || "/assets/templates/rajestani-vows/welcome-mobile.webp")
@@ -48,7 +48,7 @@ export default function RajasthaniVowsWelcome({
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition: 'center bottom',
           zIndex: 0,
         }}
       />
@@ -60,7 +60,7 @@ export default function RajasthaniVowsWelcome({
           zIndex: 2,
           marginInline: 'auto',
           width: '100%',
-          maxWidth: isDesktop ? 620 : (isTablet ? 520 : 380),
+          maxWidth: isDesktop ? 620 : (isTablet ? 560 : 380),
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -106,7 +106,7 @@ export default function RajasthaniVowsWelcome({
                 style={{
                   fontFamily: "'Cinzel', serif",
                   fontWeight: 500,
-                  fontSize: isDesktop ? '15px' : (isTablet ? '16px' : '13.5px'),
+                  fontSize: isDesktop ? '15px' : (isTablet ? '17.5px' : '13.5px'),
                   color: '#7A1228',
                   lineHeight: 1.85,
                   letterSpacing: '0.06em',

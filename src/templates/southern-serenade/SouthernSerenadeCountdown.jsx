@@ -23,7 +23,7 @@ function calculateTimeLeft(targetDate) {
   }
 }
 
-export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false }) {
+export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false, isTablet = false }) {
   const targetISO = useMemo(() => {
     if (data.targetDateTimeISO) return data.targetDateTimeISO
     return '2026-11-26T11:00:00'
@@ -58,10 +58,10 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
         alignItems: 'center',
         justifyContent: 'flex-start',
         overflow: 'hidden',
-        paddingTop: isDesktop ? '14svh' : '11svh',
-        paddingBottom: isDesktop ? '42svh' : '40svh', // Space for the bottom temple gopuram & elephant
-        paddingLeft: 20,
-        paddingRight: 20,
+        paddingTop: isDesktop ? '14svh' : (isTablet ? '11svh' : '11svh'),
+        paddingBottom: isDesktop ? '42svh' : (isTablet ? '45svh' : '40svh'), // Space for the bottom temple gopuram & elephant
+        paddingLeft: isTablet ? 32 : 20,
+        paddingRight: isTablet ? 32 : 20,
         boxSizing: 'border-box',
       }}
     >
@@ -76,7 +76,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
           width: '100%',
           height: '100%',
           objectFit: 'cover',
-          objectPosition: 'center',
+          objectPosition: 'center bottom',
           zIndex: 0,
         }}
       />
@@ -93,7 +93,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
         style={{
           position: 'relative',
           zIndex: 20,
-          maxWidth: isDesktop ? 500 : 360,
+          maxWidth: isDesktop ? 500 : (isTablet ? 520 : 360),
           width: '100%',
           textAlign: 'center',
         }}
@@ -103,7 +103,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.label,
-            fontSize: isDesktop ? '12px' : '11px',
+            fontSize: isDesktop ? '12px' : (isTablet ? '13.5px' : '11px'),
             letterSpacing: '0.28em',
             textTransform: 'uppercase',
             color: COLORS.secondary,
@@ -119,7 +119,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
           variants={slowLineAnim}
           style={{
             fontFamily: FONTS.heading,
-            fontSize: isDesktop ? '1.55rem' : '1.3rem',
+            fontSize: isDesktop ? '1.55rem' : (isTablet ? '1.85rem' : '1.3rem'),
             color: COLORS.primary,
             margin: '0 0 6px 0',
             letterSpacing: '0.05em',
@@ -131,7 +131,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
         </motion.h2>
 
         <motion.div variants={slowLineAnim} style={{ marginBottom: 18 }}>
-          <LotusDivider color={COLORS.gold} width={120} />
+          <LotusDivider color={COLORS.gold} width={isTablet ? 150 : 120} />
         </motion.div>
 
         {/* 4 Floating Timer Units: NO WHITE BOXES, NO BANNERS */}
@@ -141,9 +141,9 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: isDesktop ? 18 : 10,
+            gap: isDesktop ? 18 : (isTablet ? 20 : 10),
             width: '100%',
-            maxWidth: 340,
+            maxWidth: isTablet ? 480 : 340,
             margin: '0 auto',
           }}
         >
@@ -155,7 +155,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  minWidth: isDesktop ? 58 : 46,
+                  minWidth: isDesktop ? 58 : (isTablet ? 78 : 46),
                 }}
               >
                 {/* Clean Floating Number - No boxes or frames */}
@@ -163,7 +163,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
                   style={{
                     display: 'block',
                     fontFamily: FONTS.heading,
-                    fontSize: isDesktop ? '2.0rem' : '1.75rem',
+                    fontSize: isDesktop ? '2.0rem' : (isTablet ? '2.6rem' : '1.75rem'),
                     color: COLORS.primary,
                     fontWeight: 700,
                     lineHeight: 1,
@@ -178,7 +178,7 @@ export default function SouthernSerenadeCountdown({ data = {}, isDesktop = false
                   style={{
                     display: 'block',
                     fontFamily: FONTS.label,
-                    fontSize: '10.5px',
+                    fontSize: isTablet ? '12.5px' : '10.5px',
                     letterSpacing: '0.18em',
                     color: COLORS.secondary,
                     marginTop: 6,

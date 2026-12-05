@@ -56,7 +56,7 @@ export function SectionHeader({ subtitle, title, description }) {
       {subtitle && (
         <motion.span
           variants={headerLineAnim}
-          className="font-['Cinzel'] text-[11.5px] sm:text-[12.5px] tracking-[0.32em] uppercase font-semibold text-[#8A1D33] mb-1 block"
+          className="font-['Cinzel'] text-[11.5px] sm:text-[12.5px] md:text-[14px] tracking-[0.32em] uppercase font-semibold text-[#8A1D33] mb-1 block"
         >
           {subtitle}
         </motion.span>
@@ -64,7 +64,7 @@ export function SectionHeader({ subtitle, title, description }) {
       {title && (
         <motion.h2
           variants={headerLineAnim}
-          className="font-['Cinzel'] text-[24px] sm:text-[28px] font-bold tracking-[0.16em] uppercase text-[#7A1228] mb-1.5 leading-tight block"
+          className="font-['Cinzel'] text-[24px] sm:text-[28px] md:text-[32px] font-bold tracking-[0.16em] uppercase text-[#7A1228] mb-1.5 leading-tight block"
         >
           {title}
         </motion.h2>
@@ -75,7 +75,7 @@ export function SectionHeader({ subtitle, title, description }) {
       {description && (
         <motion.p
           variants={headerLineAnim}
-          className="font-['Cinzel'] text-[13px] sm:text-[14px] tracking-[0.06em] text-[#8A1D33]/90 max-w-[340px] leading-relaxed mt-1 block"
+          className="font-['Cinzel'] text-[13px] sm:text-[14px] md:text-[15.5px] tracking-[0.06em] text-[#8A1D33]/90 max-w-[340px] md:max-w-[460px] leading-relaxed mt-1 block"
         >
           {description}
         </motion.p>
