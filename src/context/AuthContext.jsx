@@ -20,7 +20,27 @@ export function AuthProvider({ children }) {
     // Check for saved session
     const savedUser = localStorage.getItem('inviteque_user')
     if (savedUser) {
-      setUser(JSON.parse(savedUser))
+      let parsed = null
+      try { parsed = JSON.parse(savedUser) } catch { /* corrupt entry */ }
+      if (parsed) {
+        setUser(parsed)
+        // A saved login can stop being valid (expired, or the server's signing key was changed).
+        // Check it once; on 401 clear it so the user is asked to log in instead of seeing empty pages.
+        // Network errors / cold starts keep the session.
+        if (parsed.token) {
+          fetch(`${API_URL}/api/invites/my`, { headers: { Authorization: `Bearer ${parsed.token}` } })
+            .then((res) => {
+              if (res.status === 401) {
+                setUser(null)
+                localStorage.removeItem('inviteque_user')
+                showToast('Your session expired. Please log in again.', 'error')
+              }
+            })
+            .catch(() => {})
+        }
+      } else {
+        localStorage.removeItem('inviteque_user')
+      }
     }
 
     // Check if we need to show flags
