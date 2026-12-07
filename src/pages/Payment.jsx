@@ -78,8 +78,9 @@ export default function Payment() {
     status: loadedInvite.status,
     amountPaid: loadedInvite.amountPaid || 0,
     hasRsvp: location.state?.isRsvpUpgrade ? true : Boolean(loadedInvite.hasRsvp ?? loadedInvite.invitationData?.hasRsvp ?? loadedInvite.rsvpData?.enabled ?? false),
-    wasRsvpPaid: Boolean(loadedInvite.hasRsvp || loadedInvite.isRsvpPaid || loadedInvite.rsvpData?.isPaid || (Number(loadedInvite.amountPaid) >= 2999)),
-    isRsvpPaid: Boolean(loadedInvite.hasRsvp || loadedInvite.isRsvpPaid || loadedInvite.rsvpData?.isPaid || (Number(loadedInvite.amountPaid) >= 2999)),
+    // The server's hasRsvp column is the RSVP entitlement (set only by a verified payment).
+    wasRsvpPaid: typeof loadedInvite.hasRsvp === 'boolean' ? loadedInvite.hasRsvp : Boolean(loadedInvite.isRsvpPaid || loadedInvite.rsvpData?.isPaid || (Number(loadedInvite.amountPaid) >= 2999)),
+    isRsvpPaid: typeof loadedInvite.hasRsvp === 'boolean' ? loadedInvite.hasRsvp : Boolean(loadedInvite.isRsvpPaid || loadedInvite.rsvpData?.isPaid || (Number(loadedInvite.amountPaid) >= 2999)),
   } : null
 
   const resolvedDraftSource = location.state?.draftData || baseFromLoaded || contextDraft || {}
@@ -197,7 +198,10 @@ export default function Payment() {
     (draftData.coupleData && draftData.coupleData.isPaid === true) ||
     Number(draftData.amountPaid) > 0
   )
-  const wasRsvpPaid = Boolean(isTemplatePaid && (draftData.isRsvpPaid || draftData.rsvpData?.isPaid || draftData.invitationData?.isRsvpPaid || draftData.wasRsvpPaid || (Number(draftData.amountPaid) >= 2999 && (draftData.rsvpData?.enabled || draftData.hasRsvp || draftData.invitationData?.hasRsvp))))
+  // wasRsvpPaid comes from the server's hasRsvp entitlement (Builder / loaded invite); older drafts fall back to legacy flags.
+  const wasRsvpPaid = typeof draftData.wasRsvpPaid === 'boolean'
+    ? Boolean(isTemplatePaid && draftData.wasRsvpPaid)
+    : Boolean(isTemplatePaid && (draftData.isRsvpPaid || draftData.rsvpData?.isPaid || draftData.invitationData?.isRsvpPaid || draftData.wasRsvpPaid || (Number(draftData.amountPaid) >= 2999 && (draftData.rsvpData?.enabled || draftData.hasRsvp || draftData.invitationData?.hasRsvp))))
   const wantsRsvp = Boolean(draftData.hasRsvp)
 
   // Is this an RSVP add-on upgrade for an invitation that was already paid?
@@ -415,7 +419,7 @@ export default function Payment() {
           allowMessage: true,
           allowMaybe: false,
         },
-        status: isTemplatePaid ? 'PAID' : 'DRAFT', // Leave as draft until payment succeeds
+        // Payment status is decided by the server after verification; never sent from the browser.
         couponCode: appliedCoupon ? appliedCoupon.code : null
       }
 
@@ -453,9 +457,9 @@ export default function Payment() {
           },
           body: JSON.stringify({
             inviteCode: savedInvite.code,
-            amountPaid: 0,
+            wantsRsvp: Boolean(draftData.hasRsvp),
             couponCode: appliedCoupon ? appliedCoupon.code : null,
-            inviteRequest: { ...inviteRequest, status: 'PAID', code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid, couponCode: appliedCoupon ? appliedCoupon.code : null }
+            inviteRequest: { ...inviteRequest, code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid, couponCode: appliedCoupon ? appliedCoupon.code : null }
           })
         })
 
@@ -500,6 +504,39 @@ export default function Payment() {
 
       const orderData = await orderRes.json()
 
+      // Server computed nothing to charge (e.g. 100% coupon) -> complete without Razorpay
+      if (orderData.enabled && orderData.free) {
+        const verifyRes = await fetch(`${API_URL}/api/payments/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${user?.token}`
+          },
+          body: JSON.stringify({
+            inviteCode: savedInvite.code,
+            wantsRsvp: Boolean(draftData.hasRsvp),
+            couponCode: appliedCoupon ? appliedCoupon.code : null,
+            inviteRequest: { ...inviteRequest, code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid }
+          })
+        })
+        if (!verifyRes.ok) {
+          const errData = await verifyRes.json().catch(() => ({}))
+          throw new Error(errData.message || 'Failed to complete purchase.')
+        }
+        navigate('/payment-confirmation', {
+          state: {
+            orderId: savedInvite.id,
+            inviteUrl,
+            draftData: resolvedDraft,
+            template,
+            amount: 0,
+            code: savedInvite.code,
+            isUpdate: isTemplatePaid
+          }
+        })
+        return
+      }
+
       // 3. Check if payments are enabled or bypassed
       if (!orderData.enabled) {
         // Payment is disabled/turned off -> Mark purchase as successful immediately
@@ -511,8 +548,9 @@ export default function Payment() {
           },
           body: JSON.stringify({
             inviteCode: savedInvite.code,
-            amountPaid: (draftData.amountPaid || 0) + finalPrice,
-            inviteRequest: { ...inviteRequest, status: 'PAID', code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid }
+            wantsRsvp: Boolean(draftData.hasRsvp),
+            couponCode: appliedCoupon ? appliedCoupon.code : null,
+            inviteRequest: { ...inviteRequest, code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid }
           })
         })
 
@@ -553,6 +591,7 @@ export default function Payment() {
       const isLoaded = await loadRazorpay()
       if (!isLoaded) {
         alert('Failed to load payment gateway SDK. Please try again.')
+        setIsProcessing(false)
         return
       }
 
@@ -578,9 +617,8 @@ export default function Payment() {
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
-                amountPaid: finalPrice,
                 couponCode: appliedCoupon ? appliedCoupon.code : null,
-                inviteRequest: { ...inviteRequest, status: 'PAID', code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid, couponCode: appliedCoupon ? appliedCoupon.code : null }
+                inviteRequest: { ...inviteRequest, code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid, couponCode: appliedCoupon ? appliedCoupon.code : null }
               })
             })
 
@@ -613,18 +651,28 @@ export default function Payment() {
         },
         theme: {
           color: '#0f172a'
+        },
+        modal: {
+          // User closed the checkout without paying: re-enable the button
+          ondismiss: () => setIsProcessing(false)
         }
       }
 
       const rzp = new window.Razorpay(options)
+      rzp.on('payment.failed', (resp) => {
+        console.error('Razorpay payment failed:', resp?.error)
+        setIsProcessing(false)
+        alert(resp?.error?.description || 'Payment failed. No money was taken; please try again.')
+      })
       rzp.open()
+      // Keep the button disabled while the Razorpay modal is open; handler/ondismiss/failed reset it.
+      return
 
     } catch (error) {
       console.error('Save error:', error)
       alert(error.message || 'Error saving invitation. Please try again.')
-    } finally {
-      setIsProcessing(false)
     }
+    setIsProcessing(false)
   }
 
   return (

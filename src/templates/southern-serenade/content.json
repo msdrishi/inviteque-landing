@@ -1,0 +1,46 @@
+{
+  "fields": {
+    "groomName": "Abhishek",
+    "brideName": "Anaya",
+    "weddingDate": "26",
+    "weddingMonth": "NOVEMBER",
+    "weddingYear": "2026",
+    "weddingTime": "11:00 AM ONWARDS",
+    "mahalName": "SRI NARAYANA VANAM",
+    "venueAddress": "Sri Narayana Vanam Mahal, Financial District",
+    "venueCity": "HYDERABAD, TELANGANA",
+    "state": "",
+    "mapLink": "https://maps.google.com",
+    "welcomeMessage": "With the divine blessings of the Almighty and our ancestors, we cordially invite you and your family to celebrate the auspicious union of our children. Your presence and heartfelt blessings will make this sacred occasion truly memorable.",
+    "weddingDateISO": "2026-11-26T11:00:00",
+    "dayOfWeek": "THU",
+    "photos": [],
+    "events": [
+      { "id": "haldi", "name": "HALDI CEREMONY", "title": "Haldi Ceremony", "time": "10:00 AM", "date": "25 NOVEMBER 2026", "description": "Auspicious turmeric ceremony filled with love and familial warmth." },
+      { "id": "wedding", "name": "WEDDING CEREMONY", "title": "Wedding Ceremony", "time": "11:00 AM", "date": "26 NOVEMBER 2026", "description": "The sacred hour of Mangalya Dharana and the Seven Sacred Steps." },
+      { "id": "reception", "name": "GRAND RECEPTION", "title": "Grand Reception", "time": "07:00 PM", "date": "26 NOVEMBER 2026", "description": "An evening of celebration with loved ones, dinner, and blessings." }
+    ]
+  },
+  "demo": {
+    "hero": {
+      "groomName": "Abhishek",
+      "brideName": "Anaya",
+      "dateLine": "26 NOVEMBER 2026",
+      "dayOfWeek": "THURSDAY",
+      "weddingTime": "11:00 AM ONWARDS",
+      "venueName": "SRI NARAYANA VANAM",
+      "venueCity": "HYDERABAD, TELANGANA"
+    },
+    "venue": {
+      "venueName": "SRI NARAYANA VANAM",
+      "venueLine1": "Sri Narayana Vanam Mahal, Financial District",
+      "venueLine2": "Gachibowli, Hyderabad, Telangana",
+      "mapUrl": "https://maps.google.com"
+    },
+    "countdown": { "targetDateTimeISO": "2026-11-26T11:00:00" },
+    "story": { "items": [] },
+    "invitation": {
+      "message": "With the divine blessings of the Almighty and our ancestors, we cordially invite you and your family to celebrate the auspicious union of our children. Your presence and heartfelt blessings will make this sacred occasion truly memorable."
+    }
+  }
+}

@@ -13,9 +13,10 @@ const defaultIconList = [
 export default function RoyalHeirloomSchedule({ scheduleItems, weddingDate, weddingMonth, weddingYear }) {
   // Support 1 to 6+ dynamic events cleanly
   const events = useMemo(() => {
-    if (Array.isArray(scheduleItems) && scheduleItems.length > 0) {
+    // An explicit list (even an empty one) is the couple's own; only `null` means "show the demo".
+    if (Array.isArray(scheduleItems)) {
       return scheduleItems.map((item, idx) => ({
-        time: item.time || "10:30 AM",
+        time: item.time || "",
         title: item.title || item.name || "Celebration",
         description: item.description || null,
         iconSrc: item.iconSrc || defaultIconList[idx % defaultIconList.length],
@@ -107,6 +108,8 @@ export default function RoyalHeirloomSchedule({ scheduleItems, weddingDate, wedd
 
     return { pathD: d, dotPoints: dots }
   }, [n, svgHeight, itemRowHeight])
+
+  if (n === 0) return null
 
   return (
     <section 

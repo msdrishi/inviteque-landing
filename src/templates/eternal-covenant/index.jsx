@@ -13,6 +13,9 @@ import EternalCovenantCountdown from './EternalCovenantCountdown.jsx'
 import InviteQRSVP from '../../components/InviteQRSVP.jsx'
 import Footer from '../../components/Footer.jsx'
 import { resolveInvitationFeatures } from '../../utils/invitationFeatures.js'
+import { resolveInviteContent } from '../../invite/inviteContent.js'
+import PreviewWatermark from '../../components/PreviewWatermark.jsx'
+import content from './content.json'
 import TemplatePreviewBar from '../../components/TemplatePreviewBar.jsx'
 import { COLORS } from './theme.jsx'
 
@@ -37,9 +40,8 @@ export default function TemplateEternalCovenant({ savedData, groupSlug: propGrou
   const { draftData: _rawDraft } = useDraft()
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true'
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {}
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft])
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
-  const activeData = savedData || (isCustomPreview ? draftData : null)
 
   // Tap-to-open interactive state
   const [hasOpened, setHasOpened] = useState(false)
@@ -92,39 +94,8 @@ export default function TemplateEternalCovenant({ savedData, groupSlug: propGrou
     }
   }
 
-  const defaultEvents = useMemo(() => [
-    {
-      id: 'thanksgiving',
-      name: 'THANKSGIVING SERVICE',
-      title: 'Thanksgiving Service',
-      time: '04:00 PM',
-      date: '27 NOVEMBER 2026',
-      venue: 'Cathedral Chapel',
-      description: 'Praise, prayer, and solemn family blessings.',
-    },
-    {
-      id: 'nuptials',
-      name: 'HOLY MATRIMONY',
-      title: 'Holy Matrimony Nuptials',
-      time: '05:30 PM',
-      date: '27 NOVEMBER 2026',
-      venue: 'Main Cathedral Altar',
-      description: 'Exchange of vows, rings, and the sacred marital covenant.',
-    },
-    {
-      id: 'reception',
-      name: 'WEDDING BANQUET',
-      title: 'Wedding Banquet & Toast',
-      time: '07:00 PM',
-      date: '27 NOVEMBER 2026',
-      venue: 'The Grand Ballroom',
-      description: 'Cake cutting, celebratory toasts, dinner, and music.',
-    },
-  ], [])
-
   // Centralized Feature Resolution per Rule 2
   const {
-    isPaid,
     showWatermark,
     showRsvp,
     showPhotoCards,
@@ -133,7 +104,6 @@ export default function TemplateEternalCovenant({ savedData, groupSlug: propGrou
     showVenue,
     showWelcome,
     showCountdown,
-    events,
     photos,
   } = resolveInvitationFeatures({
     savedData,
@@ -142,22 +112,31 @@ export default function TemplateEternalCovenant({ savedData, groupSlug: propGrou
     isPreview,
   })
 
-  // Format couple & event data
-  const coupleData = {
-    headerText: (savedData ? (savedData.heroData?.headerText || savedData.headerText) : draftData?.headerText) || 'Inviting you for our special day',
-    brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'SHREYA',
-    groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'SUMIT',
-    weddingDate: (savedData ? (savedData.weddingDate) : draftData?.weddingDate) || '2026-11-27',
-    weddingTime: (savedData ? (savedData.weddingTime) : draftData?.weddingTime) || '7:00 PM ONWARDS',
-    churchName: (savedData ? (savedData.venueName) : draftData?.venueName) || 'St. Mary’s Cathedral',
-    city: (savedData ? (savedData.city) : draftData?.city) || 'Bangalore, India',
-    addressLine1: (savedData ? (savedData.addressLine1) : draftData?.addressLine1) || '80 Residency Road',
-    addressLine2: (savedData ? (savedData.addressLine2) : draftData?.addressLine2) || 'Richmond Town, Bengaluru',
-    pincode: (savedData ? (savedData.pincode) : draftData?.pincode) || 'Karnataka 560025',
-    googleMapsUrl: (savedData ? (savedData.googleMapsUrl) : draftData?.googleMapsUrl) || 'https://maps.google.com',
+  // Content: customer data (live / draft) or the demo in content.json.
+  const c = useMemo(
+    () => resolveInviteContent({ savedData, draftData, isCustomPreview, defaults: content.fields }),
+    [savedData, draftData, isCustomPreview]
+  )
+  const pad = (n) => String(n).padStart(2, '0')
+  const localISO = (d) => (d ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00` : '')
+
+  const coupleData = c.mode === 'demo' ? content.demo : {
+    headerText: savedData?.heroData?.headerText || savedData?.headerText || draftData?.headerText || content.demo.headerText,
+    brideName: c.brideName,
+    groomName: c.groomName,
+    weddingDate: localISO(c.weddingDateTime),
+    weddingTime: c.weddingTime || '',
+    churchName: c.mahalName || '',
+    city: [c.venueCity, c.state].filter(Boolean).join(', '),
+    addressLine1: c.venueAddress || '',
+    addressLine2: c.venueCity || '',
+    pincode: c.state || '',
+    googleMapsUrl: c.mapLink || '',
+    welcomeMessage: c.welcomeMessage,
   }
 
-  const effectiveEvents = events && events.length > 0 ? events : defaultEvents
+  // Purchased invite: only the couple's events. Previews: demo events until they add some.
+  const effectiveEvents = c.mode === 'live' ? c.userEvents : c.events
 
   return (
     <div
@@ -189,6 +168,7 @@ export default function TemplateEternalCovenant({ savedData, groupSlug: propGrou
 
       {/* Main Container - Standard mobile width max-w-[440px] for desktop centering */}
       <div className="w-full max-w-[440px] shadow-2xl relative flex flex-col items-center bg-white min-h-screen">
+        <PreviewWatermark show={showWatermark} color={COLORS.primary} opacity={0.25} widthClass="max-w-[440px]" />
         {/* 1. Tap to Open Screen & Hero Section with Traveling Bouquet */}
         <EternalCovenantCoverAndHero
           data={coupleData}
@@ -227,9 +207,12 @@ export default function TemplateEternalCovenant({ savedData, groupSlug: propGrou
                 <div className="w-full max-w-md">
                   <InviteQRSVP
                     events={effectiveEvents}
+                    weddingCode={savedData?.code}
+                    groupSlug={groupSlug}
+                    isPreview={isCustomPreview}
+                    config={savedData?.rsvpData}
                     primaryColor={COLORS.primary}
                     accentColor={COLORS.gold}
-                    groupSlug={groupSlug}
                   />
                 </div>
               </section>

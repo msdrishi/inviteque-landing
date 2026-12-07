@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 const logo = "/assets/logo/inviteq-logo.webp"
 import { fadeUp } from '../motionVariants'
+import { useDraft } from '../context/DraftContext'
 
 export default function PaymentConfirmation() {
   const location = useLocation()
@@ -10,6 +11,17 @@ export default function PaymentConfirmation() {
   const [copied, setCopied] = useState(false)
   
   const { orderId, inviteUrl, draftData, template, amount, templateId, isUpdate } = location.state || {}
+  const { resetDraft } = useDraft()
+
+  // A finished purchase must not leave its draft (with the saved invite code) behind:
+  // the next visit to the builder would otherwise edit the purchased invite instead of starting fresh.
+  useEffect(() => {
+    if (!orderId || isUpdate) return
+    resetDraft()
+    const draftTemplateId = draftData?.templateId || templateId
+    if (draftTemplateId) resetDraft(draftTemplateId)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderId, isUpdate])
 
   if (!orderId || !inviteUrl) {
     return (
@@ -23,14 +35,25 @@ export default function PaymentConfirmation() {
           </div>
         </header>
         <main className="flex-1 flex items-center justify-center px-6">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-iqText mb-4">Session Expired</h1>
-            <button
-              onClick={() => navigate('/')}
-              className="rounded-full bg-black px-8 py-3 text-sm font-bold text-white hover:opacity-90"
-            >
-              Back to Home
-            </button>
+          <div className="text-center max-w-md">
+            <h1 className="text-2xl font-bold text-iqText mb-3">Your invitation is saved</h1>
+            <p className="text-sm text-iqText/60 mb-6">
+              If you completed a payment, your invitation link is always available in your account.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                onClick={() => navigate('/account')}
+                className="rounded-full bg-black px-8 py-3 text-sm font-bold text-white hover:opacity-90"
+              >
+                Go to My Account
+              </button>
+              <button
+                onClick={() => navigate('/')}
+                className="rounded-full border border-iqBorder px-8 py-3 text-sm font-bold text-iqText hover:bg-white"
+              >
+                Back to Home
+              </button>
+            </div>
           </div>
         </main>
       </div>

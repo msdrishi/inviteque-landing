@@ -12,6 +12,9 @@ import RajasthaniVowsSchedule from './RajasthaniVowsSchedule.jsx'
 import RajasthaniVowsVenue from './RajasthaniVowsVenue.jsx'
 import RajasthaniVowsCountdown from './RajasthaniVowsCountdown.jsx'
 import defaultTemplateData from './rajasthaniVowsData.json'
+import { resolveInviteContent } from '../../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../../utils/invitationFeatures.js'
+import PreviewWatermark from '../../components/PreviewWatermark.jsx'
 import bgMusicSrc from '../../assets/audio/bg-music-a-thousand-years.mp3'
 import { motion } from 'framer-motion'
 
@@ -35,7 +38,7 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
   const { draftData: _rawDraft } = useDraft()
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true'
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {}
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft])
   const navigate = useNavigate()
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
 
@@ -134,42 +137,40 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
     setHasTriggeredHeroText(true)
   }
 
-  // ── Fully Configurable Section Data Assembly ─────────────────
-  const groomName = (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || defaultTemplateData.hero.groomName
-  const brideName = (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || defaultTemplateData.hero.brideName
-  const weddingDate = (savedData ? (savedData.heroData?.weddingDate || (typeof savedData.weddingDate === 'object' ? savedData.weddingDate?.day : savedData.weddingDate)) : draftData?.weddingDate) || defaultTemplateData.hero.weddingDate
-  const weddingMonth = (savedData ? (savedData.heroData?.weddingMonth || (typeof savedData.weddingDate === 'object' ? savedData.weddingDate?.month : savedData.weddingMonth)) : draftData?.weddingMonth) || defaultTemplateData.hero.weddingMonth
-  const weddingYear = (savedData ? (savedData.heroData?.weddingYear || (typeof savedData.weddingDate === 'object' ? savedData.weddingDate?.year : savedData.weddingYear)) : draftData?.weddingYear) || defaultTemplateData.hero.weddingYear
-  const weddingTime = (savedData ? (savedData.heroData?.weddingTime || savedData.weddingTime) : draftData?.weddingTime) || defaultTemplateData.hero.weddingTime
-  const venueName = (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || defaultTemplateData.hero.venueName
+  // ── Content: customer data (live / draft) or the demo in rajasthaniVowsData.json ──
+  const c = useMemo(() => resolveInviteContent({
+    savedData,
+    draftData,
+    isCustomPreview,
+    defaults: {
+      groomName: defaultTemplateData.hero.groomName,
+      brideName: defaultTemplateData.hero.brideName,
+      weddingDate: defaultTemplateData.hero.weddingDate,
+      weddingMonth: defaultTemplateData.hero.weddingMonth,
+      weddingYear: defaultTemplateData.hero.weddingYear,
+      weddingTime: defaultTemplateData.hero.weddingTime,
+      mahalName: defaultTemplateData.hero.venueName,
+      mapLink: defaultTemplateData.venue.mapUrl,
+      welcomeMessage: defaultTemplateData.welcome.message,
+      dayOfWeek: defaultTemplateData.hero.dayOfWeek,
+      weddingDateISO: defaultTemplateData.countdown.targetDate,
+    },
+  }), [savedData, draftData, isCustomPreview])
+  const isDemo = c.mode === 'demo'
 
-  const dayOfWeek = useMemo(() => {
-    if (weddingMonth && weddingDate && weddingYear) {
-      const d = new Date(`${weddingMonth} ${weddingDate}, ${weddingYear}`)
-      if (!isNaN(d.getTime())) return d.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase()
-    }
-    return defaultTemplateData.hero.dayOfWeek
-  }, [weddingMonth, weddingDate, weddingYear])
-
-  const addressLines = useMemo(() => {
-    if (savedData?.venueData?.venueAddress || savedData?.venueAddress) {
-      return [
-        savedData.venueData?.venueAddress || savedData.venueAddress,
-        savedData.venueData?.venueCity || savedData.venueCity,
-        savedData.venueData?.state || savedData.state
-      ].filter(Boolean)
-    }
-    if (draftData?.venueAddress) {
-      return [
-        draftData.venueAddress,
-        draftData.venueCity,
-        draftData.state
-      ].filter(Boolean)
-    }
-    return defaultTemplateData.hero.addressLines
-  }, [savedData, draftData])
-
-  const mapUrl = (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || defaultTemplateData.venue.mapUrl
+  const groomName = c.groomName
+  const brideName = c.brideName
+  const weddingDate = c.weddingDate
+  const weddingMonth = c.weddingMonth
+  const weddingYear = c.weddingYear
+  const weddingTime = c.weddingTime || ''
+  const venueName = c.mahalName || ''
+  const dayOfWeek = isDemo ? defaultTemplateData.hero.dayOfWeek : (c.dayOfWeek || '').toUpperCase()
+  const addressLines = useMemo(
+    () => (isDemo ? defaultTemplateData.hero.addressLines : c.addressLines),
+    [isDemo, c.addressLines]
+  )
+  const mapUrl = c.mapLink || ''
 
   // 1. Hero Section Data
   const heroData = useMemo(() => ({
@@ -186,71 +187,48 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
   }), [groomName, brideName, weddingDate, weddingMonth, weddingYear, dayOfWeek, weddingTime, venueName, addressLines])
 
   // 2. Welcome Section Data
-  const welcomeData = useMemo(() => {
-    const customMessage = savedData ? savedData.invitationData?.welcomeMessage : draftData?.welcomeMessage
-    return {
-      ...defaultTemplateData.welcome,
-      message: customMessage !== undefined && customMessage !== null && customMessage !== ''
-        ? customMessage
-        : defaultTemplateData.welcome.message,
-    }
-  }, [savedData, draftData])
+  const welcomeData = useMemo(() => ({
+    ...defaultTemplateData.welcome,
+    message: c.welcomeMessage || defaultTemplateData.welcome.message,
+  }), [c.welcomeMessage])
 
-  // 3. Story Section Data & User Photos
-  const userPhotos = useMemo(() => {
-    return (savedData ? (savedData.storyData?.photos || savedData.photos) : draftData?.photos) || []
-  }, [savedData, draftData])
+  // 3. Story Section Data & User Photos (template artwork photos show until the couple uploads theirs)
+  const userPhotos = c.userPhotos
+  const storyData = defaultTemplateData.story
 
-  const dateStr = useMemo(() => {
-    return `${weddingDate}.${String(weddingMonth || 'DEC').slice(0, 3)}.${weddingYear}`
-  }, [weddingDate, weddingMonth, weddingYear])
-
-  const storyData = useMemo(() => ({
-    ...defaultTemplateData.story,
-  }), [])
-
-  // 4. Schedule Section Data
-  const userScheduleItems = useMemo(() => {
-    return (savedData ? savedData.scheduleData?.items : draftData?.scheduleItems) || []
-  }, [savedData, draftData])
-
-  const scheduleData = useMemo(() => ({
-    ...defaultTemplateData.schedule,
-  }), [])
+  // 4. Schedule: a purchased invite shows only the couple's own events (never the demo dates)
+  const userScheduleItems = c.userEvents
+  const dateStr = `${weddingDate}.${String(weddingMonth || 'DEC').slice(0, 3)}.${weddingYear}`
+  const scheduleData = useMemo(
+    () => (c.mode === 'live' ? { ...defaultTemplateData.schedule, items: [] } : defaultTemplateData.schedule),
+    [c.mode]
+  )
 
   // 5. Venue Section Data
   const venueData = useMemo(() => ({
     ...defaultTemplateData.venue,
     venueName,
-    venueLine1: addressLines[0] || defaultTemplateData.venue.venueLine1,
-    venueLine2: addressLines.slice(1).join(', ') || defaultTemplateData.venue.venueLine2,
-    mapUrl,
-  }), [venueName, addressLines, mapUrl])
+    venueLine1: addressLines[0] || (isDemo ? defaultTemplateData.venue.venueLine1 : ''),
+    venueLine2: addressLines.slice(1).join(', ') || (isDemo ? defaultTemplateData.venue.venueLine2 : ''),
+    mapUrl: isDemo ? defaultTemplateData.venue.mapUrl : mapUrl,
+  }), [isDemo, venueName, addressLines, mapUrl])
 
   // 6. Countdown Section Data
-  const countdownData = useMemo(() => {
-    const targetISO = (() => {
-      if (weddingMonth && weddingDate && weddingYear) {
-        const d = new Date(`${weddingMonth} ${weddingDate}, ${weddingYear} 09:00:00`)
-        if (!isNaN(d.getTime())) return d.toISOString()
-      }
-      return defaultTemplateData.countdown.targetDate
-    })()
-    return {
-      ...defaultTemplateData.countdown,
-      targetDate: targetISO,
-    }
-  }, [weddingMonth, weddingDate, weddingYear])
+  const countdownData = useMemo(() => ({
+    ...defaultTemplateData.countdown,
+    targetDate: isDemo ? defaultTemplateData.countdown.targetDate : c.weddingDateISO,
+  }), [isDemo, c.weddingDateISO])
 
-  // Section visibility controls
-  const activeData = savedData || (isPreview ? draftData : null)
-  const isGalleryView = !activeData
+  // Section visibility controls (builder toggles)
+  const activeData = savedData || (isCustomPreview ? draftData : null)
   const showHero = activeData?.sections?.showHero !== false
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true))
-  const showStory = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true))
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true))
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true))
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true))
+  const {
+    showWelcome,
+    showGallery: showStory,
+    showSchedule,
+    showVenue,
+    showCountdown,
+  } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
     const isRsvpPaid = Boolean(
     savedData?.isRsvpPaid ||
     savedData?.rsvpData?.isPaid ||
@@ -276,31 +254,6 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
     : (savedData ? (isRsvpPaid && wantsRsvp) : Boolean(draftData?.hasRsvp ?? true))
 
   const customSectionData = savedData ? (savedData.invitationData || {}) : draftData
-
-  // ── Watermark ─────────────────────────────────────────────────
-  const WatermarkMobile = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] z-[100] opacity-[0.25] select-none">
-      {['8%', '50%', '92%'].map(top => (
-        <span
-          key={top}
-          className="absolute left-1/2 -translate-x-1/2 text-[16px] font-medium tracking-[0.22em] text-[#54121B]"
-          style={{ top, fontFamily: "'Montserrat', sans-serif" }}
-        >
-          preview-inviteque
-        </span>
-      ))}
-    </div>
-  ) : null
-
-  const WatermarkDesktop = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-0 z-[100] opacity-[0.16] select-none flex flex-col justify-around items-center text-[#54121B]">
-      {['preview-inviteque', 'preview-inviteque'].map((t, i) => (
-        <span key={i} className="text-[28px] font-medium tracking-[0.3em]" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-          {t}
-        </span>
-      ))}
-    </div>
-  ) : null
 
   // ── Preview nav ───────────────────────────────────────────────
   const PreviewNavMobile = () => isCustomPreview ? (
@@ -335,7 +288,7 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
         src={savedData?.musicUrl || savedData?.music || draftData?.musicUrl || draftData?.music || bgMusicSrc}
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
       />
 
       {/* Floating Music Button */}
@@ -373,7 +326,7 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
       {/* ── MOBILE & TABLET VIEW (Up to 1024px portrait/tablet) ── */}
       <div className="min-[1025px]:hidden flex justify-center items-start w-full min-h-screen bg-[#EFE5D5]">
         <div className="relative w-full max-w-[min(100%,65svh)] min-h-[100svh] bg-[#FAF6EE] shadow-[0_0_80px_rgba(84,18,27,0.16)]">
-          <WatermarkMobile />
+          <PreviewWatermark show={showWatermark} color="#54121B" opacity={0.25} fontSize={16} tracking="0.22em" widthClass="max-w-[min(100%,65svh)]" />
           <PreviewNavMobile />
 
           {/* 1. Hero Section */}
@@ -470,7 +423,7 @@ export default function TemplateRajasthaniVows({ savedData, groupSlug: propGroup
 
       {/* ── DESKTOP VIEW ── */}
       <div className="hidden min-[1025px]:block w-full min-h-screen bg-[#FAF6EE] relative">
-        <WatermarkDesktop />
+        <PreviewWatermark show={showWatermark} color="#54121B" opacity={0.25} fontSize={16} tracking="0.22em" widthClass="max-w-[min(100%,65svh)]" />
         <PreviewNavDesktop />
 
         <div className="w-full">

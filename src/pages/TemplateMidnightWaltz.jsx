@@ -10,6 +10,10 @@ import VenueMidnightWaltz from '../components/VenueMidnightWaltz.jsx'
 import CustomSection from '../components/CustomSection.jsx'
 import InviteQRSVP from '../components/InviteQRSVP.jsx'
 import { weddingData as staticData } from '../weddingData.js'
+import { resolveInviteContent } from '../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../utils/invitationFeatures.js'
+import PreviewWatermark from '../components/PreviewWatermark.jsx'
+import content from '../templates/midnight-waltz/content.json'
 import MidnightWaltzCover from '../components/MidnightWaltzCover.jsx'
 import bgMusicSrc from '../assets/audio/Anbil Avan.mp3'
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion'
@@ -565,7 +569,7 @@ function MidnightWaltzHero({ data, isDesktop }) {
             margin: `1px 0 ${isDesktop ? '10px' : '8px'} 0`,
           }}
         >
-          {data.weddingTime || '09:00 AM - 10:30 AM'}
+          {data.weddingTime}
         </motion.p>
 
         {/* 11. Pin / location icon */}
@@ -722,7 +726,7 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
   const { templateId } = useParams()
   const { draftData: _rawDraft } = useDraft();
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true';
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft]);
   const navigate    = useNavigate()
   const isPreview   = new URLSearchParams(location.search).get('preview') === 'true'
   const groupSlug   = propGroupSlug || new URLSearchParams(location.search).get('group')
@@ -733,7 +737,6 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
     (savedData.coupleData && savedData.coupleData.isPaid === true)
   )
   const showWatermark = isPreview || isCustomPreview || !isPaid
-  const activeData = savedData || (isCustomPreview ? draftData : null)
 
   // Cover opening & splash state
   const [isPlaying, setIsPlaying] = useState(false)
@@ -793,168 +796,72 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
     setHasOpened(true)
   }
 
-  // ── Data assembly ─────────────────────────────────────────────
-  const data = activeData ? {
+  // ── Content: customer data (live / draft) or the demo in templates/midnight-waltz/content.json ──
+  const c = useMemo(
+    () => resolveInviteContent({ savedData, draftData, isCustomPreview, defaults: content.fields }),
+    [savedData, draftData, isCustomPreview]
+  )
+  const icons = ['✦', '◎', '✿', '◆', '♪']
+
+  const data = c.mode !== 'demo' ? {
     ...staticData,
     hero: {
       ...staticData.hero,
-      groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'Abhishek',
-      brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'Kanika',
-      dateLine: (() => {
-        if (savedData?.heroData?.weddingDate && savedData?.heroData?.weddingMonth) {
-          return `${savedData.heroData.weddingDate} ${savedData.heroData.weddingMonth} ${savedData.heroData.weddingYear || ''}`.trim()
-        }
-        if (draftData?.weddingDate && draftData?.weddingMonth) {
-          return `${draftData.weddingDate} ${draftData.weddingMonth} ${draftData.weddingYear || ''}`.trim()
-        }
-        return '18 December 2026'
-      })(),
-      weddingTime: (savedData ? (savedData.heroData?.weddingTime || savedData.weddingTime) : draftData?.weddingTime) || '09:00 AM - 10:30 AM',
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'The Leela Palace',
-      venueCity: (savedData ? (savedData.venueData?.venueCity || savedData.venueCity) : draftData?.venueCity) || 'New Delhi, India',
-      addressParts: savedData
-        ? {
-            desktop: [
-              savedData.venueData?.mahalName || savedData.mahalName,
-              [savedData.venueData?.venueAddress, savedData.venueData?.venueCity, savedData.venueData?.state].filter(Boolean).join(', ')
-            ].map(s => String(s || '').trim()).filter(Boolean),
-            mobile: [
-              savedData.venueData?.mahalName || savedData.mahalName,
-              savedData.venueData?.venueAddress,
-              savedData.venueData?.venueCity,
-              savedData.venueData?.state
-            ].map(s => String(s || '').trim()).filter(Boolean)
-          }
-        : {
-            desktop: [
-              draftData?.mahalName || 'The Leela Palace',
-              [draftData?.venueAddress, draftData?.venueCity, draftData?.state].filter(Boolean).join(', ') || 'Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi'
-            ].map(s => String(s || '').trim()).filter(Boolean),
-            mobile: [
-              draftData?.mahalName || 'The Leela Palace',
-              draftData?.venueAddress || 'Diplomatic Enclave',
-              draftData?.venueCity || 'Chanakyapuri',
-              draftData?.state || 'New Delhi, Delhi'
-            ].map(s => String(s || '').trim()).filter(Boolean)
-          },
-      mapUrl: (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || staticData.venue?.mapUrl || '',
-      dayOfWeek: (() => {
-        const month = savedData ? (savedData.heroData?.weddingMonth || savedData.weddingMonth) : draftData?.weddingMonth
-        const date  = savedData ? (savedData.heroData?.weddingDate || savedData.weddingDate)   : draftData?.weddingDate
-        const year  = savedData ? (savedData.heroData?.weddingYear || savedData.weddingYear)   : draftData?.weddingYear
-        if (month && date && year) {
-          const d = new Date(`${month} ${date}, ${year}`)
-          if (!isNaN(d.getTime())) return d.toLocaleDateString('en-US', { weekday: 'long' })
-        }
-        return 'Friday'
-      })(),
+      groomName: c.groomName,
+      brideName: c.brideName,
+      dateLine: c.dateLine,
+      weddingTime: c.weddingTime || '',
+      venueName: c.mahalName || '',
+      venueCity: c.venueCity || '',
+      addressParts: {
+        desktop: [c.mahalName, [c.venueAddress, c.venueCity, c.state].filter(Boolean).join(', ')].filter(Boolean),
+        mobile: [c.mahalName, c.venueAddress, c.venueCity, c.state].filter(Boolean),
+      },
+      mapUrl: c.mapLink || '',
+      dayOfWeek: c.dayOfWeek,
     },
     venue: {
       ...staticData.venue,
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'The Leela Palace',
-      venueLine1: savedData
-        ? [savedData.venueData?.mahalName, savedData.venueData?.venueAddress].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [draftData?.mahalName, draftData?.venueAddress].map(s => String(s || '').trim()).filter(Boolean).join(', ') || 'The Leela Palace, Diplomatic Enclave, Chanakyapuri',
-      venueLine2: savedData
-        ? [savedData.venueData?.venueCity, savedData.venueData?.state].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [draftData?.venueCity, draftData?.state].map(s => String(s || '').trim()).filter(Boolean).join(', ') || 'New Delhi, Delhi 110021',
-      location: savedData
-        ? [savedData.venueData?.mahalName, savedData.venueData?.venueAddress, savedData.venueData?.venueCity, savedData.venueData?.state].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [draftData?.mahalName, draftData?.venueAddress, draftData?.venueCity, draftData?.state].map(s => String(s || '').trim()).filter(Boolean).join(', ') || 'The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021',
-      mapUrl: (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || staticData.venue?.mapUrl || '',
+      venueName: c.mahalName || '',
+      venueLine1: [c.mahalName, c.venueAddress].filter(Boolean).join(', '),
+      venueLine2: [c.venueCity, c.state].filter(Boolean).join(', '),
+      location: [c.mahalName, c.venueAddress, c.venueCity, c.state].filter(Boolean).join(', '),
+      mapUrl: c.mapLink || '',
     },
     countdown: {
       ...staticData.countdown,
-      targetDateTimeISO: (() => {
-        if (savedData?.heroData?.weddingMonth && savedData?.heroData?.weddingDate && savedData?.heroData?.weddingYear) {
-          const d = new Date(`${savedData.heroData.weddingMonth} ${savedData.heroData.weddingDate}, ${savedData.heroData.weddingYear}`)
-          if (!isNaN(d.getTime())) return d.toISOString()
-        }
-        if (draftData?.weddingMonth && draftData?.weddingDate && draftData?.weddingYear) {
-          const d = new Date(`${draftData.weddingMonth} ${draftData.weddingDate}, ${draftData.weddingYear}`)
-          if (!isNaN(d.getTime())) return d.toISOString()
-        }
-        return staticData.countdown.targetDateTimeISO
-      })(),
+      targetDateTimeISO: c.weddingDateISO || staticData.countdown.targetDateTimeISO,
     },
     story: {
       ...staticData.story,
-      items: (() => {
-        const photos = savedData ? (savedData.storyData?.photos || []) : (draftData?.photos || [])
-        const active = photos.filter(Boolean)
-        return active.length > 0 ? active.map(p => ({ image: p })) : staticData.story.items
-      })(),
+      // Template artwork photos show until the couple uploads their own.
+      items: c.userPhotos.length > 0 ? c.userPhotos.map((image) => ({ image })) : staticData.story.items,
     },
     events: {
       ...staticData.events,
-      items: (() => {
-        const scheduleItems = savedData
-          ? (savedData.scheduleData?.items || [])
-          : (Array.isArray(draftData?.scheduleItems) ? draftData.scheduleItems : [])
-        const icons = ['✦', '◎', '✿', '◆', '♪']
-        return scheduleItems.map((item, index) => ({
-          icon: icons[index % icons.length],
-          time: item.time,
-          name: item.title,
-          date: item.date,
-        }))
-      })(),
+      items: c.userEvents.map((item, index) => ({
+        icon: icons[index % icons.length],
+        time: item.time,
+        name: item.title,
+        date: item.date,
+      })),
     },
     invitation: {
       ...staticData.invitation,
-      message: activeData ? (savedData ? savedData.invitationData?.welcomeMessage : draftData?.welcomeMessage) : '',
-      groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'Abhishek',
-      brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'Kanika',
+      message: c.welcomeMessage || '',
+      groomName: c.groomName,
+      brideName: c.brideName,
     },
   } : {
-    // ── Default / preview data matching reference image ─────────
     ...staticData,
-    hero: {
-      ...staticData.hero,
-      groomName: 'Abhishek',
-      brideName: 'Kanika',
-      dateLine: '18 December 2026',
-      weddingTime: '09:00 AM - 10:30 AM',
-      dayOfWeek: 'Friday',
-      venueName: 'The Leela Palace',
-      venueCity: 'New Delhi, India',
-      addressParts: {
-        desktop: [
-          'The Leela Palace',
-          'Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi'
-        ],
-        mobile: [
-          'The Leela Palace',
-          'Diplomatic Enclave',
-          'Chanakyapuri',
-          'New Delhi, Delhi'
-        ]
-      },
-      mapUrl: staticData.venue?.mapUrl || '',
-    },
-    venue: {
-      ...staticData.venue,
-      venueName: 'The Leela Palace',
-      venueLine1: 'The Leela Palace, Diplomatic Enclave, Chanakyapuri',
-      venueLine2: 'New Delhi, Delhi 110021',
-      location: 'The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021',
-    },
-    invitation: {
-      ...staticData.invitation,
-      message: '',
-      groomName: 'Abhishek',
-      brideName: 'Kanika',
-    },
+    hero: { ...staticData.hero, ...content.demo.hero, mapUrl: staticData.venue?.mapUrl || '' },
+    venue: { ...staticData.venue, ...content.demo.venue },
+    invitation: { ...staticData.invitation, ...content.demo.invitation },
   }
 
   const groomPhoto  = (savedData ? (savedData.coupleData?.groomPhoto || null) : (draftData?.groomPhoto || null)) || "/backgrounds/Midnight Waltz/groom.png"
   const bridePhoto  = (savedData ? (savedData.coupleData?.bridePhoto || null) : (draftData?.bridePhoto || null)) || "/backgrounds/Midnight Waltz/bride.png"
-  const isGalleryView = !activeData;
-  const showGallery = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true));
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true));
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true));
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true));
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true));
+  const { showGallery, showSchedule, showWelcome, showVenue, showCountdown } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
 
   const customSectionData = savedData ? (savedData.invitationData || {}) : draftData
     const isRsvpPaid = Boolean(
@@ -990,29 +897,7 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
   const showStory = sections.showStory !== false
 
   // ── Watermark ─────────────────────────────────────────────────
-  const WatermarkMobile = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-[100] opacity-[0.30] select-none">
-      {['8%', '50%', '92%'].map(top => (
-        <span
-          key={top}
-          className="absolute left-1/2 -translate-x-1/2 text-[17px] font-medium tracking-[0.2em] text-[#4A3E20]"
-          style={{ top, fontFamily: "'Montserrat', sans-serif" }}
-        >
-          preview-inviteque
-        </span>
-      ))}
-    </div>
-  ) : null
 
-  const WatermarkDesktop = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-0 z-[100] opacity-[0.18] select-none flex flex-col justify-around items-center text-[#4A3E20]">
-      {['preview-inviteque', 'preview-inviteque'].map((t, i) => (
-        <span key={i} className="text-[30px] font-medium tracking-[0.3em]" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-          {t}
-        </span>
-      ))}
-    </div>
-  ) : null
 
   // ── Preview nav ───────────────────────────────────────────────
   const PreviewNavMobile = () => isCustomPreview ? (
@@ -1049,7 +934,7 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
         src={bgMusicSrc}
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
       />
 
       {/* Floating Music Button */}
@@ -1085,7 +970,7 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
       {/* ── MOBILE & TABLET VIEW ── */}
       <div className="lg:hidden flex justify-center items-start min-h-screen bg-[#F0E8D8]">
         <div className="relative w-full max-w-[768px] min-h-[100svh] bg-[#FDFBF7] shadow-[0_0_60px_rgba(0,0,0,0.10)]">
-          <WatermarkMobile />
+          <PreviewWatermark show={showWatermark} color="#4A3E20" opacity={0.3} widthClass="max-w-[430px]" />
           <PreviewNavMobile />
 
           {showHero && (
@@ -1162,7 +1047,7 @@ export default function TemplateMidnightWaltz({ savedData, groupSlug: propGroupS
 
       {/* ── DESKTOP VIEW ── */}
       <div className="hidden lg:block w-full min-h-screen bg-[#FDFBF7] relative">
-        <WatermarkDesktop />
+        <PreviewWatermark show={showWatermark} color="#4A3E20" opacity={0.3} widthClass="max-w-[430px]" />
         <PreviewNavDesktop />
 
         <div className="w-full">

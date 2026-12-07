@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 const logo = "/assets/logo/inviteq-logo.webp"
@@ -13,7 +13,12 @@ export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const redirectTarget = searchParams.get('redirect') || '/'
+  const location = useLocation()
+  // Only allow same-site paths ("/account", not "https://evil.com" or "//evil.com") to prevent open redirects.
+  const rawRedirect = searchParams.get('redirect') || location.state?.redirect || '/'
+  const redirectTarget = typeof rawRedirect === 'string' && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.startsWith('/\\')
+    ? rawRedirect
+    : '/'
 
   useEffect(() => {
     if (user) {

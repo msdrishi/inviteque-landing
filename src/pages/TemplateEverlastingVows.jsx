@@ -10,6 +10,10 @@ import Venue from '../components/Venue.jsx'
 import CustomSection from '../components/CustomSection.jsx'
 import InviteQRSVP from '../components/InviteQRSVP.jsx'
 import { weddingData as staticData } from '../weddingData.js'
+import { resolveInviteContent } from '../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../utils/invitationFeatures.js'
+import { buildClassicTemplateData, classicDefaults } from '../invite/classicTemplateData.js'
+import content from '../templates/everlasting-vows/content.json'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 
 import cMapping from '../everlastingVowsCloudinaryMapping.json'
@@ -443,7 +447,7 @@ export default function TemplateEverlastingVows({ savedData, groupSlug: propGrou
   const { templateId } = useParams()
   const { draftData: _rawDraft } = useDraft();
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true';
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft]);
   const navigate = useNavigate()
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
@@ -461,221 +465,24 @@ export default function TemplateEverlastingVows({ savedData, groupSlug: propGrou
   const showWatermark = isPreview || isCustomPreview || !isPaid
 
   // Active data
-  const activeData = savedData || (isCustomPreview ? draftData : null)
+  // Content: customer data (live / draft, every backend shape) or the demo in templates/everlasting-vows/content.json.
+  const c = useMemo(
+    () => resolveInviteContent({ savedData, draftData, isCustomPreview, defaults: classicDefaults(staticData, content.fields) }),
+    [savedData, draftData, isCustomPreview]
+  )
+  const storyDefaults = [{ image: defaultPhoto1 }, { image: defaultPhoto2 }, { image: defaultPhoto3 }]
 
-  const data = activeData ? {
-    ...staticData,
-    hero: {
-      ...staticData.hero,
-      names: (savedData ? `${savedData.coupleData?.groomName || savedData.groomName || 'Abhishek'} & ${savedData.coupleData?.brideName || savedData.brideName || 'Kanika'}` : `${draftData?.groomName || 'Abhishek'} & ${draftData?.brideName || 'Kanika'}`),
-      groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'Abhishek',
-      brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'Kanika',
-      dateLine: (() => {
-        if (savedData?.heroData?.weddingDate && savedData?.heroData?.weddingMonth) {
-          return `${savedData.heroData.weddingDate} ${savedData.heroData.weddingMonth} ${savedData.heroData.weddingYear || ''}`.trim()
-        }
-        if (draftData?.weddingDate && draftData?.weddingMonth) {
-          return `${draftData.weddingDate} ${draftData.weddingMonth} ${draftData.weddingYear || ''}`.trim()
-        }
-        return '18 December 2026'
-      })(),
-      weddingTime: (savedData ? (savedData.heroData?.weddingTime || savedData.weddingTime) : draftData?.weddingTime) || '09:00 AM - 10:30 AM',
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'The Leela Palace',
-      venueCity: (savedData
-        ? [savedData.venueData?.venueCity || savedData.venueCity, savedData.venueData?.state || savedData.state].filter(Boolean).join(', ')
-        : [draftData?.venueCity, draftData?.state].filter(Boolean).join(', ')
-      ) || 'New Delhi, India',
-      addressParts: (() => {
-        const rawParts = savedData
-          ? [
-              savedData.venueData?.mahalName || savedData.mahalName,
-              savedData.venueData?.venueAddress || savedData.venueName,
-              savedData.venueData?.venueCity || savedData.venueCity,
-              savedData.venueData?.state || savedData.state
-            ].map(s => String(s || '').trim()).filter(Boolean)
-          : [
-              draftData?.mahalName,
-              draftData?.venueAddress,
-              draftData?.venueCity,
-              draftData?.state
-            ].map(s => String(s || '').trim()).filter(Boolean)
+  const data = c.mode !== 'demo'
+    ? buildClassicTemplateData(c, staticData, { heroCityWithState: true, storyFallback: storyDefaults })
+    : {
+        ...staticData,
+        hero: { ...staticData.hero, ...content.demo.hero },
+        venue: { ...staticData.venue, ...content.demo.venue },
+        invitation: { ...staticData.invitation, ...content.demo.invitation },
+        story: { ...staticData.story, items: storyDefaults },
+      }
 
-        if (rawParts.length > 0) {
-          // Flatten comma-separated strings inside parts so each line is clean and distinct
-          return rawParts.flatMap(part => part.split(',').map(s => s.trim()).filter(Boolean))
-        }
-
-        // Complete default venue address if no user inputs exist
-        return [
-          'The Leela Palace, Diplomatic Enclave, Chanakyapuri',
-          'New Delhi, Delhi 110021'
-        ]
-      })(),
-      fullAddress: (savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName,
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress,
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-      ) || 'The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021',
-      hashtag: (() => {
-        const groom = savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName
-        const bride = savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName
-        const gName = (groom || 'Abhishek').trim().replace(/\s+/g, '')
-        const bName = (bride || 'Kanika').trim().replace(/\s+/g, '')
-        return `#${gName}${bName}Forever`
-      })(),
-      dayOfWeek: (() => {
-        const month = savedData ? (savedData.heroData?.weddingMonth || savedData.weddingMonth) : draftData?.weddingMonth
-        const date = savedData ? (savedData.heroData?.weddingDate || savedData.weddingDate) : draftData?.weddingDate
-        const year = savedData ? (savedData.heroData?.weddingYear || savedData.weddingYear) : draftData?.weddingYear
-        if (month && date && year) {
-          const d = new Date(`${month} ${date}, ${year}`)
-          if (!isNaN(d.getTime())) return d.toLocaleDateString('en-US', { weekday: 'long' })
-        }
-        return 'Friday'
-      })(),
-    },
-    venue: {
-      ...staticData.venue,
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'The Leela Palace',
-      venueLine1: (savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-      ) || 'The Leela Palace, Diplomatic Enclave, Chanakyapuri',
-      venueLine2: (savedData
-        ? [
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-      ) || 'New Delhi, Delhi 110021',
-      location: (savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName,
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress,
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-      ) || 'The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021',
-      mapUrl: (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || staticData.venue.mapUrl,
-    },
-    countdown: {
-      ...staticData.countdown,
-      targetDateTimeISO: (() => {
-        if (savedData?.heroData?.weddingMonth && savedData?.heroData?.weddingDate && savedData?.heroData?.weddingYear) {
-          const d = new Date(`${savedData.heroData.weddingMonth} ${savedData.heroData.weddingDate}, ${savedData.heroData.weddingYear}`)
-          if (!isNaN(d.getTime())) return d.toISOString()
-        }
-        if (draftData?.weddingMonth && draftData?.weddingDate && draftData?.weddingYear) {
-          const d = new Date(`${draftData.weddingMonth} ${draftData.weddingDate}, ${draftData.weddingYear}`)
-          if (!isNaN(d.getTime())) return d.toISOString()
-        }
-        return staticData.countdown.targetDateTimeISO
-      })(),
-    },
-    story: {
-      ...staticData.story,
-      items: (() => {
-        const photos = savedData
-          ? (savedData.storyData?.photos || savedData.photos || [])
-          : (draftData?.photos || [])
-        const activePhotos = photos.filter(Boolean)
-        return activePhotos.length > 0
-          ? activePhotos.map(p => ({ image: p }))
-          : [
-              { image: defaultPhoto1 },
-              { image: defaultPhoto2 },
-              { image: defaultPhoto3 }
-            ]
-      })(),
-    },
-    events: {
-      ...staticData.events,
-      items: (() => {
-        const scheduleItems = savedData
-          ? (savedData.scheduleData?.items || [])
-          : (Array.isArray(draftData?.scheduleItems) ? draftData.scheduleItems : [])
-        const icons = ['✦', '◎', '✿', '◆', '♪']
-        return scheduleItems.map((item, index) => ({
-          icon: icons[index % icons.length],
-          time: item.time,
-          name: item.title,
-          date: item.date,
-        }))
-      })(),
-    },
-    invitation: {
-      ...staticData.invitation,
-      groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'Abhishek',
-      brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'Kanika',
-    }
-  } : {
-    ...staticData,
-    hero: {
-      ...staticData.hero,
-      names: 'Abhishek & Kanika',
-      groomName: 'Abhishek',
-      brideName: 'Kanika',
-      dateLine: '18 December 2026',
-      weddingTime: '09:00 AM - 10:30 AM',
-      dayOfWeek: 'Friday',
-      venueName: 'The Leela Palace',
-      venueCity: 'New Delhi, India',
-      addressParts: ['The Leela Palace, Diplomatic Enclave, Chanakyapuri', 'New Delhi, Delhi 110021'],
-      fullAddress: 'The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021',
-    },
-    venue: {
-      ...staticData.venue,
-      venueName: 'The Leela Palace',
-      venueLine1: 'The Leela Palace, Diplomatic Enclave, Chanakyapuri',
-      venueLine2: 'New Delhi, Delhi 110021',
-      location: 'The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021',
-    },
-    invitation: {
-      ...staticData.invitation,
-      message: activeData ? (savedData ? savedData.invitationData?.welcomeMessage : draftData?.welcomeMessage) : '',
-      groomName: 'Abhishek',
-      brideName: 'Kanika',
-    },
-    story: {
-      ...staticData.story,
-      items: [
-        { image: defaultPhoto1 },
-        { image: defaultPhoto2 },
-        { image: defaultPhoto3 }
-      ]
-    }
-  }
-
-  const isGalleryView = !activeData;
-  const showGallery = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true));
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true));
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true));
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true));
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true));
+  const { showGallery, showSchedule, showWelcome, showVenue, showCountdown } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
 
   const customSectionData = savedData ? (savedData.invitationData || {}) : draftData
     const isRsvpPaid = Boolean(

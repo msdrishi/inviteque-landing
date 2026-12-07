@@ -11,6 +11,20 @@ export default function Account() {
   const { user, logout } = useAuth()
   const [invites, setInvites] = useState([])
   const [loading, setLoading] = useState(true)
+  const [copiedCode, setCopiedCode] = useState(null)
+
+  const inviteLink = (invite) => `${window.location.origin}/templates/${invite.templateId}/${invite.code}`
+  const copyLink = async (e, invite) => {
+    e.stopPropagation()
+    const url = inviteLink(invite)
+    try {
+      await navigator.clipboard.writeText(url)
+    } catch {
+      window.prompt('Copy your invitation link:', url)
+    }
+    setCopiedCode(invite.code)
+    setTimeout(() => setCopiedCode((c) => (c === invite.code ? null : c)), 2000)
+  }
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -124,7 +138,7 @@ export default function Account() {
                     <div className="flex justify-between items-start mb-6">
                       <div className="space-y-1">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
-                          {invite.templateId.replace(/-/g, ' ')}
+                          {(invite.templateId || 'invitation').replace(/-/g, ' ')}
                         </span>
                         <h3 className="text-xl font-bold text-iqText">
                           {invite.coupleData?.groomName} & {invite.coupleData?.brideName}
@@ -138,6 +152,30 @@ export default function Account() {
                         {invite.status}
                       </span>
                     </div>
+
+                    {invite.status === 'PAID' && invite.code && invite.templateId && (
+                      <div className="mb-4 flex items-center gap-2 rounded-xl border border-iqBorder bg-iqBg/60 px-3 py-2">
+                        <span className="flex-1 truncate text-xs font-medium text-iqText/70" title={inviteLink(invite)}>
+                          {inviteLink(invite).replace(/^https?:\/\//, '')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => copyLink(e, invite)}
+                          className="shrink-0 rounded-full bg-iqText px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white transition hover:opacity-90"
+                        >
+                          {copiedCode === invite.code ? 'Copied' : 'Copy'}
+                        </button>
+                        <a
+                          href={inviteLink(invite)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="shrink-0 rounded-full border border-iqBorder px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-iqText transition hover:border-iqText"
+                        >
+                          Open
+                        </a>
+                      </div>
+                    )}
 
                     <div className="flex items-center justify-between text-xs font-medium text-iqText/40 border-t border-iqBorder/50 pt-4">
                       <div className="flex items-center gap-2">

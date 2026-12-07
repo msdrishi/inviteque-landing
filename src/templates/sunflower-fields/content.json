@@ -1,0 +1,9 @@
+{
+  "demo": {
+    "events": [
+      { "time": "11:00 AM", "name": "Haldi Ceremony", "icon": "✦", "date": "" },
+      { "time": "04:00 PM", "name": "Wedding Vows", "icon": "◎", "date": "" },
+      { "time": "07:00 PM", "name": "Grand Reception", "icon": "✿", "date": "" }
+    ]
+  }
+}

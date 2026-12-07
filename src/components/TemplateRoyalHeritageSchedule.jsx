@@ -22,11 +22,12 @@ export default function TemplateRoyalHeritageSchedule({ scheduleItems, weddingDa
   };
 
   const events = useMemo(() => {
-    if (Array.isArray(scheduleItems) && scheduleItems.length > 0) {
+    // An explicit list (even an empty one) is the couple's own; only a missing list shows the demo.
+    if (Array.isArray(scheduleItems)) {
       return scheduleItems.map((item, idx) => {
-        let formattedTime = "10:30 AM";
+        let formattedTime = "";
         if (typeof item.time === 'object' && item.time !== null) {
-          formattedTime = item.time.startTime || "10:30 AM";
+          formattedTime = item.time.startTime || "";
           if (item.time.endTime && item.time.endTime.trim() !== "" && item.time.endTime !== "undefined") {
             formattedTime += ` - ${item.time.endTime}`;
           }
@@ -73,6 +74,8 @@ export default function TemplateRoyalHeritageSchedule({ scheduleItems, weddingDa
     }
     return { pathD: d, dotPoints: dots }
   }, [n, svgHeight, itemRowHeight])
+
+  if (n === 0) return null
 
   return (
     <section 

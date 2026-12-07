@@ -109,22 +109,16 @@ export default function PinkBlossomSchedule({ scheduleItems, weddingDate, weddin
   }
 
   const events = useMemo(() => {
-    if (Array.isArray(scheduleItems) && scheduleItems.length > 0) {
-      return scheduleItems.map((item) => ({
-        time: item.time || "10:30 AM",
-        title: item.title || item.name || "Celebration",
-        description: item.description || null,
-        venue: item.venue || null,
-        iconSrc: item.iconSrc || null,
-        dateStr: item.date || `${String(weddingMonth || 'Nov').slice(0, 3)} ${weddingDate || '28'}, ${weddingYear || '2026'}`
-      }))
-    }
-    return [
-      { time: "10:30 AM", title: "Haldi Ceremony", venue: null, dateStr: `${String(weddingMonth || 'Nov').slice(0, 3)} ${weddingDate || '28'}, ${weddingYear || '2026'}` },
-      { time: "04:30 PM", title: "Engagement & Sangeet", venue: null, dateStr: `${String(weddingMonth || 'Nov').slice(0, 3)} ${weddingDate || '28'}, ${weddingYear || '2026'}` },
-      { time: "12:14 PM", title: "Wedding Ceremony", venue: null, dateStr: `${String(weddingMonth || 'Nov').slice(0, 3)} ${weddingDate || '28'}, ${weddingYear || '2026'}` },
-      { time: "07:30 PM", title: "Reception", venue: null, dateStr: `${String(weddingMonth || 'Nov').slice(0, 3)} ${weddingDate || '28'}, ${weddingYear || '2026'}` }
-    ]
+    if (!Array.isArray(scheduleItems)) return []
+    const weddingDay = weddingDate ? `${String(weddingMonth || '').slice(0, 3)} ${weddingDate}, ${weddingYear || ''}`.trim() : ''
+    return scheduleItems.map((item) => ({
+      time: item.time || '',
+      title: item.title || item.name || 'Celebration',
+      description: item.description || null,
+      venue: item.venue || null,
+      iconSrc: item.iconSrc || null,
+      dateStr: item.date || weddingDay,
+    }))
   }, [scheduleItems, weddingDate, weddingMonth, weddingYear])
 
   const n = events.length
@@ -148,6 +142,8 @@ export default function PinkBlossomSchedule({ scheduleItems, weddingDate, weddin
     }
     return { pathD: d, dotPoints: dots }
   }, [n, itemRowHeight])
+
+  if (n === 0) return null
 
   return (
     <section 

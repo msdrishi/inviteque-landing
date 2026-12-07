@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "groomName": "House Warming",
+    "weddingDate": "11",
+    "weddingMonth": "June",
+    "weddingYear": "2024",
+    "weddingTime": "9:00 AM",
+    "mahalName": "Karthik Nest",
+    "venueAddress": "Sunflower Layout",
+    "venueCity": "Bengaluru",
+    "state": "KA"
+  },
+  "hostFallback": "The Family"
+}

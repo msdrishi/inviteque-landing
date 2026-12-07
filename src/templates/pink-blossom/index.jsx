@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDraft } from '../../context/DraftContext.jsx'
 import { weddingData as staticData } from '../../weddingData.js'
+import { resolveInviteContent } from '../../invite/inviteContent.js'
+import PreviewWatermark from '../../components/PreviewWatermark.jsx'
 import { motion, AnimatePresence } from 'framer-motion'
 import Footer from '../../components/Footer.jsx'
 import InviteQRSVP from '../../components/InviteQRSVP.jsx'
@@ -40,7 +42,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
   const { draftData: _rawDraft } = useDraft()
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true'
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft])
   
   const isPaid = savedData && (
     savedData.status === 'PAID' || 
@@ -54,6 +56,26 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
 
   const activeData = savedData || (isCustomPreview ? draftData : null)
   const baseData = activeData || {}
+
+  // Content: customer data (live / draft) or the template demo (weddingData.js / inviteData.json).
+  const c = useMemo(() => resolveInviteContent({
+    savedData,
+    draftData,
+    isCustomPreview,
+    defaults: {
+      groomName: staticData.hero?.groomName,
+      brideName: staticData.hero?.brideName,
+      weddingDate: staticData.date?.day,
+      weddingMonth: staticData.date?.month,
+      weddingYear: staticData.date?.year,
+      weddingTime: staticData.hero?.weddingTime,
+      mahalName: staticData.venue?.venueName,
+      venueCity: staticData.venue?.venueCity,
+      venueAddress: staticData.venue?.location,
+      mapLink: staticData.venue?.mapUrl,
+      weddingDateISO: staticData.countdown?.targetDateTimeISO,
+    },
+  }), [savedData, draftData, isCustomPreview])
 
   const data = {
     ...staticData,
@@ -70,17 +92,19 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
           date: item.date
         }))
       }
+      // A purchased invite never shows the demo events; previews do until the couple adds theirs.
+      if (savedData) return []
       return Array.isArray(staticData.events?.items) ? staticData.events.items : []
     })(),
     hero: {
       ...staticData.hero,
-      groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || staticData.hero?.groomName || 'Groom',
-      brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || staticData.hero?.brideName || 'Bride',
-      weddingDate: (savedData ? (typeof savedData.heroData?.weddingDate === 'object' ? savedData.heroData?.weddingDate?.day : savedData.heroData?.weddingDate || savedData.weddingDate) : (typeof draftData?.weddingDate === 'object' ? draftData?.weddingDate?.day : draftData?.weddingDate)) || staticData.date?.day || '14',
-      weddingMonth: (savedData ? (typeof savedData.heroData?.weddingDate === 'object' ? savedData.heroData?.weddingDate?.month : savedData.heroData?.weddingMonth || savedData.weddingMonth) : (typeof draftData?.weddingDate === 'object' ? draftData?.weddingDate?.month : draftData?.weddingMonth)) || staticData.date?.month || 'January',
-      weddingYear: (savedData ? (typeof savedData.heroData?.weddingDate === 'object' ? savedData.heroData?.weddingDate?.year : savedData.heroData?.weddingYear || savedData.weddingYear) : (typeof draftData?.weddingDate === 'object' ? draftData?.weddingDate?.year : draftData?.weddingYear)) || staticData.date?.year || '2024',
-      mahalName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || staticData.venue?.venueName || 'Royal Palace',
-      weddingTime: (savedData ? (savedData.heroData?.weddingTime || savedData.weddingTime) : draftData?.weddingTime) || staticData.hero?.weddingTime || '09:00 AM - 10:30 AM',
+      groomName: c.groomName,
+      brideName: c.brideName,
+      weddingDate: c.weddingDate,
+      weddingMonth: c.weddingMonth,
+      weddingYear: c.weddingYear,
+      mahalName: c.mahalName || '',
+      weddingTime: c.weddingTime || '',
       coupleNameScale: savedData?.coupleNameScale || draftData?.coupleNameScale,
       heroBgScale: savedData?.heroBgScale || draftData?.heroBgScale,
       heroOnlyInvite: savedData?.heroOnlyInvite ?? draftData?.heroOnlyInvite,
@@ -91,11 +115,11 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
     },
     venue: {
       ...staticData.venue,
-      mahalName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || staticData.venue?.venueName || 'Royal Palace',
-      venueCity: (savedData ? (savedData.venueData?.venueCity || savedData.venueCity) : draftData?.venueCity) || staticData.venue?.venueCity || 'Jaipur',
-      venueAddress: (savedData ? (savedData.venueData?.venueAddress || savedData.venueAddress) : draftData?.venueAddress) || staticData.venue?.location || 'Heritage Road',
-      state: (savedData ? (savedData.venueData?.state || savedData.state) : draftData?.state) || 'Rajasthan',
-      mapUrl: (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || staticData.venue?.mapUrl || '',
+      mahalName: c.mahalName || '',
+      venueCity: c.venueCity || '',
+      venueAddress: c.venueAddress || '',
+      state: c.state || '',
+      mapUrl: c.mapLink || '',
       headerOnlyVenue: savedData?.headerOnlyVenue ?? draftData?.headerOnlyVenue,
       sectionTitle: savedData?.sectionTitle || draftData?.sectionTitle,
       bgImage: savedData?.bgImage || draftData?.bgImage,
@@ -103,14 +127,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
     countdown: {
       ...staticData.countdown,
       bgImage: savedData?.countdown?.bgImage || draftData?.countdown?.bgImage,
-      targetDateTimeISO: (() => {
-        const dMonth = (savedData ? (typeof savedData.heroData?.weddingDate === 'object' ? savedData.heroData?.weddingDate?.month : savedData.heroData?.weddingMonth || savedData.weddingMonth) : (typeof draftData?.weddingDate === 'object' ? draftData?.weddingDate?.month : draftData?.weddingMonth)) || staticData.date?.month || 'January'
-        const dDate = (savedData ? (typeof savedData.heroData?.weddingDate === 'object' ? savedData.heroData?.weddingDate?.day : savedData.heroData?.weddingDate || savedData.weddingDate) : (typeof draftData?.weddingDate === 'object' ? draftData?.weddingDate?.day : draftData?.weddingDate)) || staticData.date?.day || '14'
-        const dYear = (savedData ? (typeof savedData.heroData?.weddingDate === 'object' ? savedData.heroData?.weddingDate?.year : savedData.heroData?.weddingYear || savedData.weddingYear) : (typeof draftData?.weddingDate === 'object' ? draftData?.weddingDate?.year : draftData?.weddingYear)) || staticData.date?.year || '2024'
-        const d = new Date(`${dMonth} ${dDate}, ${dYear}`)
-        if (!isNaN(d.getTime())) return d.toISOString()
-        return staticData.countdown?.targetDateTimeISO
-      })()
+      targetDateTimeISO: c.weddingDateISO || staticData.countdown?.targetDateTimeISO,
     },
     photos: (() => {
       const photos = savedData
@@ -119,7 +136,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
       const activePhotos = photos.filter(Boolean)
       return activePhotos.length > 0 ? activePhotos : null
     })(),
-    welcomeMessage: activeData ? (savedData ? savedData.invitationData?.welcomeMessage : draftData?.welcomeMessage) : '',
+    welcomeMessage: c.mode === 'demo' ? '' : c.welcomeMessage,
   }
 
   const isGalleryView = !activeData;
@@ -322,20 +339,6 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
     ]
   }
 
-  const Watermark = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.25] select-none">
-      {['10%', '50%', '90%'].map(top => (
-        <span
-          key={top}
-          className="absolute left-1/2 -translate-x-1/2 text-[17px] font-medium tracking-[0.2em]"
-          style={{ top, fontFamily: "'Montserrat', sans-serif", color: COLORS.primary }}
-        >
-          preview-inviteque
-        </span>
-      ))}
-    </div>
-  ) : null
-
   const PreviewNav = () => isCustomPreview ? (
     <div className="fixed bottom-8 left-1/2 z-[110] -translate-x-1/2 px-6 w-full max-w-[400px]">
       <div className="flex gap-3">
@@ -352,7 +355,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
   return (
     <div className="w-full min-h-[100svh] flex justify-center overflow-x-hidden relative" style={{ backgroundColor: '#F3E5EC' }}>
       <div className="w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] shadow-[0_0_60px_rgba(80,20,45,0.12)] overflow-x-hidden relative" style={{ backgroundColor: COLORS.ivory }}>
-      <Watermark />
+      <PreviewWatermark show={showWatermark} color={COLORS.primary} opacity={0.25} positions={['10%', '50%', '90%']} />
       <PreviewNav />
       
       <PinkBlossomCover
@@ -379,7 +382,7 @@ export default function TemplatePinkBlossom({ savedData, groupSlug, customHeroCo
         src={activeMusicSrc}
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
       />
 
       {/* Music Toggle Button */}

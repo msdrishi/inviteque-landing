@@ -170,13 +170,19 @@ export default function InviteQRSVP({
   const [errorMessage, setErrorMessage] = useState('')
   const [idempotencyKey] = useState(() => 'idemp_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now())
 
-  // Fetch Public Config if not supplied and not in preview mode
+  // The server decides whether guests can RSVP (RSVP purchased and not closed by the couple).
+  // When it says no, the form is hidden instead of failing on submit.
+  const [serverEnabled, setServerEnabled] = useState(true)
+
+  // Fetch Public Config if not in preview mode
   useEffect(() => {
     let active = true
-    if (!weddingCode || isPreview || (propEvents && propEvents.length > 0)) {
+    if (!weddingCode || isPreview) {
       setLoadingConfig(false)
       return
     }
+    // Templates that pass their own events only need the server's enabled flag.
+    const hasOwnEvents = Boolean(propEvents && propEvents.length > 0)
 
     async function fetchRsvpConfig() {
       try {
@@ -185,9 +191,12 @@ export default function InviteQRSVP({
         if (res.ok) {
           const data = await res.json()
           if (active) {
-            setConfig(prev => ({ ...data, ...(propConfig || {}) }))
-            if (data.events && data.events.length > 0) {
-              setEventsList(data.events)
+            setServerEnabled(data?.enabled !== false)
+            if (!hasOwnEvents) {
+              setConfig(prev => ({ ...data, ...(propConfig || {}) }))
+              if (data.events && data.events.length > 0) {
+                setEventsList(data.events)
+              }
             }
           }
         }
@@ -475,6 +484,8 @@ export default function InviteQRSVP({
       setSubmitting(false)
     }
   }
+
+  if (!isPreview && !serverEnabled) return null
 
   const titleText = propTitle || config?.title || "WE'D LOVE TO CELEBRATE WITH YOU"
   const subtitleText = propSubtitle || config?.description || "Please let us know if you will be able to join our celebration."

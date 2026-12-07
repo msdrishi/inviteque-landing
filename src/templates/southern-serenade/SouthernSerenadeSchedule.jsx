@@ -10,39 +10,16 @@ import {
 } from './theme'
 
 export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false, isTablet = false }) {
-  // Default 3 synchronized events: Haldi, Wedding, Reception
-  const defaultEvents = [
-    {
-      time: '10:00 AM',
-      title: 'Haldi Ceremony',
-      dateStr: '25 NOVEMBER 2026',
-      description: 'Auspicious turmeric ceremony filled with love and familial warmth.',
-    },
-    {
-      time: '11:00 AM',
-      title: 'Wedding Ceremony',
-      dateStr: '26 NOVEMBER 2026',
-      description: 'The sacred hour of Mangalya Dharana and the Seven Sacred Steps.',
-    },
-    {
-      time: '07:00 PM',
-      title: 'Grand Reception',
-      dateStr: '26 NOVEMBER 2026',
-      description: 'An evening of celebration with loved ones, dinner, and blessings.',
-    },
-  ]
-
-  const incomingItems = data.items || []
+  const incomingItems = data.items
   const events = useMemo(() => {
-    if (Array.isArray(incomingItems) && incomingItems.length > 0) {
-      return incomingItems.map((item, idx) => ({
-        time: item.time || '11:00 AM',
-        title: item.title || item.name || `Celebration ${idx + 1}`,
-        dateStr: item.date || '26 NOVEMBER 2026',
-        description: item.description || '',
-      }))
-    }
-    return defaultEvents
+    if (!Array.isArray(incomingItems)) return []
+    // Events come from the invite (or the template's content.json in demo). Never invent a date/time.
+    return incomingItems.map((item, idx) => ({
+      time: item.time || '',
+      title: item.title || item.name || `Celebration ${idx + 1}`,
+      dateStr: item.date || '',
+      description: item.description || '',
+    }))
   }, [incomingItems])
 
   const n = events.length
@@ -82,6 +59,8 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false,
 
     return { pathD: d, dotPoints: dots }
   }, [n, itemRowHeight])
+
+  if (n === 0) return null
 
   return (
     <section
@@ -312,6 +291,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false,
                   </h4>
 
                   {/* Date Subtitle */}
+                  {evt.dateStr && (
                   <span
                     style={{
                       fontFamily: FONTS.label,
@@ -325,6 +305,7 @@ export default function SouthernSerenadeSchedule({ data = {}, isDesktop = false,
                   >
                     {evt.dateStr}
                   </span>
+                  )}
 
                   {/* Optional Description */}
                   {evt.description && (

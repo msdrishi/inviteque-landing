@@ -26,7 +26,6 @@ const CustomMidnightWaltzPavitraSri = lazy(() => import('./pages/custom/CustomMi
 const CustomEverlastingVowsShradha = lazy(() => import('./pages/custom/CustomEverlastingVowsShradha.jsx'))
 const CustomMidnightWaltzSharanRajAndShanteriyga = lazy(() => import('./pages/custom-orders/midnight-waltz/SharanRajAndShanteriyga/index.jsx'))
 const CustomMidnightWaltzRanjithAndMylisha = lazy(() => import('./pages/custom-orders/midnight-waltz/RanjithAndMylisha/index.jsx'))
-const CustomIndianReverieKirtiAndSahil = lazy(() => import('./pages/custom-orders/indian-reverie/KirtiAndSahil/index.jsx'))
 const CustomRoyalHeirloomHemangAndJasmine = lazy(() => import('./pages/custom-orders/royal-heirloom/HemangAndJasmine/index.jsx'))
 const CustomRoyalHeirloomRohitAndManpreet = lazy(() => import('./pages/custom-orders/royal-heirloom/RohitAndManpreet/index.jsx'))
 const CustomRoyalHeirloomSaaranshAndStuti = lazy(() => import('./pages/custom-orders/royal-heirloom/SaaranshAndStuti/index.jsx'))
@@ -161,11 +160,6 @@ export default function App() {
             <Route path="/templates/:templateId/:code/rsvp" element={<CustomerRsvpDashboard />} />
             <Route path="/template/:templateId/:code/RSVP" element={<CustomerRsvpDashboard />} />
             <Route path="/template/:templateId/:code/rsvp" element={<CustomerRsvpDashboard />} />
-
-            {/* Custom Client Template Routes (Kirti & Sahil - Indian Reverie) */}
-            <Route path="/template/indian-reverie/kirti-and-sahil" element={<CustomIndianReverieKirtiAndSahil />} />
-            <Route path="/templates/indian-reverie/kirti-and-sahil" element={<CustomIndianReverieKirtiAndSahil />} />
-            <Route path="/template/indian-reverie/H325KM" element={<CustomIndianReverieKirtiAndSahil />} />
 
             {/* Custom Client Template Routes (Rohit & Manpreet - Royal Heirloom) */}
             <Route path="/template/royal-heirloom/rohit-and-manpreet" element={<CustomRoyalHeirloomRohitAndManpreet />} />

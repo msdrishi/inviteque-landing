@@ -4,6 +4,9 @@ import { useDraft } from '../context/DraftContext.jsx'
 import { motion, AnimatePresence } from 'framer-motion'
 import Footer from '../components/Footer.jsx'
 import { weddingData as staticData } from '../weddingData.js'
+import { resolveInviteContent, pick } from '../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../utils/invitationFeatures.js'
+import content from '../templates/modern-hearth/content.json'
 import WaterRevealImage from '../components/WaterRevealImage.jsx'
 import CustomSection from '../components/CustomSection.jsx'
 import InviteQRSVP from '../components/InviteQRSVP.jsx'
@@ -80,7 +83,7 @@ export default function TemplateModernHearth({ savedData, groupSlug: propGroupSl
   const { templateId } = useParams()
   const { draftData: _rawDraft } = useDraft();
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true';
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft]);
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
 
@@ -100,11 +103,7 @@ export default function TemplateModernHearth({ savedData, groupSlug: propGroupSl
   const activeData = savedData || (isCustomPreview ? draftData : null)
 
   const isGalleryView = !activeData;
-  const showGallery = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true));
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true));
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true));
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true));
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true));
+  const { showGallery, showSchedule, showWelcome, showVenue, showCountdown } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
   const showFamily = isGalleryView ? true : (savedData ? (savedData.invitationData?.showFamilySection ?? savedData.showFamilySection ?? savedData.invitationData?.showWelcome ?? true) : (draftData?.showFamilySection ?? draftData?.showWelcome ?? true));
 
   const familyMessage = activeData 
@@ -138,50 +137,27 @@ export default function TemplateModernHearth({ savedData, groupSlug: propGroupSl
     ? wantsRsvp
     : (savedData ? (isRsvpPaid && wantsRsvp) : Boolean(draftData?.hasRsvp ?? true))
 
+  // Content: customer data (live / draft, every backend shape) or the demo in templates/modern-hearth/content.json.
+  // For a house warming, groomName = function title and groom/bride = hosts.
+  const c = useMemo(
+    () => resolveInviteContent({ savedData, draftData, isCustomPreview, defaults: content.fields }),
+    [savedData, draftData, isCustomPreview]
+  )
+
   const data = useMemo(() => {
-    if (!activeData) return staticData
+    if (c.mode === 'demo') return staticData
 
-    // Build date string
-    const dateStr = savedData
-      ? `${savedData.heroData?.weddingDate || '11'} ${savedData.heroData?.weddingMonth || 'June'} ${savedData.heroData?.weddingYear || '2024'}`
-      : `${draftData.weddingDate || '11'} ${draftData.weddingMonth || 'June'} ${draftData.weddingYear || '2024'}`
+    const hostName = c.groomName && c.brideName
+      ? `${c.groomName} & ${c.brideName}`
+      : c.groomName || content.hostFallback
+    const houseName = c.mahalName || pick(
+      savedData?.venueData?.venueName, savedData?.heroData?.houseName, savedData?.coupleData?.houseName,
+      draftData?.venueName, draftData?.houseName
+    ) || ''
+    const fullAddress = [c.venueAddress, c.venueCity, c.state].filter(Boolean).join(', ')
 
-    const timeStr = savedData
-      ? (savedData.heroData?.weddingTime || '9:00 AM')
-      : (draftData.weddingTime || '9:00 AM')
-
-    // For house warming: groomName = function title (e.g. "House Warming")
-    const functionTitle = savedData
-      ? (savedData.coupleData?.groomName || 'House Warming')
-      : (draftData.groomName || 'House Warming')
-
-    const hostName = savedData
-      ? (savedData.coupleData?.groomName && savedData.coupleData?.brideName 
-          ? `${savedData.coupleData.groomName} & ${savedData.coupleData.brideName}`
-          : savedData.coupleData?.groomName || 'The Family')
-      : (draftData.groomName && draftData.brideName
-          ? `${draftData.groomName} & ${draftData.brideName}`
-          : draftData.groomName || 'The Family')
-
-    const houseName = (savedData ? (savedData.venueData?.mahalName || savedData.venueData?.venueName || savedData.heroData?.houseName || savedData.coupleData?.houseName) : (draftData.mahalName || draftData.venueName || draftData.houseName)) || 'Karthik Nest'
-
-    const fullAddress = savedData
-      ? [
-          savedData.venueData?.venueAddress || savedData.venueName,
-          savedData.venueData?.venueCity || savedData.venueCity,
-          savedData.venueData?.state || savedData.state
-        ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-      : [
-          draftData.venueAddress,
-          draftData.venueCity,
-          draftData.state
-        ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-
-    // Build schedule/events items from saved or draft data
-    const scheduleItems = savedData
-      ? (savedData.scheduleData?.items || savedData.scheduleItems || [])
-      : (draftData.scheduleItems || [])
-
+    // Purchased invite: only the host's own events. Builder preview: demo events until they add some.
+    const scheduleItems = c.userEvents
     const eventsData = scheduleItems.length > 0
       ? {
           id: 'schedule',
@@ -196,80 +172,40 @@ export default function TemplateModernHearth({ savedData, groupSlug: propGroupSl
             } else {
               icon = ['🏡', '🍛', '✦', '◎', '✿', '◆', '♪'][index % 7];
             }
-            return {
-              icon,
-              time: s.time,
-              name: s.title || s.name,
-              date: s.date,
-            };
+            return { icon, time: s.time, name: s.title || s.name, date: s.date };
           })
         }
-      : staticData.events
+      : (c.mode === 'live' ? { ...staticData.events, items: [] } : staticData.events)
 
-    // Build countdown safely from ceremony date
-    const countdownTargetISO = (() => {
-      const savedM = savedData?.heroData?.weddingMonth
-      const savedD = savedData?.heroData?.weddingDate
-      const savedY = savedData?.heroData?.weddingYear
-      if (savedM && savedD && savedY) {
-        const d = new Date(`${savedM} ${savedD}, ${savedY}`)
-        if (!isNaN(d.getTime())) {
-          if (isPreview && d.getTime() <= Date.now()) {
-            const f = new Date()
-            f.setDate(f.getDate() + 90)
-            return f.toISOString()
-          }
-          return d.toISOString()
-        }
-      }
-
-      const draftM = draftData?.weddingMonth
-      const draftD = draftData?.weddingDate
-      const draftY = draftData?.weddingYear
-      if (draftM && draftD && draftY) {
-        const d = new Date(`${draftM} ${draftD}, ${draftY}`)
-        if (!isNaN(d.getTime())) {
-          if (isPreview && d.getTime() <= Date.now()) {
-            const f = new Date()
-            f.setDate(f.getDate() + 90)
-            return f.toISOString()
-          }
-          return d.toISOString()
-        }
-      }
-
-      // Default future date for preview mode (90 days from now)
-      const futureDate = new Date()
-      futureDate.setDate(futureDate.getDate() + 90)
-      return futureDate.toISOString()
-    })()
-
-    const countdownData = {
-      ...staticData.countdown,
-      targetDateTimeISO: countdownTargetISO,
+    // A catalog/builder preview of a past date counts down to 90 days from now so it looks alive.
+    let countdownTargetISO = c.weddingDateISO
+    if (!countdownTargetISO || (isPreview && new Date(countdownTargetISO).getTime() <= Date.now())) {
+      const future = new Date()
+      future.setDate(future.getDate() + 90)
+      countdownTargetISO = future.toISOString()
     }
 
     return {
       ...staticData,
       hero: {
-        functionTitle,
+        functionTitle: c.groomName,
         hostName,
         houseName,
-        dateLine: dateStr,
-        weddingTime: timeStr,
-        fullAddress: fullAddress || 'Karthik Nest, Sunflower Layout, Bengaluru, KA',
-        mapUrl: savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData.mapLink,
+        dateLine: c.dateLine,
+        weddingTime: c.weddingTime || '',
+        fullAddress,
+        mapUrl: c.mapLink || '',
       },
       events: eventsData,
-      countdown: countdownData,
+      countdown: { ...staticData.countdown, targetDateTimeISO: countdownTargetISO },
       venue: {
         ...staticData.venue,
-        venueName: houseName || 'Our New Home',
-        venueLine1: fullAddress || 'Karthik Nest, Sunflower Layout, Bengaluru, KA',
-        mapLink: savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData.mapLink,
+        venueName: houseName,
+        venueLine1: fullAddress,
+        mapLink: c.mapLink || '',
       }
     }
-  }, [activeData, savedData, draftData])
+  }, [c, savedData, draftData, isPreview])
 
   return (
     <div className="relative min-h-screen w-full bg-[#FBF3DE] font-saas text-[#6B351D] overflow-x-hidden">

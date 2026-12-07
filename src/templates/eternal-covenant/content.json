@@ -1,0 +1,33 @@
+{
+  "fields": {
+    "groomName": "SUMIT",
+    "brideName": "SHREYA",
+    "weddingDate": "27",
+    "weddingMonth": "November",
+    "weddingYear": "2026",
+    "weddingTime": "7:00 PM ONWARDS",
+    "mahalName": "St. Mary’s Cathedral",
+    "venueAddress": "80 Residency Road",
+    "venueCity": "Richmond Town, Bengaluru",
+    "state": "Karnataka 560025",
+    "mapLink": "https://maps.google.com",
+    "events": [
+      { "id": "thanksgiving", "name": "THANKSGIVING SERVICE", "title": "Thanksgiving Service", "time": "04:00 PM", "date": "27 NOVEMBER 2026", "venue": "Cathedral Chapel", "description": "Praise, prayer, and solemn family blessings." },
+      { "id": "nuptials", "name": "HOLY MATRIMONY", "title": "Holy Matrimony Nuptials", "time": "05:30 PM", "date": "27 NOVEMBER 2026", "venue": "Main Cathedral Altar", "description": "Exchange of vows, rings, and the sacred marital covenant." },
+      { "id": "reception", "name": "WEDDING BANQUET", "title": "Wedding Banquet & Toast", "time": "07:00 PM", "date": "27 NOVEMBER 2026", "venue": "The Grand Ballroom", "description": "Cake cutting, celebratory toasts, dinner, and music." }
+    ]
+  },
+  "demo": {
+    "headerText": "Inviting you for our special day",
+    "brideName": "SHREYA",
+    "groomName": "SUMIT",
+    "weddingDate": "2026-11-27",
+    "weddingTime": "7:00 PM ONWARDS",
+    "churchName": "St. Mary’s Cathedral",
+    "city": "Bangalore, India",
+    "addressLine1": "80 Residency Road",
+    "addressLine2": "Richmond Town, Bengaluru",
+    "pincode": "Karnataka 560025",
+    "googleMapsUrl": "https://maps.google.com"
+  }
+}

@@ -1091,28 +1091,46 @@ export default function AdminDashboard() {
       }
 
       // 2. Save Invitation via API under Client/Admin Token
-      try {
-        await fetch(`${API_URL}/api/invites`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${clientToken || user.token}`
-          },
-          body: JSON.stringify(payload)
+      let savedCode = cleanCode
+      const saveRes = await fetch(`${API_URL}/api/invites`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${clientToken || user.token}`
+        },
+        body: JSON.stringify(payload)
+      })
+      if (!saveRes.ok) {
+        throw new Error(`Failed to save the invitation (${saveRes.status}).`)
+      }
+      const savedInvite = await saveRes.json().catch(() => ({}))
+      if (savedInvite?.code) savedCode = savedInvite.code
+
+      // 3. Mark it paid with the ADMIN token (regular accounts can no longer set status=PAID)
+      const markRes = await fetch(`${API_URL}/api/admin/invites/${encodeURIComponent(savedCode)}/mark-paid`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user.token}`
+        },
+        body: JSON.stringify({
+          amountPaid: Number(customClientData.amountPaid) || 1499,
+          hasRsvp: Boolean(customClientData.hasRsvp)
         })
-      } catch (saveErr) {
-        console.warn('Backend API save notice:', saveErr)
+      })
+      if (!markRes.ok) {
+        throw new Error(`Invitation saved as ${savedCode} but could not be marked paid (${markRes.status}).`)
       }
 
-      const liveUrl = customClientData.customRoute 
+      const liveUrl = customClientData.customRoute
         ? `${window.location.origin}${customClientData.customRoute}`
-        : `${window.location.origin}/template/${customClientData.templateId}/${cleanCode}/1`
+        : `${window.location.origin}/template/${customClientData.templateId}/${savedCode}/1`
 
-      const editUrl = customClientData.customRoute 
+      const editUrl = customClientData.customRoute
         ? `${window.location.origin}${customClientData.customRoute}/edit`
-        : `${window.location.origin}/template/${customClientData.templateId}/${cleanCode}/edit`
+        : `${window.location.origin}/template/${customClientData.templateId}/${savedCode}/edit`
 
-      const rsvpUrl = `${window.location.origin}/templates/${customClientData.templateId}/${cleanCode}/RSVP`
+      const rsvpUrl = `${window.location.origin}/templates/${customClientData.templateId}/${savedCode}/RSVP`
       const accountUrl = `${window.location.origin}/login`
 
       const whatsappText = 
@@ -1143,7 +1161,7 @@ Inviteque Team ❤️`
         clientEmail: customClientData.clientEmail,
         clientName: customClientData.clientName,
         tempPassword,
-        code: cleanCode,
+        code: savedCode,
         liveUrl,
         editUrl,
         rsvpUrl,
@@ -1318,7 +1336,7 @@ Inviteque Team ❤️`
               dbPurchases={purchases} 
               visitorLogs={visitors}
               onOrdersUpdated={() => {
-                refreshCustomOrders()
+                fetchCustomOrders()
                 fetchData(true)
               }}
             />

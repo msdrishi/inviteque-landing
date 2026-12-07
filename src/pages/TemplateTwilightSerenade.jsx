@@ -10,6 +10,9 @@ import Venue from '../components/Venue.jsx'
 import CustomSection from '../components/CustomSection.jsx'
 import InviteQRSVP from '../components/InviteQRSVP.jsx'
 import { weddingData as staticData } from '../weddingData.js'
+import { resolveInviteContent } from '../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../utils/invitationFeatures.js'
+import { buildClassicTemplateData, classicDefaults } from '../invite/classicTemplateData.js'
 import { motion, useScroll, useTransform, useSpring } from 'framer-motion'
 
 // Background asset URLs (local Vercel CDN)
@@ -445,7 +448,7 @@ export default function TemplateTwilightSerenade({ savedData, groupSlug: propGro
   const { templateId } = useParams()
   const { draftData: _rawDraft } = useDraft();
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true';
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft]);
   const navigate = useNavigate()
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
@@ -458,157 +461,15 @@ export default function TemplateTwilightSerenade({ savedData, groupSlug: propGro
   )
   const showWatermark = isPreview || isCustomPreview || !isPaid
 
-  // Determine active data source
-  const activeData = savedData || (isCustomPreview ? draftData : null)
+  // Content: customer data (live / draft, every backend shape) or the template demo (weddingData.js).
+  const c = useMemo(
+    () => resolveInviteContent({ savedData, draftData, isCustomPreview, defaults: classicDefaults(staticData) }),
+    [savedData, draftData, isCustomPreview]
+  )
 
-  const data = activeData ? {
-    ...staticData,
-    hero: {
-      ...staticData.hero,
-      names: savedData
-        ? `${savedData.coupleData?.groomName || savedData.groomName || 'Groom'} & ${savedData.coupleData?.brideName || savedData.brideName || 'Bride'}`
-        : `${draftData?.groomName || 'Groom'} & ${draftData?.brideName || 'Bride'}`,
-      groomName: savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName,
-      brideName: savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName,
-      dateLine: savedData
-        ? `${savedData.heroData?.weddingDate || savedData.weddingDate?.day || savedData.weddingDate || '18'} ${savedData.heroData?.weddingMonth || savedData.weddingDate?.month || savedData.weddingMonth || 'December'} ${savedData.heroData?.weddingYear || savedData.weddingDate?.year || savedData.weddingYear || '2026'}`
-        : `${draftData?.weddingDate || '18'} ${draftData?.weddingMonth || 'December'} ${draftData?.weddingYear || '2026'}`,
-      weddingTime: savedData
-        ? (savedData.heroData?.weddingTime || savedData.weddingTime || '09:00 AM - 10:30 AM')
-        : (draftData?.weddingTime || '09:00 AM - 10:30 AM'),
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || '',
-      venueCity: (savedData
-        ? [savedData.venueData?.venueCity || savedData.venueCity, savedData.venueData?.state || savedData.state].filter(Boolean).join(', ')
-        : [draftData?.venueCity, draftData?.state].filter(Boolean).join(', ')
-      ) || '',
-      addressParts: savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName,
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean)
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress,
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean),
-      fullAddress: savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName,
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress,
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', '),
-      hashtag: (() => {
-        const groom = savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName
-        const bride = savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName
-        const gName = (groom || 'Groom').trim().replace(/\s+/g, '')
-        const bName = (bride || 'Bride').trim().replace(/\s+/g, '')
-        return `#${gName}${bName}Forever`
-      })(),
-      dayOfWeek: (() => {
-        const month = savedData ? (savedData.heroData?.weddingMonth || savedData.weddingDate?.month) : draftData?.weddingMonth
-        const date = savedData ? (savedData.heroData?.weddingDate || savedData.weddingDate?.day) : draftData?.weddingDate
-        const year = savedData ? (savedData.heroData?.weddingYear || savedData.weddingDate?.year) : draftData?.weddingYear
-        const d = new Date(`${month || 'December'} ${date || '18'}, ${year || '2026'}`)
-        return isNaN(d.getTime()) ? 'Friday' : d.toLocaleDateString('en-US', { weekday: 'long' })
-      })(),
-    },
-    venue: {
-      ...staticData.venue,
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || '',
-      venueLine1: savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', '),
-      venueLine2: savedData
-        ? [
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', '),
-      location: savedData
-        ? [
-            savedData.venueData?.mahalName || savedData.mahalName,
-            savedData.venueData?.venueAddress || savedData.venueName,
-            savedData.venueData?.venueCity || savedData.venueCity,
-            savedData.venueData?.state || savedData.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [
-            draftData?.mahalName,
-            draftData?.venueAddress,
-            draftData?.venueCity,
-            draftData?.state
-          ].map(s => String(s || '').trim()).filter(Boolean).join(', '),
-      mapUrl: (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || staticData.venue.mapUrl,
-    },
-    countdown: {
-      ...staticData.countdown,
-      targetDateTimeISO: (() => {
-        const m = savedData?.heroData?.weddingMonth || draftData?.weddingMonth
-        const d = savedData?.heroData?.weddingDate || draftData?.weddingDate
-        const y = savedData?.heroData?.weddingYear || draftData?.weddingYear
-        if (m && d && y) {
-          const dt = new Date(`${m} ${d}, ${y}`)
-          if (!isNaN(dt.getTime())) return dt.toISOString()
-        }
-        return staticData.countdown.targetDateTimeISO
-      })(),
-    },
-    story: {
-      ...staticData.story,
-      items: (() => {
-        const photos = savedData
-          ? (savedData.storyData?.photos || savedData.photos || [])
-          : (draftData?.photos || [])
-        const activePhotos = photos.filter(Boolean)
-        return activePhotos.length > 0
-          ? activePhotos.map(p => ({ image: p }))
-          : [
-              { image: twilightPhoto1 },
-              { image: twilightPhoto2 },
-              { image: twilightPhoto3 }
-            ]
-      })(),
-    },
-    events: {
-      ...staticData.events,
-      items: (() => {
-        const scheduleItems = savedData
-          ? (savedData.scheduleData?.items || savedData.eventSchedule || [])
-          : (Array.isArray(draftData?.scheduleItems) ? draftData.scheduleItems : [])
-        const icons = ['✦', '◎', '✿', '◆', '♪']
-        return scheduleItems.map((item, index) => ({
-          icon: icons[index % icons.length],
-          time: item.time,
-          name: item.title,
-          date: item.date,
-        }))
-      })(),
-    },
-    invitation: {
-      ...staticData.invitation,
-      message: activeData ? ((savedData ? savedData.invitationData?.welcomeMessage : draftData?.welcomeMessage) || staticData.invitation.message) : staticData.invitation.message,
-      groomName: savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName,
-      brideName: savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName,
-    }
-  } : {
+  const data = c.mode !== 'demo'
+    ? buildClassicTemplateData(c, staticData, { heroCityWithState: true, welcomeFallback: staticData.invitation.message, storyFallback: [{ image: twilightPhoto1 }, { image: twilightPhoto2 }, { image: twilightPhoto3 }] })
+    :  {
     ...staticData,
     story: {
       ...staticData.story,
@@ -620,12 +481,8 @@ export default function TemplateTwilightSerenade({ savedData, groupSlug: propGro
     }
   }
 
-  const isGalleryView = !activeData;
-  const showGallery = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true));
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true));
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true));
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true));
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true));
+
+  const { showGallery, showSchedule, showWelcome, showVenue, showCountdown } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
 
   const customSectionData = savedData ? (savedData.invitationData || {}) : (draftData || {})
     const isRsvpPaid = Boolean(

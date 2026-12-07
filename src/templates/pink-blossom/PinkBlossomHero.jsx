@@ -248,9 +248,11 @@ export default function PinkBlossomHero({ data, fontStyles, sectionStyle, bgStyl
               <div style={{ fontFamily: "'Cinzel', serif", fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '22px' : '18px', fontWeight: 'bold', letterSpacing: '0.15em', color: COLORS.primary }}>
                 {data.hero.weddingDate || '22'} {monthStr} {data.hero.weddingYear || '2026'}
               </div>
-              <div style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '13px' : '10px', letterSpacing: '0.2em', color: COLORS.textDark }}>
-                AT {data.hero.weddingTime || '5:00 PM'} ONWARDS
-              </div>
+              {data.hero.weddingTime && (
+                <div style={{ ...smallCaps, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '13px' : '10px', letterSpacing: '0.2em', color: COLORS.textDark }}>
+                  AT {data.hero.weddingTime} ONWARDS
+                </div>
+              )}
             </motion.div>
 
             {/* Decorative separator */}

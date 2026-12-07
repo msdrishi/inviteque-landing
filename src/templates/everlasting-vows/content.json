@@ -1,0 +1,37 @@
+{
+  "fields": {
+    "groomName": "Abhishek",
+    "brideName": "Kanika",
+    "weddingDate": "18",
+    "weddingMonth": "December",
+    "weddingYear": "2026",
+    "weddingTime": "09:00 AM - 10:30 AM",
+    "mahalName": "The Leela Palace",
+    "dayOfWeek": "Friday"
+  },
+  "demo": {
+    "hero": {
+      "names": "Abhishek & Kanika",
+      "groomName": "Abhishek",
+      "brideName": "Kanika",
+      "dateLine": "18 December 2026",
+      "weddingTime": "09:00 AM - 10:30 AM",
+      "dayOfWeek": "Friday",
+      "venueName": "The Leela Palace",
+      "venueCity": "New Delhi, India",
+      "addressParts": ["The Leela Palace, Diplomatic Enclave, Chanakyapuri", "New Delhi, Delhi 110021"],
+      "fullAddress": "The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021"
+    },
+    "venue": {
+      "venueName": "The Leela Palace",
+      "venueLine1": "The Leela Palace, Diplomatic Enclave, Chanakyapuri",
+      "venueLine2": "New Delhi, Delhi 110021",
+      "location": "The Leela Palace, Diplomatic Enclave, Chanakyapuri, New Delhi, Delhi 110021"
+    },
+    "invitation": {
+      "message": "",
+      "groomName": "Abhishek",
+      "brideName": "Kanika"
+    }
+  }
+}

@@ -16,6 +16,9 @@ import SouthernSerenadeCover from './SouthernSerenadeCover.jsx'
 import InviteQRSVP from '../../components/InviteQRSVP.jsx'
 import Footer from '../../components/Footer.jsx'
 import { resolveInvitationFeatures } from '../../utils/invitationFeatures.js'
+import { resolveInviteContent } from '../../invite/inviteContent.js'
+import PreviewWatermark from '../../components/PreviewWatermark.jsx'
+import content from './content.json'
 import TemplatePreviewBar from '../../components/TemplatePreviewBar.jsx'
 import { ASSETS } from './theme.jsx'
 import bgMusicSrc from '../../assets/audio/tamil-temple-bgm.mp3'
@@ -41,149 +44,58 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
   const { draftData: _rawDraft } = useDraft()
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true'
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {}
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft])
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
   const activeData = savedData || (isCustomPreview ? draftData : null)
 
-  // Standard synchronized default events: Haldi, Wedding, Reception
-  const defaultEvents = useMemo(() => [
-    {
-      id: 'haldi',
-      name: 'HALDI CEREMONY',
-      title: 'Haldi Ceremony',
-      time: '10:00 AM',
-      date: '25 NOVEMBER 2026',
-      description: 'Auspicious turmeric ceremony filled with love and familial warmth.',
-    },
-    {
-      id: 'wedding',
-      name: 'WEDDING CEREMONY',
-      title: 'Wedding Ceremony',
-      time: '11:00 AM',
-      date: '26 NOVEMBER 2026',
-      description: 'The sacred hour of Mangalya Dharana and the Seven Sacred Steps.',
-    },
-    {
-      id: 'reception',
-      name: 'GRAND RECEPTION',
-      title: 'Grand Reception',
-      time: '07:00 PM',
-      date: '26 NOVEMBER 2026',
-      description: 'An evening of celebration with loved ones, dinner, and blessings.',
-    },
-  ], [])
+  // ── Content: customer data (live / draft) or template demo, defaults from content.json ──
+  const c = useMemo(
+    () => resolveInviteContent({ savedData, draftData, isCustomPreview, defaults: content.fields }),
+    [savedData, draftData, isCustomPreview]
+  )
+  const defaultEvents = content.fields.events
 
-  // ── Data assembly ─────────────────────────────────────────────
-  const data = activeData ? {
+  const data = c.mode === 'demo' ? {
+    ...staticData,
+    ...content.demo,
+    events: { items: defaultEvents },
+  } : {
     ...staticData,
     hero: {
       ...staticData.hero,
       hideWeddingOf: Boolean(savedData?.hideWeddingOf || savedData?.heroData?.hideWeddingOf || draftData?.hideWeddingOf || draftData?.heroData?.hideWeddingOf),
       headerText: savedData?.heroData?.headerText ?? savedData?.headerText ?? (draftData?.heroData?.headerText ?? draftData?.headerText),
-      groomName: (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'Abhishek',
-      brideName: (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'Anaya',
-      dateLine: (() => {
-        if (savedData?.heroData?.weddingDate && savedData?.heroData?.weddingMonth) {
-          return `${savedData.heroData.weddingDate} ${savedData.heroData.weddingMonth} ${savedData.heroData.weddingYear || ''}`.trim()
-        }
-        if (draftData?.weddingDate && draftData?.weddingMonth) {
-          return `${draftData.weddingDate} ${draftData.weddingMonth} ${draftData.weddingYear || ''}`.trim()
-        }
-        return '26 NOVEMBER 2026'
-      })(),
-      dayOfWeek: (() => {
-        const month = savedData ? (savedData.heroData?.weddingMonth || savedData.weddingMonth) : draftData?.weddingMonth
-        const date  = savedData ? (savedData.heroData?.weddingDate || savedData.weddingDate)   : draftData?.weddingDate
-        const year  = savedData ? (savedData.heroData?.weddingYear || savedData.weddingYear)   : draftData?.weddingYear
-        if (month && date && year) {
-          const d = new Date(`${month} ${date}, ${year}`)
-          if (!isNaN(d.getTime())) return d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()
-        }
-        return 'THU'
-      })(),
-      weddingTime: (savedData && savedData.heroData?.weddingTime !== undefined)
-        ? savedData.heroData.weddingTime
-        : ((savedData && savedData.weddingTime !== undefined)
-            ? savedData.weddingTime
-            : (draftData?.weddingTime || (savedData ? null : '11:00 AM ONWARDS'))),
-      venueName: (savedData ? (savedData.heroData?.mahalName || savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'SRI NARAYANA VANAM',
-      venueCity: (savedData ? (savedData.heroData?.venueCity || savedData.venueData?.venueCity || savedData.venueCity) : draftData?.venueCity) || 'HYDERABAD, TELANGANA',
+      groomName: c.groomName,
+      brideName: c.brideName,
+      dateLine: c.dateLine,
+      dayOfWeek: (c.dayOfWeekShort || '').toUpperCase(),
+      weddingTime: c.weddingTime || '',
+      venueName: c.mahalName || '',
+      venueCity: c.venueCity || '',
     },
     venue: {
       ...staticData.venue,
-      venueName: (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'SRI NARAYANA VANAM',
-      venueLine1: savedData
-        ? [savedData.venueData?.mahalName, savedData.venueData?.venueAddress].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [draftData?.mahalName, draftData?.venueAddress].map(s => String(s || '').trim()).filter(Boolean).join(', ') || 'Sri Narayana Vanam Mahal, Financial District',
-      venueLine2: savedData
-        ? [savedData.venueData?.venueCity, savedData.venueData?.state].map(s => String(s || '').trim()).filter(Boolean).join(', ')
-        : [draftData?.venueCity, draftData?.state].map(s => String(s || '').trim()).filter(Boolean).join(', ') || 'Gachibowli, Hyderabad, Telangana',
-      mapUrl: (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || staticData.venue?.mapUrl || 'https://maps.google.com',
+      venueName: c.mahalName || '',
+      venueLine1: [c.mahalName, c.venueAddress].filter(Boolean).join(', '),
+      venueLine2: [c.venueCity, c.state].filter(Boolean).join(', '),
+      mapUrl: c.mapLink || content.demo.venue.mapUrl,
     },
     countdown: {
       ...staticData.countdown,
-      targetDateTimeISO: (() => {
-        if (savedData?.countdown?.targetDateTimeISO) return savedData.countdown.targetDateTimeISO
-        if (savedData?.heroData?.weddingMonth && savedData?.heroData?.weddingDate && savedData?.heroData?.weddingYear) {
-          const d = new Date(`${savedData.heroData.weddingMonth} ${savedData.heroData.weddingDate}, ${savedData.heroData.weddingYear}`)
-          if (!isNaN(d.getTime())) return d.toISOString()
-        }
-        if (draftData?.weddingMonth && draftData?.weddingDate && draftData?.weddingYear) {
-          const d = new Date(`${draftData.weddingMonth} ${draftData.weddingDate}, ${draftData.weddingYear}`)
-          if (!isNaN(d.getTime())) return d.toISOString()
-        }
-        return '2026-11-26T11:00:00'
-      })(),
+      targetDateTimeISO: savedData?.countdown?.targetDateTimeISO || c.weddingDateISO,
     },
     story: {
       ...staticData.story,
-      items: (() => {
-        const photos = savedData ? (savedData.storyData?.photos || []) : (draftData?.photos || [])
-        const active = photos.filter(Boolean)
-        return active.length > 0 ? active.map(p => ({ image: p })) : []
-      })(),
+      items: c.userPhotos.map((image) => ({ image })),
     },
     events: {
       ...staticData.events,
-      items: (() => {
-        const scheduleItems = savedData
-          ? (savedData.scheduleData?.items || [])
-          : (Array.isArray(draftData?.scheduleItems) && draftData.scheduleItems.length > 0 ? draftData.scheduleItems : defaultEvents)
-        return scheduleItems
-      })(),
+      // Purchased invite: only the customer's events. Builder preview: demo events until they add some.
+      items: c.mode === 'live' ? c.userEvents : c.events,
     },
     invitation: {
       ...staticData.invitation,
-      message: activeData ? (savedData ? (savedData.invitationData?.welcomeMessage || savedData.invitation?.message) : draftData?.welcomeMessage) : '',
-    },
-  } : {
-    ...staticData,
-    hero: {
-      groomName: 'Abhishek',
-      brideName: 'Anaya',
-      dateLine: '26 NOVEMBER 2026',
-      dayOfWeek: 'THURSDAY',
-      weddingTime: '11:00 AM ONWARDS',
-      venueName: 'SRI NARAYANA VANAM',
-      venueCity: 'HYDERABAD, TELANGANA',
-    },
-    venue: {
-      venueName: 'SRI NARAYANA VANAM',
-      venueLine1: 'Sri Narayana Vanam Mahal, Financial District',
-      venueLine2: 'Gachibowli, Hyderabad, Telangana',
-      mapUrl: 'https://maps.google.com',
-    },
-    countdown: {
-      targetDateTimeISO: '2026-11-26T11:00:00',
-    },
-    story: {
-      items: [],
-    },
-    events: {
-      items: defaultEvents,
-    },
-    invitation: {
-      message: 'With the divine blessings of the Almighty and our ancestors, we cordially invite you and your family to celebrate the auspicious union of our children. Your presence and heartfelt blessings will make this sacred occasion truly memorable.',
+      message: c.welcomeMessage,
     },
   }
 
@@ -287,6 +199,8 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
     showPhotoCards,
     showSchedule,
     showVenue,
+    showWelcome,
+    showCountdown,
     photos: userPhotos,
   } = resolveInvitationFeatures({
     savedData,
@@ -298,30 +212,6 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
 
   // ── Preview Watermarks ─────────────────────────────────────────
   const effectiveShowWatermark = savedData?.showWatermark === false ? false : showWatermark
-
-  const WatermarkMobile = () => effectiveShowWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.28] select-none">
-      {['8%', '50%', '92%'].map(top => (
-        <span
-          key={top}
-          className="absolute left-1/2 -translate-x-1/2 text-[17px] font-medium tracking-[0.2em] text-[#731924]"
-          style={{ top, fontFamily: "'Montserrat', sans-serif" }}
-        >
-          preview-inviteque
-        </span>
-      ))}
-    </div>
-  ) : null
-
-  const WatermarkDesktop = () => effectiveShowWatermark ? (
-    <div className="pointer-events-none fixed inset-0 z-[100] opacity-[0.16] select-none flex flex-col justify-around items-center text-[#731924]">
-      {['preview-inviteque', 'preview-inviteque'].map((t, i) => (
-        <span key={i} className="text-[30px] font-medium tracking-[0.3em]" style={{ fontFamily: "'Montserrat', sans-serif" }}>
-          {t}
-        </span>
-      ))}
-    </div>
-  ) : null
 
   // ── Render Template Sections ──────────────────────────────────
   return (
@@ -344,7 +234,7 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
         src={activeMusicSrc}
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
       />
 
       {/* Floating Music Button */}
@@ -369,7 +259,7 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
       {/* ── RESPONSIVE PORTRAIT FRAME (MOBILE / TABLET / DESKTOP) ── */}
       <div className="flex justify-center items-start min-h-screen bg-[#EBDCB9]">
         <div className="relative w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] min-h-[100svh] bg-[#F8F3EA] shadow-[0_0_80px_rgba(40,10,15,0.25)]">
-          <WatermarkMobile />
+          <PreviewWatermark show={effectiveShowWatermark} color="#731924" />
           {isCustomPreview && (
             <TemplatePreviewBar templateId="southern-serenade" draftData={draftData} primaryColor="#731924" />
           )}
@@ -389,7 +279,9 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
           )}
 
           {/* 3. Welcome Section (using Welcome Tray artwork directly, no div banner) */}
-          <SouthernSerenadeWelcome data={data.invitation} isDesktop={false} isTablet={isTablet} />
+          {showWelcome && (
+            <SouthernSerenadeWelcome data={data.invitation} isDesktop={false} isTablet={isTablet} />
+          )}
 
           {/* Dedicated Custom Event Sections (if provided) */}
           {customEvents && customEvents.map((event) => (
@@ -437,7 +329,9 @@ export default function TemplateSouthernSerenade({ savedData, groupSlug: propGro
           )}
 
           {/* 7. Countdown Section (directly on gopuram artwork, no div banner) */}
-          <SouthernSerenadeCountdown data={data.countdown} isDesktop={false} isTablet={isTablet} />
+          {showCountdown && (
+            <SouthernSerenadeCountdown data={data.countdown} isDesktop={false} isTablet={isTablet} />
+          )}
 
           {/* 8. InviteQue Footer */}
           <Footer data={data.footer} theme="traditional" isDesktop={false} />

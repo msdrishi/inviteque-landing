@@ -87,7 +87,7 @@ export default function PinkBlossomVenue({ data, fontStyles, sectionStyle, bgSty
             textWrap: 'balance',
             textShadow: '0 1px 2px rgba(255,255,255,0.7)'
           }}>
-            {data.venue.venueAddress}, {data.venue.venueCity}
+            {[data.venue.venueAddress, data.venue.venueCity].filter(Boolean).join(', ')}
           </p>
         </div>
 

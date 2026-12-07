@@ -65,7 +65,7 @@ export default function TemplateRoyalHeritageVenue({ data, fontStyles, sectionSt
         )}
         <p style={{ ...serif, fontSize: (typeof window !== 'undefined' && window.innerWidth >= 600 && window.innerWidth <= 1024 && window.innerHeight >= window.innerWidth * 0.85) ? '17.5px' : '15px', color: '#4A3E20', marginBottom: '25px', lineHeight: 1.8 }}>
           <span style={{fontWeight: 'bold', display: 'block', marginBottom: '4px', ...smallCaps, fontSize: '14px'}}>{data.venue.mahalName}</span>
-          {data.venue.venueAddress}, {data.venue.venueCity}
+          {[data.venue.venueAddress, data.venue.venueCity].filter(Boolean).join(', ')}
         </p>
 
         {data.venue.mapUrl && (

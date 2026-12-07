@@ -32,11 +32,11 @@ export default function EternalCovenantCoverAndHero({
   }
 
   // Clean wedding time (remove any accidental double 'onwards')
-  const rawWeddingTime = data.weddingTime || '7:00 PM'
+  const rawWeddingTime = data.weddingTime ?? ''
   const cleanWeddingTime = rawWeddingTime.replace(/onwards/gi, '').trim()
 
-  const churchName = data.churchName || data.venueName || 'St. Mary’s Cathedral'
-  const city = data.city || 'Bangalore, India'
+  const churchName = data.churchName ?? data.venueName ?? ''
+  const city = data.city ?? ''
 
   return (
     <div
@@ -417,7 +417,7 @@ export default function EternalCovenantCoverAndHero({
               marginBottom: '6px',
             }}
           >
-            {dayOfWeek} • {cleanWeddingTime} ONWARDS
+            {cleanWeddingTime ? `${dayOfWeek} • ${cleanWeddingTime} ONWARDS` : dayOfWeek}
           </motion.p>
 
           {/* 6. PIN LOCATION ICON */}

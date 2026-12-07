@@ -1,7 +1,10 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDraft } from '../context/DraftContext.jsx'
 import { weddingData as staticData } from '../weddingData.js'
+import { resolveInviteContent } from '../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../utils/invitationFeatures.js'
+import PreviewWatermark from '../components/PreviewWatermark.jsx'
 import { motion, AnimatePresence } from 'framer-motion'
 import Footer from '../components/Footer.jsx'
 
@@ -37,7 +40,7 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
   const navigate = useNavigate()
   const { draftData: _rawDraft } = useDraft();
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true';
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft]);
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
   
   const isPaid = savedData && (
@@ -48,8 +51,27 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
   const showWatermark = isPreview || isCustomPreview || !isPaid
   const templateId = 'royal-heritage'
 
-  const activeData = savedData || (isCustomPreview ? draftData : null)
-  const baseData = activeData || {}
+
+  // Content: customer data (live / draft, every backend shape) or the template demo (weddingData.js).
+  const c = useMemo(() => resolveInviteContent({
+    savedData,
+    draftData,
+    isCustomPreview,
+    defaults: {
+      groomName: staticData.hero?.groomName,
+      brideName: staticData.hero?.brideName,
+      weddingDate: staticData.date?.day,
+      weddingMonth: staticData.date?.month,
+      weddingYear: staticData.date?.year,
+      weddingTime: staticData.hero?.weddingTime,
+      mahalName: staticData.venue?.venueName,
+      venueCity: staticData.venue?.venueCity,
+      venueAddress: staticData.venue?.location,
+      mapLink: staticData.venue?.mapUrl,
+      welcomeMessage: staticData.invitation?.message,
+      weddingDateISO: staticData.countdown?.targetDateTimeISO,
+    },
+  }), [savedData, draftData, isCustomPreview])
 
   const data = {
     ...staticData,
@@ -65,36 +87,31 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
           date: item.date
         }))
       }
+      // A purchased invite never shows the demo events; previews do until the couple adds theirs.
+      if (savedData) return []
       return Array.isArray(staticData.events?.items) ? staticData.events.items : []
     })(),
     hero: {
       ...staticData.hero,
-      groomName: baseData.groomName || draftData?.groomName || staticData.hero?.groomName || 'Groom',
-      brideName: baseData.brideName || draftData?.brideName || staticData.hero?.brideName || 'Bride',
-      weddingDate: (typeof baseData.weddingDate === 'object' ? baseData.weddingDate?.day : baseData.weddingDate) || draftData?.weddingDate || staticData.date?.day || '14',
-      weddingMonth: (typeof baseData.weddingDate === 'object' ? baseData.weddingDate?.month : baseData.weddingMonth) || draftData?.weddingMonth || staticData.date?.month || 'January',
-      weddingYear: (typeof baseData.weddingDate === 'object' ? baseData.weddingDate?.year : baseData.weddingYear) || draftData?.weddingYear || staticData.date?.year || '2024',
-      mahalName: baseData.mahalName || draftData?.mahalName || staticData.venue?.venueName || 'Royal Palace',
-      weddingTime: baseData.weddingTime || draftData?.weddingTime || staticData.hero?.weddingTime || '09:00 AM - 10:30 AM',
+      groomName: c.groomName,
+      brideName: c.brideName,
+      weddingDate: c.weddingDate,
+      weddingMonth: c.weddingMonth,
+      weddingYear: c.weddingYear,
+      mahalName: c.mahalName || '',
+      weddingTime: c.weddingTime || '',
     },
     venue: {
       ...staticData.venue,
-      mahalName: baseData.mahalName || draftData?.mahalName || staticData.venue?.venueName || 'Royal Palace',
-      venueCity: baseData.venueCity || draftData?.venueCity || staticData.venue?.venueCity || 'Jaipur',
-      venueAddress: baseData.venueAddress || draftData?.venueAddress || staticData.venue?.location || 'Heritage Road',
-      state: baseData.state || draftData?.state || 'Rajasthan',
-      mapUrl: baseData.mapLink || draftData?.mapLink || staticData.venue?.mapUrl || '',
+      mahalName: c.mahalName || '',
+      venueCity: c.venueCity || '',
+      venueAddress: c.venueAddress || '',
+      state: c.state || '',
+      mapUrl: c.mapLink || '',
     },
     countdown: {
       ...staticData.countdown,
-      targetDateTimeISO: (() => {
-        const dMonth = (typeof baseData.weddingDate === 'object' ? baseData.weddingDate?.month : baseData.weddingMonth) || draftData?.weddingMonth || staticData.date?.month || 'January'
-        const dDate = (typeof baseData.weddingDate === 'object' ? baseData.weddingDate?.day : baseData.weddingDate) || draftData?.weddingDate || staticData.date?.day || '14'
-        const dYear = (typeof baseData.weddingDate === 'object' ? baseData.weddingDate?.year : baseData.weddingYear) || draftData?.weddingYear || staticData.date?.year || '2024'
-        const d = new Date(`${dMonth} ${dDate}, ${dYear}`)
-        if (!isNaN(d.getTime())) return d.toISOString()
-        return staticData.countdown?.targetDateTimeISO
-      })()
+      targetDateTimeISO: c.weddingDateISO || staticData.countdown?.targetDateTimeISO,
     },
     photos: (() => {
       const photos = savedData
@@ -103,15 +120,10 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
       const activePhotos = photos.filter(Boolean)
       return activePhotos.length > 0 ? activePhotos : null
     })(),
-    welcomeMessage: activeData ? ((savedData ? savedData.invitationData?.welcomeMessage : draftData?.welcomeMessage) || staticData.invitation.message) : staticData.invitation.message,
+    welcomeMessage: c.welcomeMessage || staticData.invitation.message,
   }
 
-  const isGalleryView = !activeData;
-  const showGallery = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true));
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true));
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true));
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true));
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true));
+  const { showGallery, showSchedule, showWelcome, showVenue, showCountdown } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
 
     const isRsvpPaid = Boolean(
     savedData?.isRsvpPaid ||
@@ -343,19 +355,6 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
     ]
   }
 
-  const Watermark = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.25] select-none">
-      {['10%', '50%', '90%'].map(top => (
-        <span
-          key={top}
-          className="absolute left-1/2 -translate-x-1/2 text-[17px] font-medium tracking-[0.2em] text-[#8A202A]"
-          style={{ top, fontFamily: "'Montserrat', sans-serif" }}
-        >
-          preview-inviteque
-        </span>
-      ))}
-    </div>
-  ) : null
 
   const PreviewNav = () => isCustomPreview ? (
     <div className="fixed bottom-8 left-1/2 z-[110] -translate-x-1/2 px-6 w-full max-w-[400px]">
@@ -373,7 +372,7 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
   return (
     <div className="w-full min-h-[100svh] bg-[#EFE7D6] flex justify-center overflow-x-hidden relative">
       <div className="w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] bg-[#F9F5EC] shadow-[0_0_60px_rgba(60,40,20,0.12)] overflow-x-hidden relative">
-      <Watermark />
+      <PreviewWatermark show={showWatermark} color="#8A202A" opacity={0.25} positions={['10%', '50%', '90%']} />
       <PreviewNav />
       
       <TemplateRoyalHeritageCover
@@ -394,7 +393,7 @@ export default function TemplateRoyalHeritage({ savedData, groupSlug }) {
         src={bgMusicSrc}
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
       />
 
       {/* Music Toggle Button */}

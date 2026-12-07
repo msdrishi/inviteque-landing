@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-// removed useAuth
+import { useAuth } from '../context/AuthContext'
 import { API_URL } from '../config.js'
 
 const logo = "/assets/logo/inviteq-logo.webp"
@@ -11,6 +11,9 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
   const { templateId, code: paramCode } = useParams()
   const code = weddingCode || (paramCode || '').toUpperCase()
   const navigate = useNavigate()
+  const location = useLocation()
+  // Guest lists are private: the couple (invite owner) or an admin must be logged in.
+  const { user, loading: authLoading } = useAuth()
 
   // State
   const [invite, setInvite] = useState(null)
@@ -40,7 +43,11 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
 
   // Fetch Dashboard Data
   const fetchDashboardData = useCallback(async () => {
-    if (!code) return
+    if (!code || authLoading) return
+    if (!user?.token) {
+      navigate(`/login?redirect=${encodeURIComponent(location.pathname)}`, { replace: true })
+      return
+    }
 
     try {
       setLoading(true)
@@ -48,6 +55,7 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
 
       const headers = {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${user.token}`,
       }
 
       // 2. Fetch Invite Details
@@ -64,6 +72,11 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
 
       // 3. Fetch RSVPs List (Using the new public endpoint)
       const rsvpRes = await fetch(`${API_URL}/api/public/rsvp/weddings/${code}/rsvps?size=200`, { headers })
+      if (rsvpRes.status === 401 || rsvpRes.status === 403) {
+        setError('Please log in with the account that owns this invitation to view RSVPs.')
+        setLoading(false)
+        return
+      }
       let rsvpData = []
       if (rsvpRes.ok) {
         const data = await rsvpRes.json()
@@ -100,7 +113,7 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
     } finally {
       setLoading(false)
     }
-  }, [code])
+  }, [code, user, authLoading, navigate, location.pathname])
 
   useEffect(() => {
     fetchDashboardData()
@@ -147,7 +160,8 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
       // Since this is public now, we use the public export endpoint
       const res = await fetch(`${API_URL}/api/public/rsvp/weddings/${code}/rsvps/export`, {
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user?.token}`
         },
       })
       if (!res.ok) throw new Error('Export failed')
@@ -179,6 +193,7 @@ export default function CustomRsvpDashboard({ weddingCode, coupleName }) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${user?.token}`,
         },
         body: JSON.stringify({
           name: newGroupName.trim(),

@@ -16,6 +16,9 @@ import RoyalHeirloomSchedule from '../templates/royal-heirloom/RoyalHeirloomSche
 import RoyalHeirloomCalendar from '../templates/royal-heirloom/RoyalHeirloomCalendar.jsx'
 import RoyalHeirloomCountdown from '../templates/royal-heirloom/RoyalHeirloomCountdown.jsx'
 import royalHeirloomData from '../templates/royal-heirloom/royalHeirloomData.json'
+import { resolveInviteContent } from '../invite/inviteContent.js'
+import { resolveInvitationFeatures } from '../utils/invitationFeatures.js'
+import PreviewWatermark from '../components/PreviewWatermark.jsx'
 import bgMusicSrc from '../assets/audio/bg-music-a-thousand-years.mp3'
 
 // Simple SVG icon for Music On
@@ -52,7 +55,7 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
   const { templateId } = useParams()
   const { draftData: _rawDraft } = useDraft();
   const isCustomPreview = new URLSearchParams(location.search).get('customPreview') === 'true';
-  const draftData = isCustomPreview ? (_rawDraft || {}) : {};
+  const draftData = useMemo(() => (isCustomPreview ? (_rawDraft || {}) : {}), [isCustomPreview, _rawDraft]);
   const navigate = useNavigate()
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
   const groupSlug = propGroupSlug || new URLSearchParams(location.search).get('group')
@@ -65,33 +68,29 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
   )
   const showWatermark = isPreview || isCustomPreview || !isPaid
 
-  // ── Data resolution (same pattern as MidnightWaltz) ────────────
-  const groomName = (savedData ? (savedData.coupleData?.groomName || savedData.groomName) : draftData?.groomName) || 'Rohan'
-  const brideName = (savedData ? (savedData.coupleData?.brideName || savedData.brideName) : draftData?.brideName) || 'Ananya'
+  // ── Content: customer data (live / draft) or the demo in royalHeirloomData.json ──
+  const c = useMemo(() => resolveInviteContent({
+    savedData,
+    draftData,
+    isCustomPreview,
+    defaults: {
+      ...royalHeirloomData.hero,
+      ...royalHeirloomData.venue,
+      welcomeMessage: royalHeirloomData.story?.message || royalHeirloomData.welcome?.message,
+    },
+  }), [savedData, draftData, isCustomPreview])
 
-  // Wedding date components
-  const weddingDateStr = (() => {
-    if (savedData?.heroData?.weddingDate) return savedData.heroData.weddingDate
-    if (draftData?.weddingDate) return draftData.weddingDate
-    return '28'
-  })()
-  const weddingMonth = (() => {
-    if (savedData?.heroData?.weddingMonth) return savedData.heroData.weddingMonth
-    if (draftData?.weddingMonth) return draftData.weddingMonth
-    return 'November'
-  })()
-  const weddingYear = (() => {
-    if (savedData?.heroData?.weddingYear) return savedData.heroData.weddingYear
-    if (draftData?.weddingYear) return draftData.weddingYear
-    return '2026'
-  })()
-  const weddingTime = (savedData ? (savedData.heroData?.weddingTime || savedData.weddingTime) : draftData?.weddingTime) || '09:00 AM - 10:30 AM'
+  const groomName = c.groomName
+  const brideName = c.brideName
+  const weddingDateStr = c.weddingDate
+  const weddingMonth = c.weddingMonth
+  const weddingYear = c.weddingYear
+  const weddingTime = c.weddingTime || ''
 
   // Derive computed values from date components
   const eventDateObj = useMemo(() => {
-    const d = new Date(`${weddingMonth} ${weddingDateStr}, ${weddingYear}`)
-    return isNaN(d.getTime()) ? new Date('2026-11-28') : d
-  }, [weddingMonth, weddingDateStr, weddingYear])
+    return c.weddingDateTime || new Date(royalHeirloomData.countdown?.targetDate || '2026-11-28')
+  }, [c.weddingDateTime])
 
   const weddingDate = weddingDateStr
   const dayOfWeek = useMemo(() => {
@@ -99,6 +98,7 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
   }, [eventDateObj])
 
   const formattedTime = useMemo(() => {
+    if (!weddingTime) return ''
     // If the time already has AM/PM, return as-is
     if (/[AaPp][Mm]/.test(weddingTime)) return weddingTime
     try {
@@ -114,12 +114,14 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
   }, [weddingTime])
 
   // Venue data
-  const venueTitle = (savedData ? (savedData.venueData?.mahalName || savedData.mahalName) : draftData?.mahalName) || 'The Taj Mahal Palace'
-  const venueAddress = (savedData ? (savedData.venueData?.venueAddress || savedData.venueAddress) : draftData?.venueAddress) || 'Apollo Bunder, Colaba'
-  const venueCity = (savedData ? (savedData.venueData?.venueCity || savedData.venueCity) : draftData?.venueCity) || 'Mumbai'
-  const venueState = (savedData ? (savedData.venueData?.state || savedData.state) : draftData?.state) || 'Maharashtra 400001'
+  const venueTitle = c.mahalName || ''
+  const venueAddress = c.venueAddress || ''
+  const venueCity = c.venueCity || ''
+  const venueState = c.state || ''
   const fullAddress = [venueAddress, venueCity, venueState].filter(Boolean).join(', ')
-  const mapUrl = (savedData ? (savedData.venueData?.mapLink || savedData.mapLink) : draftData?.mapLink) || `https://maps.google.com/?q=${encodeURIComponent(venueTitle + ', ' + fullAddress)}`
+  const mapUrl = c.mapLink || (venueTitle || fullAddress
+    ? `https://maps.google.com/?q=${encodeURIComponent([venueTitle, fullAddress].filter(Boolean).join(', '))}`
+    : '')
 
   // Story Photos (dynamic from Builder)
   const storyPhotos = useMemo(() => {
@@ -132,26 +134,19 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
 
   // Schedule Items (dynamic 1-6 events from Builder)
   const scheduleItems = useMemo(() => {
-    const items = savedData
-      ? (savedData.scheduleData?.items || [])
-      : (Array.isArray(draftData?.scheduleItems) ? draftData.scheduleItems : [])
-    // If user provided schedule items, use them; otherwise fall back to defaults
-    if (items.length > 0) return items
-    return null // Let RoyalHeirloomSchedule use its built-in defaults
-  }, [savedData, draftData])
+    // Purchased invite: only the couple's events (may be empty). Previews: demo events until they add some.
+    if (c.mode === 'live') return c.userEvents
+    return c.userEvents.length > 0 ? c.userEvents : null // null = RoyalHeirloomSchedule demo events
+  }, [c.mode, c.userEvents])
 
   // Section visibility toggles
   const activeData = savedData || (isCustomPreview ? draftData : null);
   const isGalleryView = !activeData;
 
-  const showGallery = isGalleryView ? true : (savedData ? (savedData.invitationData?.showGallery ?? savedData.showGallery ?? true) : (draftData?.showGallery ?? true));
-  const showSchedule = isGalleryView ? true : (savedData ? (savedData.invitationData?.showSchedule ?? savedData.scheduleData?.showSchedule ?? savedData.showSchedule ?? true) : (draftData?.showSchedule ?? true));
-  const showWelcome = isGalleryView ? true : (savedData ? (savedData.invitationData?.showWelcome ?? savedData.showWelcome ?? true) : (draftData?.showWelcome ?? true));
-  const showVenue = isGalleryView ? true : (savedData ? (savedData.invitationData?.showVenue ?? savedData.showVenue ?? true) : (draftData?.showVenue ?? true));
-  const showCountdown = isGalleryView ? true : (savedData ? (savedData.invitationData?.showCountdown ?? savedData.showCountdown ?? true) : (draftData?.showCountdown ?? true));
+  const { showGallery, showSchedule, showWelcome, showVenue, showCountdown } = resolveInvitationFeatures({ savedData, draftData, isCustomPreview, isPreview })
   const showHero = isGalleryView ? true : (savedData ? (savedData.invitationData?.showHero ?? savedData.showHero ?? true) : (draftData?.showHero ?? true));
   const showStory = isGalleryView ? true : (savedData ? (savedData.invitationData?.showStory ?? savedData.showStory ?? true) : (draftData?.showStory ?? true));
-  const welcomeMessage = (savedData ? (savedData.invitationData?.welcomeMessage || savedData.welcomeMessage) : draftData?.welcomeMessage) || royalHeirloomData.story?.message || royalHeirloomData.welcome?.message || "“What started as an ordinary afternoon turned into a timeless bond. Through quiet shared laughter, heartfelt conversations over endless cups of chai, and unspoken understanding, we realized that home was never a place — it was each other.”";
+  const welcomeMessage = c.welcomeMessage
 
 
     const isRsvpPaid = Boolean(
@@ -404,19 +399,6 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mapUrl)}&color=4A2810&bgcolor=ECE3D1`
 
   // ── Watermark ─────────────────────────────────────────────────
-  const Watermark = () => showWatermark ? (
-    <div className="pointer-events-none fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] z-[100] opacity-[0.30] select-none">
-      {['8%', '50%', '92%'].map(top => (
-        <span
-          key={top}
-          className="absolute left-1/2 -translate-x-1/2 text-[17px] font-medium tracking-[0.2em] text-[#4A2810]"
-          style={{ top, fontFamily: "'Montserrat', sans-serif" }}
-        >
-          preview-inviteque
-        </span>
-      ))}
-    </div>
-  ) : null
 
   // ── Preview Nav ───────────────────────────────────────────────
   const PreviewNav = () => isCustomPreview ? (
@@ -437,7 +419,7 @@ export default function TemplateRoyalHeirloom({ savedData, groupSlug: propGroupS
       {/* Mobile/Tablet Screen Constraint Wrapper with exact requested #ECE3D1 background */}
       <main className="relative w-full max-w-[min(100%,65svh)] min-[1025px]:max-w-[480px] mx-auto bg-[#ECE3D1] shadow-[0_0_80px_rgba(0,0,0,0.7)] overflow-hidden flex flex-col">
 
-        <Watermark />
+        <PreviewWatermark show={showWatermark} color="#4A2810" opacity={0.3} />
         <PreviewNav />
         
         {/* ── 1. COVER OPENING / SPLASH SCREEN ── */}

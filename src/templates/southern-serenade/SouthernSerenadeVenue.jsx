@@ -11,11 +11,11 @@ import {
 } from './theme'
 
 export default function SouthernSerenadeVenue({ data = {}, isDesktop = false, isTablet = false }) {
-  const venueName = data.venueName || 'SRI NARAYANA VANAM'
+  const venueName = data.venueName || ''
   const mapUrl = data.mapUrl || 'https://maps.google.com'
 
-  const line1 = data.venueLine1 || 'Sri Narayana Vanam Mahal, Financial District'
-  const line2 = data.venueLine2 || 'Gachibowli, Hyderabad, Telangana'
+  const line1 = data.venueLine1 || ''
+  const line2 = data.venueLine2 || ''
 
   // QR Code URL via public QR API
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(

@@ -67,9 +67,9 @@ export default function SouthernSerenadeHero({ data = {}, isDesktop = false, isT
   }
 
   const dayOfWeek = formatShortDay(data.dayOfWeek)
-  const weddingTime = data.weddingTime !== undefined ? data.weddingTime : '11:00 AM ONWARDS'
-  const venueName = data.venueName || 'SRI NARAYANA VANAM'
-  const venueCity = data.venueCity || 'HYDERABAD, TELANGANA'
+  const weddingTime = data.weddingTime || ''
+  const venueName = data.venueName || ''
+  const venueCity = data.venueCity || ''
 
   return (
     <section

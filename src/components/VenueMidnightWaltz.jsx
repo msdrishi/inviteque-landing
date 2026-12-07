@@ -45,7 +45,7 @@ export default function VenueMidnightWaltz({
 }) {
   if (!data) return null
 
-  const venueName = data.venueName || 'Venue Name'
+  const venueName = data.venueName || ''
   const mapUrl = data.mapUrl || '#'
 
   // Build address lines

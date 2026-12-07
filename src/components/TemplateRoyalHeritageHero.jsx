@@ -253,7 +253,7 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
             
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
               <div style={{ height: '1px', width: '90%', backgroundColor: '#4A3E20', opacity: 0.5, marginBottom: '6px' }} />
-              <span style={{ ...smallCaps, fontSize: isTablet ? '11.5px' : '8.5px', letterSpacing: '0.12em', whiteSpace: 'nowrap', color: '#4A3E20' }}>{data.hero.weddingTime?.split('-')[0].trim() || '1:00 PM'}</span>
+              <span style={{ ...smallCaps, fontSize: isTablet ? '11.5px' : '8.5px', letterSpacing: '0.12em', whiteSpace: 'nowrap', color: '#4A3E20' }}>{data.hero.weddingTime?.split('-')[0].trim() || ''}</span>
               <div style={{ height: '1px', width: '90%', backgroundColor: '#4A3E20', opacity: 0.5, marginTop: '6px' }} />
             </div>
           </div>
@@ -273,7 +273,7 @@ export default function TemplateRoyalHeritageHero({ data, fontStyles, sectionSty
               {data.hero.mahalName}
             </span>
             <p style={{ ...smallCaps, fontSize: '8px', color: '#4A3E20', letterSpacing: '0.15em', lineHeight: '1.5', maxWidth: isTablet ? '360px' : '240px', opacity: 0.9 }}>
-              {data.venue?.venueAddress}, {data.venue?.venueCity}, {data.venue?.state}
+              {[data.venue?.venueAddress, data.venue?.venueCity, data.venue?.state].filter(Boolean).join(', ')}
             </p>
           </motion.div>
         )}

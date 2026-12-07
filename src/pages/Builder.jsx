@@ -462,7 +462,8 @@ export default function Builder() {
               status: data.status,
               amountPaid: data.amountPaid || 0,
               hasRsvp: Boolean(data.hasRsvp ?? data.invitationData?.hasRsvp ?? data.rsvpData?.enabled ?? false),
-              wasRsvpPaid: Boolean(
+              // The server's hasRsvp column is the RSVP entitlement (set only by a verified payment).
+              wasRsvpPaid: typeof data.hasRsvp === 'boolean' ? data.hasRsvp : Boolean(
                 data.hasRsvp ||
                 data.isRsvpPaid ||
                 data.rsvpData?.isPaid ||
@@ -470,7 +471,7 @@ export default function Builder() {
                 data.wasRsvpPaid ||
                 (String(data.status).toUpperCase() === 'PAID' && Number(data.amountPaid) >= 2999)
               ),
-              isRsvpPaid: Boolean(
+              isRsvpPaid: typeof data.hasRsvp === 'boolean' ? data.hasRsvp : Boolean(
                 data.hasRsvp ||
                 data.isRsvpPaid ||
                 data.rsvpData?.isPaid ||
@@ -843,8 +844,8 @@ export default function Builder() {
             allowEventSelection: true,
             allowMessage: true,
             allowMaybe: false,
-          },
-          status: 'PAID'
+          }
+          // status is server-controlled; editing a paid invite keeps it PAID
         }
         await saveInvitation(inviteRequest)
       } else {

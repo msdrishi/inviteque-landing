@@ -3,11 +3,11 @@ import { motion } from 'framer-motion'
 import { COLORS, FONTS, ASSETS, slowLineAnim, slowContainerAnim, CovenantCrossDivider } from './theme'
 
 export default function EternalCovenantVenue({ data }) {
-  const churchName = data?.churchName || data?.venueName || 'St. Mary’s Cathedral'
-  const addressLine1 = data?.addressLine1 || '80 Residency Road'
-  const addressLine2 = data?.addressLine2 || 'Richmond Town, Bengaluru'
-  const pincode = data?.pincode || 'Karnataka 560025'
-  const googleMapsUrl = data?.googleMapsUrl || 'https://maps.google.com'
+  const churchName = data?.churchName ?? data?.venueName ?? ''
+  const addressLine1 = data?.addressLine1 ?? ''
+  const addressLine2 = data?.addressLine2 ?? ''
+  const pincode = data?.pincode ?? ''
+  const googleMapsUrl = data?.googleMapsUrl || ''
 
   return (
     <section
@@ -88,6 +88,7 @@ export default function EternalCovenantVenue({ data }) {
           </p>
         </motion.div>
 
+        {googleMapsUrl && (
         <motion.div variants={slowLineAnim} className="mt-4">
           <a
             href={googleMapsUrl}
@@ -116,6 +117,7 @@ export default function EternalCovenantVenue({ data }) {
             </svg>
           </a>
         </motion.div>
+        )}
       </motion.div>
 
       {/* Spacer reserving the bottom space for the cathedral artwork */}
