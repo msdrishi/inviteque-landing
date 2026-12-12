@@ -34,6 +34,12 @@ const CustomPinkBlossomAlinaAndTanmay = lazy(() => import('./pages/custom-orders
 const CustomRajasthaniVowsRishikaAndJaskaran = lazy(() => import('./pages/custom-orders/rajasthani-vows/RishikaAndJaskaran/index.jsx'))
 const CustomSouthernSerenadeRajeshAndSahithya = lazy(() => import('./pages/custom-orders/southern-serenade/RajeshAndSahithya/index.jsx'))
 
+// V2 template engine (live editor). Separate from the classic templates above.
+const V2EditorPage = lazy(() => import('./v2/editor/EditorPage.jsx'))
+const V2Checkout = lazy(() => import('./v2/checkout/V2Checkout.jsx'))
+const V2InvitePage = lazy(() => import('./v2/pages/V2InvitePage.jsx'))
+const V2_TEMPLATE_IDS = ['eternal-bloom', 'chapel-of-grace']
+
 const PageLoader = () => <InvitequeLoader fullScreen={true} size="md" />
 
 function ScrollToTop() {
@@ -122,6 +128,18 @@ export default function App() {
             <Route path="/account/:code" element={<InviteDetails />} />
             <Route path="/account/:code/rsvp" element={<CustomerRsvpDashboard />} />
             <Route path="/builder/:templateId" element={<Builder />} />
+
+            {/* V2 templates: static paths win over the dynamic classic routes */}
+            {V2_TEMPLATE_IDS.flatMap((id) => [
+              <Route key={`${id}-b`} path={`/builder/${id}`} element={<V2EditorPage templateId={id} />} />,
+              <Route key={`${id}-c`} path={`/builder/${id}/checkout`} element={<V2Checkout templateId={id} />} />,
+              ...['template', 'templates'].flatMap((prefix) => [
+                <Route key={`${id}-${prefix}-d`} path={`/${prefix}/${id}`} element={<V2InvitePage templateId={id} />} />,
+                <Route key={`${id}-${prefix}-l`} path={`/${prefix}/${id}/:code`} element={<V2InvitePage templateId={id} />} />,
+                <Route key={`${id}-${prefix}-r`} path={`/${prefix}/${id}/:code/rsvp`} element={<CustomerRsvpDashboard />} />,
+                <Route key={`${id}-${prefix}-g`} path={`/${prefix}/${id}/:code/:groupSlug`} element={<V2InvitePage templateId={id} />} />,
+              ]),
+            ])}
 
             {/* Custom Client Template Routes (Pavitra & Sri) */}
             <Route path="/template/midnight-waltz/Pavitra-Sri" element={<CustomMidnightWaltzPavitraSri />} />

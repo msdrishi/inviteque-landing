@@ -1,0 +1,192 @@
+// Renders a V2 invite document. Used by the editor (mode 'edit'), the preview
+// step ('preview') and the guest-facing live page ('live'). Same code for all three,
+// so what the customer edits is exactly what guests see.
+
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { InviteContext } from './InviteContext.js'
+import { ensureFontLoaded, resolveFonts } from '../core/fonts.js'
+import { playTrack, stopMusic } from '../core/music.js'
+import { alpha } from '../core/utils.js'
+import { patternUrl } from './ornaments.jsx'
+import Opener from './sections/Opener.jsx'
+import Hero from './sections/Hero.jsx'
+import { Story, Photos } from './sections/StoryPhotos.jsx'
+import { Welcome, Venue, Schedule, Note } from './sections/Details.jsx'
+import { Calendar, Countdown } from './sections/Dates.jsx'
+import { Rsvp, Footer } from './sections/RsvpFooter.jsx'
+import { CHAPEL_SECTIONS } from '../templates/chapel-of-grace/sections.jsx'
+import '../v2.css'
+
+const SECTION_COMPONENTS = {
+  opener: Opener,
+  hero: Hero,
+  story: Story,
+  photos: Photos,
+  welcome: Welcome,
+  venue: Venue,
+  schedule: Schedule,
+  calendar: Calendar,
+  countdown: Countdown,
+  rsvp: Rsvp,
+  note: Note,
+}
+
+// Packs may bring their own section designs; anything missing uses the shared ones.
+const SKINS = { 'chapel-of-grace': CHAPEL_SECTIONS }
+
+// Every invite is laid out at exactly this width and then zoomed to the real
+// screen. Lines wrap the same everywhere, so a text the customer dragged stays
+// in the same place on every phone and on desktop.
+const DESIGN_WIDTH = 390
+const MAX_WIDTH = 480
+
+function useDesignZoom(hostRef, capped) {
+  const [zoom, setZoom] = useState(1)
+  useLayoutEffect(() => {
+    const el = hostRef.current
+    if (!el) return
+    const fit = () => setZoom((capped ? Math.min(el.clientWidth, MAX_WIDTH) : el.clientWidth) / DESIGN_WIDTH || 1)
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [hostRef, capped])
+  return zoom
+}
+
+function MusicToggle({ on, onToggle, palette, contained }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={on ? 'Pause music' : 'Play music'}
+      className="v2-music-btn"
+      style={{ position: contained ? 'absolute' : 'fixed', background: alpha(palette.deep, 0.85), color: palette.light, borderColor: alpha(palette.accent, 0.7) }}
+    >
+      <span className={`v2-eq${on ? ' is-on' : ''}`}>
+        <i style={{ background: palette.accent }} />
+        <i style={{ background: palette.accent }} />
+        <i style={{ background: palette.accent }} />
+      </span>
+    </button>
+  )
+}
+
+export function pageBackground(palette, background) {
+  const layers = []
+  if (background.pattern === 'mandala' || background.pattern === 'lattice') layers.push(patternUrl(background.pattern, alpha(palette.accent, 0.16)))
+  if (background.pattern !== 'plain') {
+    layers.push(`radial-gradient(ellipse 90% 40% at 50% 0%, ${alpha(palette.accent, 0.12)}, transparent 70%)`)
+    layers.push(`radial-gradient(ellipse 90% 40% at 50% 100%, ${alpha(palette.primary, 0.08)}, transparent 70%)`)
+  }
+  if (background.image) layers.push(`url(${background.image})`)
+  return {
+    backgroundColor: palette.bg,
+    backgroundImage: layers.join(', ') || 'none',
+    backgroundSize: background.image ? 'auto, auto, auto, cover' : undefined,
+  }
+}
+
+export default function InviteRenderer({ doc, pack, mode = 'live', editor = null, contained = false, inviteCode = null, groupSlug = null, replayKey = 0, skipOpener = false, desktopSim = false, demo = false }) {
+  const palette = pack.palettes[doc.theme.palette] || Object.values(pack.palettes)[0]
+  const background = pack.backgrounds[doc.theme.background] || Object.values(pack.backgrounds)[0]
+  const fonts = resolveFonts(doc.theme.fontPair)
+  const components = { ...SECTION_COMPONENTS, ...SKINS[pack.skin] }
+  const OpenerView = components.opener
+  const [opened, setOpened] = useState(mode === 'edit' || skipOpener)
+  const [musicOn, setMusicOn] = useState(false)
+  const hostRef = useRef(null)
+  const zoom = useDesignZoom(hostRef, !contained || desktopSim)
+
+  // Replaying the opener (preview step) closes the invite again.
+  useEffect(() => {
+    if (mode === 'edit' || skipOpener) return
+    setOpened(false)
+    setMusicOn(false)
+    stopMusic()
+  }, [replayKey, mode, skipOpener])
+
+  useEffect(() => () => stopMusic(), [])
+
+  useEffect(() => ensureFontLoaded(doc.theme.fontPair), [doc.theme.fontPair])
+
+  // Lock page scrolling while the opener covers a full-window invite.
+  useEffect(() => {
+    if (contained || opened) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [contained, opened])
+
+  const ctx = useMemo(
+    () => ({ doc, pack, palette, fonts, background, mode, demo, zoom, opened, editor: editor && { ...editor, scale: (editor.scale || 1) * zoom }, inviteCode, groupSlug }),
+    [doc, pack, palette, fonts, background, mode, demo, zoom, opened, editor, inviteCode, groupSlug]
+  )
+
+  const opener = doc.sections.find((s) => s.type === 'opener')
+  const body = doc.sections.filter((s) => (mode === 'edit' ? true : !s.hidden && s.type !== 'opener'))
+
+  const startMusic = () => {
+    if (doc.music?.enabled !== false && playTrack(doc.music?.trackId)) setMusicOn(true)
+  }
+  const toggleMusic = () => {
+    if (musicOn) {
+      stopMusic()
+      setMusicOn(false)
+    } else startMusic()
+  }
+
+  const vars = {
+    '--v2-script': fonts.script,
+    '--v2-heading': fonts.heading,
+    '--v2-body': fonts.body,
+    '--v2-accent': palette.accent,
+    '--v2-primary': palette.primary,
+    color: palette.text,
+    fontFamily: fonts.body,
+  }
+
+  const column = (
+    <div className="v2-column" style={{ ...pageBackground(palette, background), width: DESIGN_WIDTH, maxWidth: 'none', zoom }}>
+      {body.map((section) => {
+        const Component = components[section.type]
+        return Component ? <Component key={section.id} section={section} /> : null
+      })}
+      <Footer />
+    </div>
+  )
+
+  // What shows beside the phone-width column on desktop.
+  const sides = pack.art?.backdrop
+    ? { backgroundColor: palette.bg, backgroundImage: `url(${pack.art.backdrop})`, backgroundSize: '480px auto', backgroundPosition: 'top center' }
+    : { backgroundColor: palette.deep, backgroundImage: patternUrl('mandala', alpha(palette.accent, 0.1)) }
+  const showOpener = mode !== 'edit' && !opened && opener
+
+  return (
+    <InviteContext.Provider value={ctx}>
+      {contained ? (
+        <div className={`v2-root v2-contained${desktopSim ? ' v2-sim-desktop' : ''}`} style={vars} ref={hostRef}>
+          <div
+            className="v2-scroller"
+            style={{
+              overflowY: opened ? 'auto' : 'hidden',
+              ...(desktopSim ? sides : null),
+            }}
+          >
+            {column}
+          </div>
+          {showOpener ? <OpenerView section={opener} onTap={startMusic} onOpened={() => setOpened(true)} /> : null}
+          {mode !== 'edit' && opened && doc.music?.enabled !== false ? <MusicToggle on={musicOn} onToggle={toggleMusic} palette={palette} contained /> : null}
+        </div>
+      ) : (
+        <div ref={hostRef} className="v2-root v2-window" style={{ ...vars, ...sides }}>
+          {column}
+          {showOpener ? <OpenerView section={opener} onTap={startMusic} onOpened={() => setOpened(true)} /> : null}
+          {opened && doc.music?.enabled !== false ? <MusicToggle on={musicOn} onToggle={toggleMusic} palette={palette} /> : null}
+        </div>
+      )}
+    </InviteContext.Provider>
+  )
+}

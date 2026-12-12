@@ -140,6 +140,16 @@ export default function Footer({ data, theme }) {
     bg: '#0A1128',
     bgSvg: `rgba(197, 168, 128, 0.06)`,
     bgSvgSecondary: `rgba(197, 168, 128, 0.04)`
+  } : theme === 'chapel' ? {
+    primary: '#33475F',
+    primaryDark: '#27394F',
+    primaryLight: 'rgba(51, 71, 95, 0.75)',
+    border: 'rgba(95, 135, 188, 0.4)',
+    borderHover: 'rgba(95, 135, 188, 0.8)',
+    bgHover: 'rgba(95, 135, 188, 0.1)',
+    bg: '#FCF5EF',
+    bgSvg: 'rgba(95, 135, 188, 0.08)',
+    bgSvgSecondary: 'rgba(95, 135, 188, 0.05)'
   } : theme === 'royal' || theme === 'heirloom' ? {
     primary: '#4A2810',
     primaryDark: '#331B0B',

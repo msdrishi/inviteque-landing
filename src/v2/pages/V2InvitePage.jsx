@@ -1,0 +1,73 @@
+// Guest-facing page for V2 templates.
+//   /templates/<id>                 -> demo of the template (catalog "Preview")
+//   /templates/<id>/<code>[/group]  -> a customer's published invite
+
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { API_URL } from '../../config'
+import { useAuth } from '../../context/AuthContext.jsx'
+import InvitequeLoader from '../../components/InvitequeLoader.jsx'
+import { getPack } from '../templates/registry.js'
+import { createDocument, normalizeDocument } from '../core/document.js'
+import InviteRenderer from '../render/InviteRenderer.jsx'
+
+export default function V2InvitePage({ templateId }) {
+  const { code, groupSlug } = useParams()
+  const pack = getPack(templateId)
+  const navigate = useNavigate()
+  const { user } = useAuth()
+  const [doc, setDoc] = useState(null)
+  const [missing, setMissing] = useState(false)
+  const demoDoc = useMemo(() => (pack ? createDocument(pack) : null), [pack])
+
+  useEffect(() => {
+    if (!code || !pack) return
+    let active = true
+    fetch(`${API_URL}/api/invites/${encodeURIComponent(code)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('not found'))))
+      .then((data) => {
+        if (!active) return
+        if (data.templateId && data.templateId.toLowerCase() !== templateId) {
+          navigate(`/templates/${data.templateId.toLowerCase()}/${code}${groupSlug ? `/${groupSlug}` : ''}`, { replace: true })
+          return
+        }
+        const stored = data?.invitationData?.v2Document
+        if (!stored) {
+          setMissing(true)
+          return
+        }
+        setDoc(normalizeDocument(stored, pack))
+      })
+      .catch(() => active && navigate('/', { replace: true }))
+    return () => {
+      active = false
+    }
+  }, [code, groupSlug, pack, templateId, navigate])
+
+  useEffect(() => {
+    const hero = (doc || demoDoc)?.sections.find((s) => s.type === 'hero')?.content
+    if (hero) document.title = `${hero.name1 || ''} & ${hero.name2 || ''} · Wedding Invitation`
+  }, [doc, demoDoc])
+
+  if (!pack) return null
+  if (missing) return <div className="flex min-h-screen items-center justify-center p-8 text-center text-sm text-slate-600">This invitation is still being prepared. Please check back soon.</div>
+
+  if (!code) {
+    return (
+      <>
+        <InviteRenderer doc={demoDoc} pack={pack} mode="preview" demo />
+        <div className="fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 gap-2 rounded-full bg-white/95 p-1.5 shadow-2xl ring-1 ring-black/5 backdrop-blur">
+          <button type="button" onClick={() => navigate('/')} className="whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+            ← All templates
+          </button>
+          <button type="button" onClick={() => navigate(user ? `/builder/${templateId}` : '/login')} className="whitespace-nowrap rounded-full bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
+            Customise this
+          </button>
+        </div>
+      </>
+    )
+  }
+
+  if (!doc) return <InvitequeLoader fullScreen size="md" />
+  return <InviteRenderer doc={doc} pack={pack} mode="live" inviteCode={code} groupSlug={groupSlug} />
+}

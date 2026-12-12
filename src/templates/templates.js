@@ -14,6 +14,31 @@ const t12 = "/assets/templates/previews/template-12-coastal.webp"
 
 export const templates = [
   {
+    id: 'chapel-of-grace',
+    engine: 'v2',
+    isNew: true,
+    name: 'Chapel of Grace',
+    description: 'A Christian wedding invitation in blue watercolour stripes and pink lilies. Garden gates open onto a painted chapel, and every word can be edited live.',
+    price: 2999,
+    priceLabel: '₹2999',
+    thumbnail: '/backgrounds/chapel-of-grace/thumbnail.webp',
+    href: '/templates/chapel-of-grace',
+    available: true,
+  },
+  // Eternal Bloom is hidden for now. Uncomment to show it in the gallery again.
+  // {
+  //   id: 'eternal-bloom',
+  //   engine: 'v2',
+  //   isNew: true,
+  //   name: 'Eternal Bloom',
+  //   description: 'Design it your way: edit every text live on a phone preview, choose your opening animation, colours, fonts and music, and add or remove sections.',
+  //   price: 2499,
+  //   priceLabel: '₹2499',
+  //   thumbnail: '/assets/v2/eternal-bloom/thumbnail.svg',
+  //   href: '/templates/eternal-bloom',
+  //   available: true,
+  // },
+  {
     id: 'southern-serenade',
     isNew: true,
     name: 'Southern Serenade',
