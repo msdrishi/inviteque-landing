@@ -324,13 +324,21 @@ function ShareAnywhereVisual() {
           >
             {/* Authentic WhatsApp Rich Link Preview Card (Vertical Layout) */}
             <div className="rounded-xl bg-[#000000]/[0.03] overflow-hidden flex flex-col items-stretch border border-black/05 flex-shrink-0 select-none text-left">
-              {/* Invite poster thumbnail in rectangular shape (top area - object-top aligned) */}
-              <div className="w-full aspect-[16/10] bg-white relative flex-shrink-0 border-b border-black/05 overflow-hidden">
-                <img src={templates[0]?.thumbnail} alt="Chat invite preview" className="w-full h-full object-cover object-top" />
+              {/* Generic invite cover: deliberately not tied to any template or couple */}
+              <div className="w-full aspect-[16/10] bg-[#FFF6F2] flex-shrink-0 border-b border-black/05 p-1.5">
+                <div className="w-full h-full rounded-md border border-[#D4AF37]/50 flex flex-col items-center justify-center text-center text-[#7B0F1A]">
+                  <svg viewBox="0 0 48 32" className="w-9 h-6 mb-1" fill="none" stroke="#D4AF37" strokeWidth="2" aria-hidden="true">
+                    <circle cx="18" cy="20" r="10" />
+                    <circle cx="30" cy="20" r="10" />
+                    <path d="M18 10l-3.5-4 1.5-3h4l1.5 3z" strokeLinejoin="round" />
+                  </svg>
+                  <span className="text-[6px] font-bold uppercase tracking-[0.2em]">You&apos;re Invited</span>
+                  <span className="mt-0.5 text-[13px] font-serif font-bold leading-tight">We&apos;re Getting Married</span>
+                </div>
               </div>
               {/* Text details (bottom area) */}
               <div className="p-2 flex flex-col justify-center text-left min-w-0">
-                <h5 className="text-[9.5px] font-bold text-iqText leading-tight truncate">Abhishek &amp; Meera's Wedding 💍</h5>
+                <h5 className="text-[9.5px] font-bold text-iqText leading-tight truncate">Our Wedding Invitation 💍</h5>
                 <p className="text-[7.5px] text-iqText/60 mt-0.5 line-clamp-2 leading-relaxed">You are cordially invited! Click to view our details, venue map, and photos.</p>
                 <span className="text-[7px] text-iqText/40 font-medium tracking-wide mt-1 block truncate">inviteque.com</span>
               </div>
@@ -345,7 +353,7 @@ function ShareAnywhereVisual() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             className="max-w-[78%] rounded-2xl rounded-tl-none bg-white p-2.5 shadow-sm text-[11px] text-iqText font-saas flex-shrink-0"
           >
-            Congrats Abhishek &amp; Meera! 💍 The website looks stunning.
+            Congratulations to you both! 💍 The website looks stunning.
           </motion.div>
         )}
 
