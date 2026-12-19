@@ -200,6 +200,233 @@ export const SECTION_TYPES = {
     ],
   },
 
+  reveal: {
+    label: 'Scratch & Reveal',
+    icon: '✨',
+    description: 'Guests scratch a golden card to reveal your date.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'subtitle', label: 'Subtitle', type: 'text', max: 80 },
+      { key: 'date', label: 'Date to reveal (leave empty to use main date)', type: 'date' },
+      { key: 'message', label: 'Text under the date', type: 'text', max: 60 },
+      { key: 'hint', label: 'Text on the scratch card', type: 'text', max: 30 },
+    ],
+    defaults: {
+      title: 'A Little Surprise',
+      subtitle: 'Scratch the card to find out when',
+      date: '',
+      message: 'Save the date!',
+      hint: 'Scratch here',
+    },
+  },
+
+  family: {
+    label: 'Our Families',
+    icon: '👨‍👩‍👧',
+    description: 'Parents and families of the couple.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'subtitle', label: 'Subtitle', type: 'text', max: 100 },
+      { key: 'side1Title', label: 'First family: heading', type: 'text', max: 40 },
+      { key: 'side1Text', label: 'First family: names', type: 'textarea', max: 240 },
+      { key: 'side1Photo', label: 'First family: photo', type: 'image' },
+      { key: 'side2Title', label: 'Second family: heading', type: 'text', max: 40 },
+      { key: 'side2Text', label: 'Second family: names', type: 'textarea', max: 240 },
+      { key: 'side2Photo', label: 'Second family: photo', type: 'image' },
+    ],
+    defaults: {
+      title: 'Our Families',
+      subtitle: 'With the blessings of our parents and grandparents',
+      side1Title: "The Bride's Family",
+      side1Text: 'Daughter of\nMr. & Mrs. Sharma',
+      side1Photo: '',
+      side2Title: "The Groom's Family",
+      side2Text: 'Son of\nMr. & Mrs. Iyer',
+      side2Photo: '',
+    },
+  },
+
+  video: {
+    label: 'Video',
+    icon: '🎬',
+    description: 'Your pre-wedding film or a message, from YouTube.',
+    max: 2,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'subtitle', label: 'Subtitle', type: 'text', max: 80 },
+      { key: 'url', label: 'YouTube link', type: 'url', placeholder: 'https://youtu.be/…' },
+    ],
+    defaults: { title: 'Our Film', subtitle: 'A little glimpse of us', url: '' },
+  },
+
+  livestream: {
+    label: 'Live Stream',
+    icon: '📺',
+    description: 'A link for guests who cannot attend in person.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'text', label: 'Message', type: 'textarea', max: 240 },
+      { key: 'when', label: 'When it starts', type: 'text', max: 60, placeholder: '16 Jan, 11:00 AM IST' },
+      { key: 'url', label: 'Stream link (YouTube, Zoom…)', type: 'url' },
+      { key: 'buttonText', label: 'Button text', type: 'text', max: 24 },
+    ],
+    defaults: {
+      title: 'Watch Live',
+      text: 'Can’t be with us in person? Join the celebration from wherever you are.',
+      when: '',
+      url: '',
+      buttonText: 'Join the live stream',
+    },
+  },
+
+  registry: {
+    label: 'Gifts & Blessings',
+    icon: '🎁',
+    description: 'Gift registry links or UPI for shagun.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'message', label: 'Message', type: 'textarea', max: 300 },
+      { key: 'upiId', label: 'UPI ID (optional)', type: 'text', max: 60, placeholder: 'name@bank' },
+      { key: 'upiName', label: 'Name on UPI', type: 'text', max: 60 },
+      {
+        key: 'items',
+        label: 'Registry links',
+        type: 'list',
+        maxItems: 6,
+        itemLabel: 'Link',
+        newItem: { label: 'Our registry', url: '' },
+        itemFields: [
+          { key: 'label', label: 'Button text', type: 'text', max: 40 },
+          { key: 'url', label: 'Link', type: 'url' },
+        ],
+      },
+    ],
+    defaults: {
+      title: 'Gifts & Blessings',
+      message: 'Your presence is the greatest gift. If you wish to bless us further, you can do so here.',
+      upiId: '',
+      upiName: '',
+      items: [],
+    },
+  },
+
+  travel: {
+    label: 'Travel & Stay',
+    icon: '🏨',
+    description: 'Hotels, airport and transport details for guests.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'subtitle', label: 'Subtitle', type: 'text', max: 100 },
+      {
+        key: 'items',
+        label: 'Places',
+        type: 'list',
+        maxItems: 8,
+        itemLabel: 'Place',
+        newItem: { name: 'New place', kind: '', details: '', link: '' },
+        itemFields: [
+          { key: 'name', label: 'Name', type: 'text', max: 60 },
+          { key: 'kind', label: 'Type', type: 'text', max: 30, suggestions: ['Hotel', 'Airport', 'Railway station', 'Shuttle', 'Parking', 'Homestay'] },
+          { key: 'details', label: 'Details', type: 'textarea', max: 200 },
+          { key: 'link', label: 'Map or booking link', type: 'url' },
+        ],
+      },
+    ],
+    defaults: {
+      title: 'Travel & Stay',
+      subtitle: 'Everything you need to get here and rest well',
+      items: [
+        { name: 'Nearest airport', kind: 'Airport', details: 'About 40 minutes from the venue. We will arrange pick-ups — let us know your flight.', link: '' },
+        { name: 'Guest hotel', kind: 'Hotel', details: 'Rooms are reserved for our guests. Mention our names when you book.', link: '' },
+      ],
+    },
+  },
+
+  faq: {
+    label: 'FAQs',
+    icon: '❓',
+    description: 'Answers to what guests usually ask.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      {
+        key: 'items',
+        label: 'Questions',
+        type: 'list',
+        maxItems: 10,
+        itemLabel: 'Question',
+        newItem: { q: 'Your question?', a: '' },
+        itemFields: [
+          { key: 'q', label: 'Question', type: 'text', max: 100 },
+          { key: 'a', label: 'Answer', type: 'textarea', max: 400 },
+        ],
+      },
+    ],
+    defaults: {
+      title: 'Good to Know',
+      items: [
+        { q: 'What should I wear?', a: 'Traditional or festive wear. Check each event for its colour theme.' },
+        { q: 'Can I bring my children?', a: 'Of course! Little ones are very welcome.' },
+        { q: 'Is there parking at the venue?', a: 'Yes, free parking and valet are available at the main gate.' },
+      ],
+    },
+  },
+
+  hashtag: {
+    label: 'Share the Moments',
+    icon: '📷',
+    description: 'Your wedding hashtag and a link for guests to upload photos.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'hashtag', label: 'Hashtag', type: 'text', max: 40, placeholder: '#AnanyaWedsRohan' },
+      { key: 'text', label: 'Message', type: 'textarea', max: 200 },
+      { key: 'uploadUrl', label: 'Photo upload link (Google Photos, Drive…)', type: 'url' },
+      { key: 'instagramUrl', label: 'Instagram link', type: 'url' },
+    ],
+    defaults: {
+      title: 'Share the Love',
+      hashtag: '#ForeverTogether',
+      text: 'Use our hashtag when you post, and share the photos you take with us.',
+      uploadUrl: '',
+      instagramUrl: '',
+    },
+  },
+
+  contact: {
+    label: 'Contact',
+    icon: '📞',
+    description: 'Who guests can call or WhatsApp with questions.',
+    max: 1,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', max: 40 },
+      { key: 'subtitle', label: 'Subtitle', type: 'text', max: 100 },
+      {
+        key: 'items',
+        label: 'People',
+        type: 'list',
+        maxItems: 6,
+        itemLabel: 'Person',
+        newItem: { name: 'Name', role: '', phone: '' },
+        itemFields: [
+          { key: 'name', label: 'Name', type: 'text', max: 40 },
+          { key: 'role', label: 'Role', type: 'text', max: 40, suggestions: ["Bride's brother", "Groom's sister", 'Wedding planner', 'Travel help'] },
+          { key: 'phone', label: 'Phone (with country code)', type: 'text', max: 20, placeholder: '+91 98765 43210' },
+        ],
+      },
+    ],
+    defaults: {
+      title: 'Need Help?',
+      subtitle: 'Call or message us for anything',
+      items: [{ name: 'Rahul', role: 'Travel & stay', phone: '' }],
+    },
+  },
+
   note: {
     label: 'Text Block',
     icon: '✍️',

@@ -5,10 +5,11 @@ import { alpha, formatDateLong, formatTime, parseDate, MONTHS, WEEKDAYS } from '
 import { motion } from 'framer-motion'
 
 function Float({ children, delay = 0 }) {
-  const { mode } = useInvite()
+  const { mode, opened } = useInvite()
   if (mode === 'edit') return children
+  // Waits for the opening to finish, so guests see the names arrive.
   return (
-    <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay, ease: [0.22, 1, 0.36, 1] }}>
+    <motion.div initial={{ opacity: 0, y: 18 }} animate={opened ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }} transition={{ duration: 1, delay, ease: [0.22, 1, 0.36, 1] }}>
       {children}
     </motion.div>
   )

@@ -20,6 +20,7 @@ import {
 } from '../core/document.js'
 import { getPath, safeImage, uid } from '../core/utils.js'
 import { pageBackground } from '../render/InviteRenderer.jsx'
+import { askConfirm } from './dialogs.js'
 
 const inputCls =
   'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
@@ -111,8 +112,9 @@ export function SectionsPanel({ doc, pack, selection, update, select, onOpen, sc
                 <IconBtn
                   title="Remove section"
                   danger
-                  onClick={() => {
-                    if (window.confirm(`Remove the ${def.label} section? You can undo this.`)) update((d) => removeSection(d, s.id), null, null)
+                  onClick={async () => {
+                    const ok = await askConfirm({ title: `Remove ${def.label}?`, message: 'This section will be taken off your invite. You can bring it back with Undo.', confirmText: 'Remove', danger: true })
+                    if (ok) update((d) => removeSection(d, s.id), null, null)
                   }}
                 >
                   ✕

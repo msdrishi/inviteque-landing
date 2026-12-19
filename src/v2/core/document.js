@@ -20,13 +20,16 @@ import { MUSIC_LIBRARY } from './music.js'
 export const DOC_VERSION = 1
 const MAX_TEXT = 2000
 
+/** Starting copy: the pack's own, else the section's generic copy from the registry. */
+const defaultContent = (type, pack) => pack.defaults?.[type] || SECTION_TYPES[type]?.defaults || {}
+
 export function createSection(type, pack) {
   return {
     id: uid(type),
     type,
     variant: getVariants(type, pack)[0]?.id || null,
     hidden: false,
-    content: clone(pack.defaults?.[type] || {}),
+    content: clone(defaultContent(type, pack)),
     styles: {},
     layers: [],
   }
@@ -110,7 +113,7 @@ export function normalizeDocument(raw, pack) {
       type: s.type,
       variant: getVariants(s.type, pack).some((v) => v.id === s.variant) ? s.variant : getVariants(s.type, pack)[0]?.id || null,
       hidden: def.locked ? false : s.hidden === true,
-      content: isObj(s.content) ? cleanValue(s.content) : clone(pack.defaults?.[s.type] || {}),
+      content: isObj(s.content) ? cleanValue(s.content) : clone(defaultContent(s.type, pack)),
       styles: isObj(s.styles) ? Object.fromEntries(Object.entries(s.styles).slice(0, 60).map(([k, v]) => [k.slice(0, 40), cleanStyle(v)])) : {},
       layers: Array.isArray(s.layers) ? s.layers.slice(0, 12).map(cleanLayer).filter(Boolean) : [],
     })

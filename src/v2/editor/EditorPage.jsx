@@ -17,6 +17,8 @@ import InviteRenderer from '../render/InviteRenderer.jsx'
 import PhoneFrame from './PhoneFrame.jsx'
 import TextToolbar from './TextToolbar.jsx'
 import { DesignPanel, MusicPanel, SectionForm, SectionsPanel } from './panels.jsx'
+import { DialogHost } from './Dialog.jsx'
+import { showMessage } from './dialogs.js'
 
 export const draftKeyFor = (templateId, code) => (code ? `${templateId}__${code}` : templateId)
 
@@ -150,15 +152,15 @@ function Editor({ pack, initialDoc, draftKey, code }) {
     e.target.value = ''
     const target = imageTarget.current
     if (!file || !target) return
-    if (!file.type.startsWith('image/')) return alert('Please choose an image file.')
-    if (file.size > 20 * 1024 * 1024) return alert('That photo is too large (max 20 MB).')
+    if (!file.type.startsWith('image/')) return showMessage('Please choose a photo (JPG, PNG or WebP).', { title: 'Not a photo' })
+    if (file.size > 20 * 1024 * 1024) return showMessage('Please choose a photo smaller than 20 MB.', { title: 'Photo too large' })
     setUploading(true)
     try {
       const compressed = await compressImageForUpload(file)
       const dataUrl = await fileToDataUrl(compressed)
       update((d) => setContent(d, target.sectionId, target.path, dataUrl))
     } catch {
-      alert('Could not read that photo. Please try another one.')
+      showMessage('We could not read that photo. Please try another one.', { title: 'Photo not added' })
     } finally {
       setUploading(false)
     }
@@ -192,12 +194,12 @@ function Editor({ pack, initialDoc, draftKey, code }) {
 
   useEffect(() => () => stopMusic(), [])
 
-  const goStep = (n) => {
+  const goStep = async (n) => {
     saveDraft(draftKey, doc)
     stopMusic()
     if (n === 3) {
       if (!user) {
-        alert('Please log in to publish your invitation. Your design is saved on this device.')
+        await showMessage('Please log in to publish your invitation. Your design is saved on this device.', { title: 'Log in to publish', okText: 'Log in' })
         navigate('/login')
         return
       }
@@ -259,14 +261,17 @@ function Editor({ pack, initialDoc, draftKey, code }) {
 
   return (
     <div className="flex h-[100dvh] flex-col bg-slate-100 font-saas text-slate-900">
+      <DialogHost />
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
 
       {/* Top bar */}
       <header className="z-20 flex h-14 flex-none items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-5">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link to="/" className="flex items-center gap-2" title="Back to Inviteque">
-            <img src="/assets/logo/inviteq-logo.webp" alt="Inviteque" className="h-7 w-auto" />
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Link to="/" className="flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:px-3" title="Back to the Inviteque home page (your design is saved)">
+            <span aria-hidden="true">←</span>
+            <span>Home</span>
           </Link>
+          <img src="/assets/logo/inviteq-logo.webp" alt="Inviteque" className="hidden h-7 w-auto sm:block" />
           <div className="hidden min-w-0 md:block">
             <div className="truncate text-sm font-bold">{pack.name}</div>
             <div className="text-[10px] font-semibold uppercase tracking-wider text-indigo-600">Live editor</div>
@@ -303,7 +308,7 @@ function Editor({ pack, initialDoc, draftKey, code }) {
       )}
 
       {step === 2 ? (
-        <PreviewStep doc={doc} pack={pack} />
+        <PreviewStep doc={doc} pack={pack} isDesktop={isDesktop} />
       ) : (
         <div className="flex min-h-0 flex-1">
           {isDesktop && <aside className="flex w-[380px] flex-none flex-col border-r border-slate-200 bg-slate-50">{panel}</aside>}
@@ -394,9 +399,26 @@ function Editor({ pack, initialDoc, draftKey, code }) {
   )
 }
 
-function PreviewStep({ doc, pack }) {
+function PreviewStep({ doc, pack, isDesktop }) {
   const [device, setDevice] = useState('mobile')
   const [replay, setReplay] = useState(0)
+
+  // On a phone the preview IS the phone: show the invite edge to edge, no phone drawing.
+  if (!isDesktop) {
+    return (
+      <div className="relative min-h-0 flex-1 bg-white">
+        <InviteRenderer key={replay} doc={doc} pack={pack} mode="preview" contained replayKey={replay} />
+        <button
+          type="button"
+          onClick={() => setReplay((n) => n + 1)}
+          className="absolute bottom-[calc(16px+env(safe-area-inset-bottom))] left-4 z-[70] rounded-full bg-slate-900/80 px-3.5 py-2 text-[11px] font-semibold text-white shadow-lg backdrop-blur"
+        >
+          ↻ Replay opening
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col" style={{ backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)', backgroundSize: '18px 18px' }}>
       <div className="flex flex-none items-center justify-center gap-2 py-3">

@@ -1,6 +1,6 @@
-// The opening. "gates" plays the painted film (gates, light, garden) and ends
-// exactly on the hero picture. "gatefold" folds the still picture open like paper;
-// it also steps in by itself when a phone refuses to play the film.
+// The opening plays the painted film (gates, light, garden) and ends exactly on
+// the hero picture. When a phone refuses to play the film, the still picture
+// folds open like paper instead. The hero text starts the moment either ends.
 import { useEffect, useRef, useState } from 'react'
 import { useInvite } from '../../render/InviteContext.js'
 import { EditableText, FreeLayers, SectionFrame } from '../../render/editable.jsx'
@@ -10,19 +10,26 @@ const FOLD_MS = 1900
 const GARDEN_MAX_MS = 8000 // safety net if the film never reports its end
 const FADE_MS = 600
 
-export default function GateOpener({ section, onTap, onOpened }) {
+export default function GateOpener({ section, onTap, onOpened, onReveal }) {
   const { palette, pack, mode, zoom } = useInvite()
   const { gate, film, filmSwitch, backdrop } = pack.art
   // idle -> film -> garden -> film-out, or idle -> fold -> fold-out
   const [phase, setPhase] = useState('idle')
   const video = useRef(null)
   const done = useRef(onOpened)
+  const reveal = useRef(onReveal)
   const edit = mode === 'edit'
   const hasFilm = section.variant !== 'gatefold'
 
   useEffect(() => {
     done.current = onOpened
+    reveal.current = onReveal
   })
+
+  // The film (or fold) is over: start the hero text now, while the opening fades away.
+  useEffect(() => {
+    if (phase.endsWith('-out') && !edit) reveal.current?.()
+  }, [phase, edit])
 
   useEffect(() => {
     const after = (ms, fn) => {

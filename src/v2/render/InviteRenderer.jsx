@@ -14,7 +14,8 @@ import { Story, Photos } from './sections/StoryPhotos.jsx'
 import { Welcome, Venue, Schedule, Note } from './sections/Details.jsx'
 import { Calendar, Countdown } from './sections/Dates.jsx'
 import { Rsvp, Footer } from './sections/RsvpFooter.jsx'
-import { CHAPEL_SECTIONS } from '../templates/chapel-of-grace/sections.jsx'
+import { ScratchReveal, Family, Video, LiveStream, Registry, Travel, Faq, Hashtag, Contact } from './sections/Extras.jsx'
+import { CHAPEL_KIT, CHAPEL_SECTIONS } from '../templates/chapel-of-grace/sections.jsx'
 import '../v2.css'
 
 const SECTION_COMPONENTS = {
@@ -29,10 +30,21 @@ const SECTION_COMPONENTS = {
   countdown: Countdown,
   rsvp: Rsvp,
   note: Note,
+  reveal: ScratchReveal,
+  family: Family,
+  video: Video,
+  livestream: LiveStream,
+  registry: Registry,
+  travel: Travel,
+  faq: Faq,
+  hashtag: Hashtag,
+  contact: Contact,
 }
 
 // Packs may bring their own section designs; anything missing uses the shared ones.
 const SKINS = { 'chapel-of-grace': CHAPEL_SECTIONS }
+// Small design pieces a skin lends to the shared sections (e.g. its own section titles).
+const KITS = { 'chapel-of-grace': CHAPEL_KIT }
 
 // Every invite is laid out at exactly this width and then zoomed to the real
 // screen. Lines wrap the same everywhere, so a text the customer dragged stays
@@ -94,6 +106,9 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
   const components = { ...SECTION_COMPONENTS, ...SKINS[pack.skin] }
   const OpenerView = components.opener
   const [opened, setOpened] = useState(mode === 'edit' || skipOpener)
+  // True from the moment the opening animation ends, while it is still fading out,
+  // so the hero text can start straight away instead of after the fade.
+  const [revealed, setRevealed] = useState(false)
   const [musicOn, setMusicOn] = useState(false)
   const hostRef = useRef(null)
   const zoom = useDesignZoom(hostRef, !contained || desktopSim)
@@ -102,6 +117,7 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
   useEffect(() => {
     if (mode === 'edit' || skipOpener) return
     setOpened(false)
+    setRevealed(false)
     setMusicOn(false)
     stopMusic()
   }, [replayKey, mode, skipOpener])
@@ -121,8 +137,8 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
   }, [contained, opened])
 
   const ctx = useMemo(
-    () => ({ doc, pack, palette, fonts, background, mode, demo, zoom, opened, editor: editor && { ...editor, scale: (editor.scale || 1) * zoom }, inviteCode, groupSlug }),
-    [doc, pack, palette, fonts, background, mode, demo, zoom, opened, editor, inviteCode, groupSlug]
+    () => ({ doc, pack, palette, fonts, background, mode, demo, zoom, kit: KITS[pack.skin] || null, opened: opened || revealed, editor: editor && { ...editor, scale: (editor.scale || 1) * zoom }, inviteCode, groupSlug }),
+    [doc, pack, palette, fonts, background, mode, demo, zoom, opened, revealed, editor, inviteCode, groupSlug]
   )
 
   const opener = doc.sections.find((s) => s.type === 'opener')
@@ -177,13 +193,13 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
           >
             {column}
           </div>
-          {showOpener ? <OpenerView section={opener} onTap={startMusic} onOpened={() => setOpened(true)} /> : null}
+          {showOpener ? <OpenerView section={opener} onTap={startMusic} onReveal={() => setRevealed(true)} onOpened={() => setOpened(true)} /> : null}
           {mode !== 'edit' && opened && doc.music?.enabled !== false ? <MusicToggle on={musicOn} onToggle={toggleMusic} palette={palette} contained /> : null}
         </div>
       ) : (
         <div ref={hostRef} className="v2-root v2-window" style={{ ...vars, ...sides }}>
           {column}
-          {showOpener ? <OpenerView section={opener} onTap={startMusic} onOpened={() => setOpened(true)} /> : null}
+          {showOpener ? <OpenerView section={opener} onTap={startMusic} onReveal={() => setRevealed(true)} onOpened={() => setOpened(true)} /> : null}
           {opened && doc.music?.enabled !== false ? <MusicToggle on={musicOn} onToggle={toggleMusic} palette={palette} /> : null}
         </div>
       )}

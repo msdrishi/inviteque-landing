@@ -393,6 +393,9 @@ function Note({ section }) {
   )
 }
 
+/** Lent to the shared sections (families, FAQs, gifts…) so their titles match this design. */
+export const CHAPEL_KIT = { Title }
+
 export const CHAPEL_SECTIONS = {
   opener: GateOpener,
   hero: Hero,

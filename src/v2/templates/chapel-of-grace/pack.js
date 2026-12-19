@@ -45,10 +45,9 @@ export const CHAPEL_OF_GRACE = {
 
   // Style choices in the editor for this pack (instead of the shared defaults).
   variants: {
-    opener: [
-      { id: 'gates', label: 'Garden Gates' },
-      { id: 'gatefold', label: 'Paper Gatefold' },
-    ],
+    // The opening is a film, so there is no style to choose. If a phone refuses to
+    // play it, the paper gatefold still steps in by itself (see Opener.jsx).
+    opener: [{ id: 'gates', label: 'Garden Gates' }],
     hero: [{ id: 'chapel', label: 'Chapel Garden' }],
     schedule: [
       { id: 'zigzag', label: 'Left & Right' },

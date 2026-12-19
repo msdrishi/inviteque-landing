@@ -3,9 +3,9 @@
 // Two kinds of tracks:
 //  - 'synth': generated live in the browser with the Web Audio API (no audio file,
 //    no copyright, ~0 KB download). Gentle tanpura drone + pentatonic plucks.
-//  - 'file':  a licensed / commissioned instrumental you place in
-//    public/assets/v2/music/. Until the file exists the editor shows it as
-//    "coming soon" and guests never hear a broken player.
+//  - 'file':  a public-domain / CC0 / licensed instrumental in
+//    public/assets/v2/music/ (sources in LICENSES.md there). Only list a file
+//    track once its file is in that folder.
 //
 // Customers can only pick from this list. No uploads (see the copyright notes).
 
@@ -40,9 +40,9 @@ export const MUSIC_LIBRARY = [
     mood: 'Gentle · bells',
     synth: { root: 130.81, scale: [0, 4, 7, 9, 12, 16, 19, 24], bpm: 60, wave: 'sine', bright: 3600, density: 0.6 },
   },
-  { id: 'shehnai-welcome', type: 'file', title: 'Shehnai Welcome', mood: 'Traditional · festive', src: '/assets/v2/music/shehnai-welcome.mp3' },
-  { id: 'nadaswaram-mangalam', type: 'file', title: 'Nadaswaram Mangalam', mood: 'South Indian · auspicious', src: '/assets/v2/music/nadaswaram-mangalam.mp3' },
   { id: 'piano-vows', type: 'file', title: 'Piano Vows', mood: 'Modern · soft', src: '/assets/v2/music/piano-vows.mp3' },
+  { id: 'veena-blessings', type: 'file', title: 'Veena Blessings', mood: 'Carnatic · serene', src: '/assets/v2/music/veena-blessings.mp3' },
+  { id: 'canon-in-d', type: 'file', title: 'Canon in D', mood: 'Classic · strings', src: '/assets/v2/music/canon-in-d.mp3' },
 ]
 
 export const getTrack = (id) => MUSIC_LIBRARY.find((t) => t.id === id) || null

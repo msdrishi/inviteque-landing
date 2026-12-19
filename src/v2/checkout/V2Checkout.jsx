@@ -20,6 +20,8 @@ import { dataUrlToFile, formatDateLong, formatDateShort, formatTime, parseDate, 
 import { getTrack } from '../core/music.js'
 import { SECTION_TYPES } from '../core/sectionRegistry.js'
 import { draftKeyFor, StepBar } from '../editor/EditorPage.jsx'
+import { DialogHost } from '../editor/Dialog.jsx'
+import { showMessage } from '../editor/dialogs.js'
 
 const RSVP_PRICE = 500
 
@@ -338,7 +340,7 @@ export default function V2Checkout({ templateId }) {
             await verify({ razorpayOrderId: response.razorpay_order_id, razorpayPaymentId: response.razorpay_payment_id, razorpaySignature: response.razorpay_signature })
             confirmation(finalPrice, isTemplatePaid)
           } catch (err) {
-            alert(err.message || 'Payment verification failed. Please contact support.')
+            showMessage(err.message || 'Payment verification failed. Please contact support.', { title: 'Payment not confirmed' })
             setBusy('')
           }
         },
@@ -351,13 +353,14 @@ export default function V2Checkout({ templateId }) {
       rzp.open()
     } catch (err) {
       console.error('V2 checkout error:', err)
-      alert(err.message || 'Something went wrong. Please try again.')
+      showMessage(err.message || 'Something went wrong. Please try again.', { title: 'Could not continue' })
       setBusy('')
     }
   }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100 font-saas text-slate-900">
+      <DialogHost />
       <header className="flex h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-5">
         <Link to="/" className="flex items-center gap-2">
           <img src="/assets/logo/inviteq-logo.webp" alt="Inviteque" className="h-7 w-auto" />
