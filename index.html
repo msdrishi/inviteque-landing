@@ -171,6 +171,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Same look as components/InvitequeLoader.jsx, shown while the app downloads. App.jsx removes it once the app has drawn. -->
+    <script>
+      if (location.pathname !== '/') {
+        document.getElementById('root').insertAdjacentHTML('afterend',
+          '<div id="iq-boot-splash" style="position:fixed;z-index:100000;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#FDFCFB">' +
+          '<style>@keyframes iq-boot{to{transform:rotate(360deg)}}</style>' +
+          '<div style="position:relative;width:48px;height:48px">' +
+          '<img src="/assets/logo/inviteq-logo-tight.webp" alt="Inviteque" fetchpriority="high" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:50%">' +
+          '<div style="position:absolute;inset:0;box-sizing:border-box;border-radius:50%;border:2.5px solid transparent;border-top-color:#D4AF37;border-right-color:#F6E29F;animation:iq-boot 1s linear infinite"></div></div>' +
+          '<div style="margin-top:8px;font:400 18px/1 Parisienne,cursive;letter-spacing:.025em;color:#2C241E">Inviteque</div></div>')
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -5,6 +5,7 @@ import { API_URL } from '../config'
 import { motion, AnimatePresence } from 'framer-motion'
 import { templates, houseWarmingTemplates } from '../templates/templates'
 import ExpenseTracker from '../components/admin/ExpenseTracker'
+import CustomRsvpManager from '../components/admin/CustomRsvpManager'
 
 const logo = "/assets/logo/inviteq-logo.webp"
 import InvitequeLoader from '../components/InvitequeLoader.jsx'
@@ -80,7 +81,7 @@ export default function AdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState(() => {
     const tabParam = searchParams.get('tab')
-    if (tabParam && ['overview', 'expenses', 'transactions', 'templates', 'coupons', 'website', 'users'].includes(tabParam)) {
+    if (tabParam && ['overview', 'expenses', 'custom-rsvp', 'transactions', 'templates', 'coupons', 'website', 'users'].includes(tabParam)) {
       return tabParam
     }
     return 'overview'
@@ -1199,6 +1200,7 @@ Inviteque Team ❤️`
           {[
             { id: 'overview', label: 'Dashboard', icon: '📊' },
             { id: 'expenses', label: 'Expense & Operations', icon: '💼' },
+            { id: 'custom-rsvp', label: 'Custom RSVP', icon: '💌' },
             { id: 'transactions', label: 'Transactions', icon: '💸' },
             { id: 'templates', label: 'Templates', icon: '🎨' },
             { id: 'coupons', label: 'Coupons', icon: '🏷️' },
@@ -1258,6 +1260,7 @@ Inviteque Team ❤️`
           >
             <option value="overview">Dashboard</option>
             <option value="expenses">Expense & Operations</option>
+            <option value="custom-rsvp">Custom RSVP</option>
             <option value="transactions">Transactions</option>
             <option value="templates">Templates</option>
             <option value="coupons">Coupons</option>
@@ -1278,16 +1281,19 @@ Inviteque Team ❤️`
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight capitalize text-slate-900">
-                {activeTab === 'overview' ? 'analytics overview' : activeTab === 'expenses' ? 'Expense & Operations Suite' : activeTab}
+                {activeTab === 'overview' ? 'analytics overview' : activeTab === 'expenses' ? 'Expense & Operations Suite' : activeTab === 'custom-rsvp' ? 'Custom RSVP' : activeTab}
               </h1>
               <p className="text-xs md:text-sm font-medium text-slate-400">
                 {activeTab === 'expenses' 
                   ? 'Track revenue, manual settlements, operational expenses, delivery pipeline & tasks' 
+                  : activeTab === 'custom-rsvp'
+                  ? 'Guest replies and PIN dashboards for fully customized invites'
                   : 'InviteQue platform performance summary metrics'}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+              {activeTab !== 'custom-rsvp' && (
               <button
                 type="button"
                 onClick={() => {
@@ -1299,6 +1305,7 @@ Inviteque Team ❤️`
               >
                 ✨ Provision Custom Template
               </button>
+              )}
 
               {activeTab === 'overview' && (
                 <div className="flex items-center gap-1 rounded-xl bg-slate-200/50 p-1">
@@ -1341,6 +1348,8 @@ Inviteque Team ❤️`
               }}
             />
           )}
+
+          {activeTab === 'custom-rsvp' && <CustomRsvpManager token={user?.token} />}
 
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (

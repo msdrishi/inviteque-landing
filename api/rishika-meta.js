@@ -37,9 +37,11 @@ export default function handler(req, res) {
     window.location.replace("${targetRedirect}");
   </script>
 </head>
-<body style="font-family: serif; text-align: center; padding: 40px; background-color: #FAF6EE; color: #7A1228;">
+<body style="font-family: serif; text-align: center; padding: 40px; background-color: #FDFCFB; color: #7A1228;">
+<noscript>
   <h2>Rishika weds Major Jaskaran</h2>
   <p>Redirecting to your interactive wedding invitation card...</p>
+</noscript>
 </body>
 </html>`
 

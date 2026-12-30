@@ -5,6 +5,8 @@ import { DraftProvider } from './context/DraftContext.jsx'
 import Landing from './pages/Landing.jsx'
 import { API_URL } from './config'
 import InvitequeLoader from './components/InvitequeLoader.jsx'
+import InviteGate from './components/InviteGate.jsx'
+import { firstScreenReady } from './lib/inviteSplash.js'
 
 // Lazy load major pages
 const TemplateRoute = lazy(() => import('./pages/TemplateRoute.jsx'))
@@ -20,19 +22,35 @@ const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'))
 const AdminDashboard = lazy(() => import('./pages/AdminDashboard.jsx'))
 const CustomerRsvpDashboard = lazy(() => import('./pages/CustomerRsvpDashboard.jsx'))
 const CustomRsvpDashboard = lazy(() => import('./pages/CustomRsvpDashboard.jsx'))
+const PinRsvpDashboard = lazy(() => import('./pages/PinRsvpDashboard.jsx'))
 
-// Custom client templates (Lazy loaded)
+// A customer page that opens behind the shared loading screen. `templateKey` picks the images to load first.
+function invitePage(templateKey, importPage) {
+  const Page = lazy(importPage)
+  const load = () => firstScreenReady(templateKey, importPage())
+  return function InvitePage() {
+    const { pathname } = useLocation()
+    return (
+      <InviteGate key={pathname} load={load}>
+        <Page />
+      </InviteGate>
+    )
+  }
+}
+
+// Custom client templates (Lazy loaded). The ones using plain lazy() have their own timed loading screen inside.
 const CustomMidnightWaltzPavitraSri = lazy(() => import('./pages/custom/CustomMidnightWaltzPavitraSri.jsx'))
 const CustomEverlastingVowsShradha = lazy(() => import('./pages/custom/CustomEverlastingVowsShradha.jsx'))
 const CustomMidnightWaltzSharanRajAndShanteriyga = lazy(() => import('./pages/custom-orders/midnight-waltz/SharanRajAndShanteriyga/index.jsx'))
 const CustomMidnightWaltzRanjithAndMylisha = lazy(() => import('./pages/custom-orders/midnight-waltz/RanjithAndMylisha/index.jsx'))
 const CustomRoyalHeirloomHemangAndJasmine = lazy(() => import('./pages/custom-orders/royal-heirloom/HemangAndJasmine/index.jsx'))
 const CustomRoyalHeirloomRohitAndManpreet = lazy(() => import('./pages/custom-orders/royal-heirloom/RohitAndManpreet/index.jsx'))
-const CustomRoyalHeirloomSaaranshAndStuti = lazy(() => import('./pages/custom-orders/royal-heirloom/SaaranshAndStuti/index.jsx'))
-const CustomRoyalHeritageNaveenAndPreena = lazy(() => import('./pages/custom-orders/royal-heritage/NaveenAndPreena/index.jsx'))
-const CustomPinkBlossomAlinaAndTanmay = lazy(() => import('./pages/custom-orders/pink-blossom/AlinaAndTanmay/index.jsx'))
-const CustomRajasthaniVowsRishikaAndJaskaran = lazy(() => import('./pages/custom-orders/rajasthani-vows/RishikaAndJaskaran/index.jsx'))
-const CustomSouthernSerenadeRajeshAndSahithya = lazy(() => import('./pages/custom-orders/southern-serenade/RajeshAndSahithya/index.jsx'))
+const CustomRoyalHeirloomSaaranshAndStuti = invitePage('royalHeirloom', () => import('./pages/custom-orders/royal-heirloom/SaaranshAndStuti/index.jsx'))
+const CustomRoyalHeritageNaveenAndPreena = invitePage('royalHeritage', () => import('./pages/custom-orders/royal-heritage/NaveenAndPreena/index.jsx'))
+const CustomPinkBlossomAlinaAndTanmay = invitePage('pinkBlossom', () => import('./pages/custom-orders/pink-blossom/AlinaAndTanmay/index.jsx'))
+const CustomPinkBlossomKajalAndAditya = invitePage('pinkBlossom', () => import('./pages/custom-orders/pink-blossom/KajalAndAditya/index.jsx'))
+const CustomRajasthaniVowsRishikaAndJaskaran = invitePage('rajasthaniVows', () => import('./pages/custom-orders/rajasthani-vows/RishikaAndJaskaran/index.jsx'))
+const CustomSouthernSerenadeRajeshAndSahithya = invitePage('southernSerenade', () => import('./pages/custom-orders/southern-serenade/RajeshAndSahithya/index.jsx'))
 
 // V2 template engine (live editor). Separate from the classic templates above.
 const V2EditorPage = lazy(() => import('./v2/editor/EditorPage.jsx'))
@@ -51,6 +69,14 @@ function ScrollToTop() {
       behavior: 'instant'
     })
   }, [pathname])
+  return null
+}
+
+// Hands over from the loader in index.html once the first page (or its own loader) is on screen.
+function BootSplashRemover() {
+  useEffect(() => {
+    document.getElementById('iq-boot-splash')?.remove()
+  }, [])
   return null
 }
 
@@ -118,6 +144,7 @@ export default function App() {
       <DraftProvider>
         <ScrollToTop />
         <AnalyticsTracker />
+        <BootSplashRemover />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -215,6 +242,10 @@ export default function App() {
             {/* Dedicated short URL for Alina & Tanmay */}
             <Route path="/AlinaAndTanmay" element={<CustomPinkBlossomAlinaAndTanmay />} />
             <Route path="/alinaandtanmay" element={<CustomPinkBlossomAlinaAndTanmay />} />
+
+            {/* Kajal & Aditya - Pink Blossom (paths match in any letter case) */}
+            <Route path="/KajalAndAditya" element={<CustomPinkBlossomKajalAndAditya />} />
+            <Route path="/KajalAndAditya/rsvp" element={<PinRsvpDashboard weddingCode="KAJALADI" coupleName="Kajal & Aditya" />} />
 
             {/* Custom Client Template Routes (Rajesh & Sahithya - Southern Serenade) */}
             <Route path="/template/southern-serenade/rajesh-and-sahithya" element={<CustomSouthernSerenadeRajeshAndSahithya />} />

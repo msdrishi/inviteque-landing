@@ -1,0 +1,56 @@
+/* Kajal & Aditya custom invite */
+.ka-section { position: relative; width: 100%; min-height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ka-caps { font-family: 'Cinzel', serif; text-transform: uppercase; font-weight: 700; }
+.ka-serif { font-family: 'Cormorant Garamond', 'Spectral', serif; font-weight: 600; }
+
+/* Petals */
+.ka-petals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.ka-petal { position: absolute; top: -40px; opacity: 0; animation: ka-fall linear infinite; will-change: transform; }
+@keyframes ka-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 0; }
+  8% { opacity: 0.85; }
+  80% { opacity: 0.7; }
+  100% { transform: translate3d(var(--drift), 112svh, 0) rotate(360deg); opacity: 0; }
+}
+
+/* Hero: .ka-stage has exactly the artwork's shape, so text sized in cqh always stays inside the pink frame. */
+@font-face { font-family: 'Kajal Chants'; src: url('./chants-devanagari.ttf') format('truetype'); font-display: swap; }
+.ka-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, calc(100svh * 941 / 1672)); aspect-ratio: 941 / 1672; container-type: size; }
+.ka-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ka-hero-text { position: absolute; top: 22.3%; bottom: 22.5%; left: 16%; right: 16%; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #6B2340; }
+.ka-ganesha { height: 4.2cqh; aspect-ratio: 0.79; background: linear-gradient(160deg, #C08A34, #8F6420); mask: url('/assets/templates/pinkblossom/kajal-and-aditya/ganesha-mask.webp') center / contain no-repeat; -webkit-mask: url('/assets/templates/pinkblossom/kajal-and-aditya/ganesha-mask.webp') center / contain no-repeat; }
+.ka-chants { display: flex; justify-content: center; gap: 2cqh; font-weight: 400; font-family: 'Kajal Chants', 'Nirmala UI', 'Noto Serif Devanagari', serif; font-size: 1.65cqh; line-height: 1.5; white-space: nowrap; color: #94692A; }
+.ka-hosts { font-size: 2.15cqh; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+.ka-invite { font-size: 1.95cqh; line-height: 1.4; font-weight: 600; font-style: italic; text-wrap: balance; max-width: 34cqh; }
+.ka-name { font-family: 'Modernline', 'Allura', cursive; font-weight: 400; font-size: 6.5cqh; line-height: 1.25; color: #B3124F; }
+.ka-with { font-size: 2.5cqh; line-height: 1; font-style: italic; color: #94692A; }
+.ka-parents { margin-top: 1cqh; font-size: 1.85cqh; line-height: 1.4; font-weight: 600; font-style: italic; white-space: pre-line; }
+
+/* Wedding details */
+.ka-details { background: #FBF6ED; padding: 72px 24px 84px; }
+.ka-details-damask { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ka-floral { position: absolute; pointer-events: none; height: auto; }
+.ka-card { position: relative; width: min(100%, 300px); height: 188px; border-radius: 22px; }
+.ka-card-date { position: absolute; inset: 0; border-radius: inherit; background: #fffdf9; border: 1.5px solid rgba(184, 150, 62, 0.6); box-shadow: inset 0 0 0 6px #fffdf9, inset 0 0 0 7px rgba(200, 25, 94, 0.28), 0 14px 34px rgba(139, 24, 72, 0.14); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ka-foil { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; box-shadow: 0 14px 34px rgba(139, 24, 72, 0.2); transition: opacity 0.7s ease; }
+.ka-foil.is-done { opacity: 0; pointer-events: none; }
+.ka-reveal-btn { font-size: 11px; letter-spacing: 0.14em; color: #8B1848; min-height: 44px; padding: 0 16px; text-decoration: underline; text-underline-offset: 4px; }
+.ka-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 28px; border-radius: 99px; font-size: 12px; letter-spacing: 0.14em; color: #fffaf0; background: linear-gradient(90deg, #C8195E, #8B1848); box-shadow: 0 8px 18px rgba(200, 25, 94, 0.25); }
+
+/* The shared scroll loses its -50% shift once framer-motion sets a transform, so centre the thread here. */
+.ka-welcome .touch-none { left: 0; right: 0; width: max-content; margin-inline: auto; }
+
+/* Welcome note: sized from the screen height so the whole message fits the 75vh scroll. */
+.ka-note { width: 100%; text-align: center; color: #243B1E; }
+.ka-note-title { font-size: clamp(19px, 3.2svh, 34px); line-height: 1.3; letter-spacing: 0.16em; color: #8B1848; }
+.ka-note-lead { margin-top: 0.8svh; font-size: clamp(11.5px, 1.75svh, 17px); line-height: 1.5; letter-spacing: 0.1em; color: #C8195E; text-wrap: balance; }
+.ka-note-text { margin-top: 1.1svh; font-size: clamp(12px, 2.05svh, 21px); line-height: 1.42; text-wrap: pretty; }
+
+:where(.ka-root) button:focus-visible, :where(.ka-root) a:focus-visible { outline: 2px solid #8B1848; outline-offset: 3px; }
+
+@media (min-width: 600px) and (max-width: 1024px) and (max-aspect-ratio: 115/100) {
+  .ka-card { width: 380px; height: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ka-petals { display: none; }
+}

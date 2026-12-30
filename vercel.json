@@ -1,6 +1,36 @@
 {
   "rewrites": [
     {
+      "source": "/KajalAndAditya",
+      "has": [
+        {
+          "type": "query",
+          "key": "redirected",
+          "value": "true"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kajalandaditya",
+      "has": [
+        {
+          "type": "query",
+          "key": "redirected",
+          "value": "true"
+        }
+      ],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/KajalAndAditya",
+      "destination": "/api/kajal-meta"
+    },
+    {
+      "source": "/kajalandaditya",
+      "destination": "/api/kajal-meta"
+    },
+    {
       "source": "/template/rajasthani-vows/rishika-and-jaskaran",
       "has": [
         {

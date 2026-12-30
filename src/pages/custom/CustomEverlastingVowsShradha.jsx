@@ -1183,7 +1183,7 @@ export default function CustomEverlastingVowsShradha() {
   const { variant = '1' } = useParams()
   const isPreview = new URLSearchParams(location.search).get('preview') === 'true'
   const [isOpened, setIsOpened] = useState(false)
-  const [showBrandSplash, setShowBrandSplash] = useState(!isPreview)
+  const [showBrandSplash, setShowBrandSplash] = useState(true)
 
   // Force scroll restoration to top so page always lands at the top Hero Section
   useEffect(() => {

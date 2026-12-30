@@ -1,6 +1,8 @@
-import { useEffect, useState, lazy, Suspense } from 'react'
+import { useState, lazy, Suspense } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import InviteGate from '../components/InviteGate.jsx'
 import InvitequeLoader from '../components/InvitequeLoader.jsx'
+import { firstScreenReady } from '../lib/inviteSplash.js'
 import { API_URL } from '../config'
 
 /**
@@ -10,10 +12,8 @@ import { API_URL } from '../config'
  *  - The template's code chunk starts downloading immediately, in parallel with the invite API call.
  *  - Only the first screen (cover poster / hero) is preloaded, and only the variant for this device.
  *    Everything below the fold loads lazily as the guest scrolls.
- *  - There is no artificial minimum delay; the splash is capped at MAX_SPLASH_MS.
+ *  - The loading screen always shows, previews included; its timing lives in lib/inviteSplash.js.
  */
-
-const MAX_SPLASH_MS = 2500
 
 // One loader per template module. Aliases share a loader so the chunk is fetched once.
 const load = {
@@ -62,117 +62,53 @@ const TEMPLATE_IDS = {
 }
 const FALLBACK_KEY = 'twilightSerenade'
 
-// First-screen images only (cover poster / hero). `{d}` is replaced with "mobile" or "desktop".
-const FIRST_SCREEN = {
-  southernSerenade: ['/assets/templates/southern-serenade/envelope-poster.webp', '/assets/templates/southern-serenade/hero-mobile.webp'],
-  royalHeirloom: ['/assets/templates/royal-heirloom/cover-first-frame.webp', '/assets/templates/royal-heirloom/hero-bg-mobile.webp'],
-  royalHeritage: ['/assets/templates/royal-heritage/entrance-video-frame.webp', '/assets/templates/royal-heritage/hero-mobile.webp'],
-  pinkBlossom: ['/assets/templates/pinkblossom/PinkBlossom-envelope-poster.webp', '/assets/templates/pinkblossom/PinkBlossom-hero-mobile.webp'],
-  midnightWaltz: ['/assets/templates/midnight-waltz/hero-{d}.webp'],
-  rajasthaniVows: ['/assets/templates/rajestani-vows/cover-first-frame.webp', '/assets/templates/rajestani-vows/hero-mobile.webp'],
-  modernHearth: ['/assets/templates/modern-hearth/hero-{d}.webp'],
-  twilightSerenade: ['/assets/templates/twilight-serenade/hero-{d}.webp'],
-  auraOfElegance: ['/assets/templates/aura-of-elegance/hero-bg.webp', '/assets/templates/aura-of-elegance/hero-arch.webp'],
-  sunflowerFields: ['/assets/templates/sunflower-fields/hero-first-frame-{d}.webp'],
-  eternalCovenant: ['/assets/templates/eternal-covenant/hero-mobile.webp'],
+export default function TemplateRoute() {
+  const { pathname } = useLocation()
+  // A different invite starts again from the loading screen.
+  return <TemplateLoader key={pathname} />
 }
 
-const preloadImages = (urls) =>
-  Promise.all(
-    urls.map(
-      (url) =>
-        new Promise((resolve) => {
-          const img = new Image()
-          img.onload = resolve
-          img.onerror = resolve
-          img.src = url
-        })
-    )
-  )
-
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-export default function TemplateRoute() {
+function TemplateLoader() {
   const { templateId, code, groupSlug } = useParams()
   const navigate = useNavigate()
-  const location = useLocation()
-  const search = new URLSearchParams(location.search)
+  const search = new URLSearchParams(useLocation().search)
   const isAnyPreview = search.get('preview') === 'true' || search.get('customPreview') === 'true'
 
   const moduleKey = TEMPLATE_IDS[(templateId || '').toLowerCase().trim()] || FALLBACK_KEY
   const TemplateComponent = COMPONENTS[moduleKey]
-
   const [inviteData, setInviteData] = useState(null)
-  const [loading, setLoading] = useState(!isAnyPreview)
-  const [showSplash, setShowSplash] = useState(!isAnyPreview)
 
-  useEffect(() => {
-    let active = true
+  const loadInvite = async (isActive) => {
     // Start downloading the template code right away (no-op if already cached).
     const chunk = load[moduleKey]().catch(() => {})
 
-    async function loadAll() {
-      if (isAnyPreview) {
-        setLoading(false)
-        setShowSplash(false)
-        return
+    // Previews show the draft or sample details, so there is no saved invite to fetch.
+    if (code && !isAnyPreview) {
+      const res = await fetch(`${API_URL}/api/invites/${encodeURIComponent(code)}`)
+      if (!res.ok) {
+        if (isActive()) navigate('/', { replace: true })
+        return false
       }
+      const fetchedData = await res.json()
 
-      let redirecting = false
-      try {
-        if (code) {
-          const res = await fetch(`${API_URL}/api/invites/${encodeURIComponent(code)}`)
-          if (!res.ok) {
-            redirecting = true
-            if (active) navigate('/', { replace: true })
-            return
-          }
-          const fetchedData = await res.json()
-
-          // The URL template must match the purchased template; otherwise redirect to the right one.
-          if (fetchedData.templateId && fetchedData.templateId.toLowerCase() !== (templateId || '').toLowerCase()) {
-            redirecting = true
-            if (active) navigate(`/templates/${fetchedData.templateId.toLowerCase()}/${code}${groupSlug ? `/${groupSlug}` : ''}`, { replace: true })
-            return
-          }
-          if (active) setInviteData(fetchedData)
-        }
-
-        const device = window.innerWidth >= 768 ? 'desktop' : 'mobile'
-        const firstScreen = (FIRST_SCREEN[moduleKey] || []).map((u) => u.replace('{d}', device))
-        await Promise.race([
-          Promise.all([chunk, preloadImages(firstScreen), document.fonts?.ready]),
-          wait(MAX_SPLASH_MS),
-        ])
-      } catch (err) {
-        console.error('Failed to load invitation:', err)
-      } finally {
-        if (active && !redirecting) setLoading(false)
+      // The URL template must match the purchased template; otherwise redirect to the right one.
+      if (fetchedData.templateId && fetchedData.templateId.toLowerCase() !== (templateId || '').toLowerCase()) {
+        if (isActive()) navigate(`/templates/${fetchedData.templateId.toLowerCase()}/${code}${groupSlug ? `/${groupSlug}` : ''}`, { replace: true })
+        return false
       }
+      setInviteData(fetchedData)
     }
 
-    loadAll()
-    return () => {
-      active = false
-    }
-  }, [code, templateId, groupSlug, moduleKey, isAnyPreview, navigate])
-
-  useEffect(() => {
-    if (!loading) {
-      const timer = setTimeout(() => setShowSplash(false), 300)
-      return () => clearTimeout(timer)
-    }
-  }, [loading])
+    await firstScreenReady(moduleKey, chunk)
+  }
 
   return (
     <div className="relative w-full min-h-screen">
-      {!loading && (
+      <InviteGate load={loadInvite}>
         <Suspense fallback={<InvitequeLoader fullScreen={true} size="md" />}>
           <TemplateComponent savedData={inviteData} groupSlug={groupSlug} />
         </Suspense>
-      )}
-
-      {showSplash && loading && <InvitequeLoader fullScreen={true} size="md" />}
+      </InviteGate>
     </div>
   )
 }

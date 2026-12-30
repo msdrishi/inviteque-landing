@@ -3,15 +3,22 @@
 //   /templates/<id>/<code>[/group]  -> a customer's published invite
 
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { API_URL } from '../../config'
 import { useAuth } from '../../context/AuthContext.jsx'
-import InvitequeLoader from '../../components/InvitequeLoader.jsx'
+import InviteGate from '../../components/InviteGate.jsx'
+import { firstScreenReady } from '../../lib/inviteSplash.js'
 import { getPack } from '../templates/registry.js'
 import { createDocument, normalizeDocument } from '../core/document.js'
 import InviteRenderer from '../render/InviteRenderer.jsx'
 
 export default function V2InvitePage({ templateId }) {
+  const { pathname } = useLocation()
+  // A different invite starts again from the loading screen.
+  return <V2Invite key={pathname} templateId={templateId} />
+}
+
+function V2Invite({ templateId }) {
   const { code, groupSlug } = useParams()
   const pack = getPack(templateId)
   const navigate = useNavigate()
@@ -20,29 +27,28 @@ export default function V2InvitePage({ templateId }) {
   const [missing, setMissing] = useState(false)
   const demoDoc = useMemo(() => (pack ? createDocument(pack) : null), [pack])
 
-  useEffect(() => {
-    if (!code || !pack) return
-    let active = true
-    fetch(`${API_URL}/api/invites/${encodeURIComponent(code)}`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('not found'))))
-      .then((data) => {
-        if (!active) return
-        if (data.templateId && data.templateId.toLowerCase() !== templateId) {
-          navigate(`/templates/${data.templateId.toLowerCase()}/${code}${groupSlug ? `/${groupSlug}` : ''}`, { replace: true })
-          return
-        }
-        const stored = data?.invitationData?.v2Document
-        if (!stored) {
-          setMissing(true)
-          return
-        }
-        setDoc(normalizeDocument(stored, pack))
-      })
-      .catch(() => active && navigate('/', { replace: true }))
-    return () => {
-      active = false
+  const loadInvite = async (isActive) => {
+    if (code) {
+      const data = await fetch(`${API_URL}/api/invites/${encodeURIComponent(code)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+      if (!data) {
+        if (isActive()) navigate('/', { replace: true })
+        return false
+      }
+      if (data.templateId && data.templateId.toLowerCase() !== templateId) {
+        if (isActive()) navigate(`/templates/${data.templateId.toLowerCase()}/${code}${groupSlug ? `/${groupSlug}` : ''}`, { replace: true })
+        return false
+      }
+      const stored = data?.invitationData?.v2Document
+      if (!stored) {
+        setMissing(true)
+        return
+      }
+      setDoc(normalizeDocument(stored, pack))
     }
-  }, [code, groupSlug, pack, templateId, navigate])
+    await firstScreenReady(templateId)
+  }
 
   useEffect(() => {
     const hero = (doc || demoDoc)?.sections.find((s) => s.type === 'hero')?.content
@@ -50,11 +56,9 @@ export default function V2InvitePage({ templateId }) {
   }, [doc, demoDoc])
 
   if (!pack) return null
-  if (missing) return <div className="flex min-h-screen items-center justify-center p-8 text-center text-sm text-slate-600">This invitation is still being prepared. Please check back soon.</div>
-
   if (!code) {
     return (
-      <>
+      <InviteGate load={loadInvite}>
         <InviteRenderer doc={demoDoc} pack={pack} mode="preview" demo />
         <div className="fixed bottom-5 left-1/2 z-[70] flex -translate-x-1/2 gap-2 rounded-full bg-white/95 p-1.5 shadow-2xl ring-1 ring-black/5 backdrop-blur">
           <button type="button" onClick={() => navigate('/')} className="whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
@@ -64,10 +68,17 @@ export default function V2InvitePage({ templateId }) {
             Customise this
           </button>
         </div>
-      </>
+      </InviteGate>
     )
   }
 
-  if (!doc) return <InvitequeLoader fullScreen size="md" />
-  return <InviteRenderer doc={doc} pack={pack} mode="live" inviteCode={code} groupSlug={groupSlug} />
+  return (
+    <InviteGate load={loadInvite}>
+      {missing ? (
+        <div className="flex min-h-screen items-center justify-center p-8 text-center text-sm text-slate-600">This invitation is still being prepared. Please check back soon.</div>
+      ) : (
+        doc && <InviteRenderer doc={doc} pack={pack} mode="live" inviteCode={code} groupSlug={groupSlug} />
+      )}
+    </InviteGate>
+  )
 }

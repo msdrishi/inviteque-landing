@@ -10,6 +10,7 @@ const fallbackLogo = '/assets/logo/inviteq-logo.webp'
  * @param {boolean} fullScreen - Whether to render as fixed full-screen overlay (default true)
  * @param {string} text - Optional label below logo (e.g. "Loading...", or null for brand only)
  * @param {string} bg - Background color (default '#FDFCFB')
+ * @param {boolean} leaving - Fades the full-screen loader out and lets taps through
  * @param {string} size - Size: 'sm' (compact), 'md' (standard refined), 'lg' (medium)
  */
 export default function InvitequeLoader({
@@ -18,6 +19,7 @@ export default function InvitequeLoader({
   bg = '#FDFCFB',
   size = 'md',
   className = '',
+  leaving = false,
 }) {
   const sizeMap = {
     sm: { 
@@ -83,7 +85,7 @@ export default function InvitequeLoader({
 
   return (
     <div
-      className="fixed inset-0 z-[99999] flex flex-col items-center justify-center transition-opacity duration-300 ease-in-out"
+      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center transition-opacity duration-300 ease-in-out ${leaving ? 'pointer-events-none opacity-0' : ''}`}
       style={{ backgroundColor: bg }}
     >
       {content}
