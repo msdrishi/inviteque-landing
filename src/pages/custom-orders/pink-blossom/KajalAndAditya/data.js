@@ -63,6 +63,6 @@ export const kajalAditya = {
   addingLove: {
     title: 'Adding Love',
     subtitle: 'to the celebration',
-    names: ['Saroj Bahal', 'Swedha Singh Bahal', 'Racheet Bahal', 'Siddharth Singh', 'Rohit Verenkar'],
+    names: ['Saroj Bahal', 'Swedha Singh Bahal', 'Racheet Bahal', 'Siddharth Singh', 'Rohit Verencar'],
   },
 }
