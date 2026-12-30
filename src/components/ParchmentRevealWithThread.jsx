@@ -8,7 +8,7 @@ import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
  * Every time this section scrolls into view, the parchment resets to 
  * its closed state, and the user can pull the thread again to reveal.
  */
-export default function ParchmentRevealWithThread({ children, ornamentImage = null }) {
+export default function ParchmentRevealWithThread({ children, ornamentImage = null, openSvh = null }) {
   const containerRef = useRef(null)
   const [isRevealed, setIsRevealed] = useState(false)
   const [hasBeenInView, setHasBeenInView] = useState(false)
@@ -21,7 +21,9 @@ export default function ParchmentRevealWithThread({ children, ornamentImage = nu
   const parchmentProgress = useMotionValue(0)
 
   // Parchment height animated from closed to open
-  const heightStr = useTransform(parchmentProgress, [0, 1], ['8vh', '75vh'])
+  // openSvh: optional taller scroll, in % of the visible screen height
+  const openHeight = openSvh ? `${openSvh}svh` : '75vh'
+  const heightStr = useTransform(parchmentProgress, [0, 1], [openSvh ? '8svh' : '8vh', openHeight])
 
   // Roller rotations for realistic feel
   const bgPosYTop = useTransform(parchmentProgress, [0, 1], ['0%', '-120%'])
@@ -281,7 +283,7 @@ export default function ParchmentRevealWithThread({ children, ornamentImage = nu
             <div className="absolute bottom-0 left-0 w-full h-8 opacity-60 pointer-events-none" style={{ background: 'linear-gradient(0deg, rgba(0,0,0,0.1) 0%, transparent 100%)' }} />
 
             {/* ═══ Inner Content Area ═══ */}
-            <div className="absolute top-0 left-0 w-full h-[75vh] p-5 sm:p-8 pointer-events-auto flex flex-col items-center justify-center">
+            <div className="absolute top-0 left-0 w-full p-5 sm:p-8 pointer-events-auto flex flex-col items-center justify-center" style={{ height: openHeight }}>
               {/* ─── Grand Ornamental Border ─── */}
               <div className="w-full h-full relative p-4 flex flex-col items-center justify-center text-center"
                 style={{

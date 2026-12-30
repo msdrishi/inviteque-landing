@@ -17,40 +17,89 @@
 @font-face { font-family: 'Kajal Chants'; src: url('./chants-devanagari.ttf') format('truetype'); font-display: swap; }
 .ka-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, calc(100svh * 941 / 1672)); aspect-ratio: 941 / 1672; container-type: size; }
 .ka-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ka-hero-text { position: absolute; top: 22.3%; bottom: 22.5%; left: 16%; right: 16%; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; color: #6B2340; }
+.ka-hero-text { position: absolute; top: 21.8%; bottom: 22%; left: 16%; right: 16%; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #6B2340; }
 .ka-ganesha { height: 4.2cqh; aspect-ratio: 0.79; background: linear-gradient(160deg, #C08A34, #8F6420); mask: url('/assets/templates/pinkblossom/kajal-and-aditya/ganesha-mask.webp') center / contain no-repeat; -webkit-mask: url('/assets/templates/pinkblossom/kajal-and-aditya/ganesha-mask.webp') center / contain no-repeat; }
-.ka-chants { display: flex; justify-content: center; gap: 2cqh; font-weight: 400; font-family: 'Kajal Chants', 'Nirmala UI', 'Noto Serif Devanagari', serif; font-size: 1.65cqh; line-height: 1.5; white-space: nowrap; color: #94692A; }
-.ka-hosts { font-size: 2.15cqh; line-height: 1.3; font-weight: 700; white-space: nowrap; }
-.ka-invite { font-size: 1.95cqh; line-height: 1.4; font-weight: 600; font-style: italic; text-wrap: balance; max-width: 34cqh; }
-.ka-name { font-family: 'Modernline', 'Allura', cursive; font-weight: 400; font-size: 6.5cqh; line-height: 1.25; color: #B3124F; }
-.ka-with { font-size: 2.5cqh; line-height: 1; font-style: italic; color: #94692A; }
-.ka-parents { margin-top: 1cqh; font-size: 1.85cqh; line-height: 1.4; font-weight: 600; font-style: italic; white-space: pre-line; }
+.ka-chants { margin-top: 0.8cqh; display: flex; justify-content: center; gap: 2cqh; font-weight: 400; font-family: 'Kajal Chants', 'Nirmala UI', 'Noto Serif Devanagari', serif; font-size: 1.65cqh; line-height: 1.5; white-space: nowrap; color: #94692A; }
+.ka-invite { margin-top: 2.2cqh; font-size: 1.88cqh; line-height: 1.5; font-weight: 700; font-style: italic; white-space: pre; color: #3D5A3A; }
+.ka-name { font-family: 'Modernline', 'Allura', cursive; font-weight: 400; font-size: 6cqh; line-height: 1.25; }
+/* Padding keeps the long strokes of the letters inside the area that is painted and wiped. */
+.ka-name > span { display: inline-block; padding: 0.35em 0.5em; margin: -0.35em -0.5em; color: transparent; background: linear-gradient(105deg, #C8195E 42%, #E9B949 50%, #C8195E 58%) 100% 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; }
+.ka-with { margin: 1.9cqh 0 1.2cqh; font-size: 2.2cqh; line-height: 1; font-style: italic; color: #94692A; }
+.ka-parents { margin-top: 2.2cqh; font-size: 1.85cqh; line-height: 1.4; font-weight: 700; white-space: pre-line; color: #8B1848; }
+.ka-parents + .ka-name { margin-top: calc(2.1cqh - 0.35em); }
+.ka-name + .ka-parents { margin-top: 3cqh; }
+
+/* Landing on the hero: the artwork comes forward out of a soft blur, then the text follows (--at = its start). */
+.ka-hero .ka-stage > img { opacity: 0; }
+.ka-hero.is-started .ka-stage > img { animation: ka-arrive 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
+.ka-hero .ka-petals { opacity: 0; transition: opacity 2s 1.2s; }
+.ka-hero.is-started .ka-petals { opacity: 1; }
+.ka-rise { opacity: 0; }
+.is-started .ka-rise { animation: ka-rise 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--at) both; }
+.ka-name { opacity: 0; -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; padding: 0.35em 0.5em; margin: -0.35em -0.5em; }
+.is-started .ka-name { animation: ka-write 1.7s cubic-bezier(0.45, 0.05, 0.35, 1) var(--at) both; }
+.is-started .ka-name > span { animation: ka-shine 7s ease-in-out calc(var(--at) + 1.5s) infinite; }
+@keyframes ka-arrive { from { opacity: 0; transform: scale(1.16); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ka-rise { from { opacity: 0; transform: translateY(1.6cqh); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ka-write { from { opacity: 1; -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { opacity: 1; -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@keyframes ka-shine { 0% { background-position: 100% 0; } 30%, 100% { background-position: 0 0; } }
+
+/* Section headings are written in from the left whenever their section is on screen. */
+.ka-text h2 { -webkit-mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; mask: linear-gradient(100deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat; }
+.ka-text.is-shown h2 { animation: ka-write 1.6s cubic-bezier(0.45, 0.05, 0.35, 1) 0.25s both; }
+.ka-heading { font-size: 19px; line-height: 1.3; letter-spacing: 0.14em; color: #C8195E; white-space: nowrap; }
 
 /* Wedding details */
-.ka-details { background: #FBF6ED; padding: 72px 24px 84px; }
+.ka-details { background: #FBF6ED; padding: 34px 14px 58px; }
 .ka-details-damask { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ka-floral { position: absolute; pointer-events: none; height: auto; }
-.ka-card { position: relative; width: min(100%, 300px); height: 188px; border-radius: 22px; }
+.ka-floral { position: absolute; z-index: 12; width: 27%; height: auto; pointer-events: none; }
+.ka-arch { position: relative; z-index: 10; width: min(100%, 372px); filter: drop-shadow(0 14px 26px rgba(139, 24, 72, 0.2)); }
+.ka-arch > svg { position: absolute; inset: 0; }
+.ka-arch-body { position: relative; padding: 24px 26px 58px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ka-lotus { height: 62px; width: auto; margin-bottom: 8px; }
+.ka-label { font-size: 11px; line-height: 1.4; letter-spacing: 0.24em; margin-right: -0.24em; color: #4A6741; }
+.ka-venue { margin-top: 4px; font-size: 19px; line-height: 1.3; letter-spacing: 0.1em; color: #C8195E; }
+.ka-address { margin-top: 2px; font-size: 16px; line-height: 1.35; color: #3D5A3A; }
+.ka-rule { width: 128px; height: 1px; margin: 12px 0 14px; background: linear-gradient(90deg, transparent, #B8963E, transparent); }
+.ka-card { position: relative; width: min(100%, 248px); aspect-ratio: 600 / 376; border-radius: 18px; }
 .ka-card-date { position: absolute; inset: 0; border-radius: inherit; background: #fffdf9; border: 1.5px solid rgba(184, 150, 62, 0.6); box-shadow: inset 0 0 0 6px #fffdf9, inset 0 0 0 7px rgba(200, 25, 94, 0.28), 0 14px 34px rgba(139, 24, 72, 0.14); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ka-date-day { margin: 9px 0 5px; font-size: 21px; line-height: 1; white-space: nowrap; letter-spacing: 0.04em; color: #C8195E; }
+.ka-date-day sup { top: -0.65em; font-size: 0.55em; text-transform: none; letter-spacing: 0; }
+.ka-date-year { font-size: 21px; line-height: 1; letter-spacing: 0.14em; margin-right: -0.14em; color: #8B1848; }
+.ka-card-date.is-shown > span { animation: ka-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+.ka-card-date.is-shown > span:nth-child(2) { animation-delay: 0.45s; }
+.ka-card-date.is-shown > span:nth-child(3) { animation-delay: 0.65s; }
+@keyframes ka-pop { from { opacity: 0; transform: translateY(8px) scale(0.86); } to { opacity: 1; transform: none; } }
 .ka-foil { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; touch-action: none; cursor: grab; box-shadow: 0 14px 34px rgba(139, 24, 72, 0.2); transition: opacity 0.7s ease; }
 .ka-foil.is-done { opacity: 0; pointer-events: none; }
 .ka-reveal-btn { font-size: 11px; letter-spacing: 0.14em; color: #8B1848; min-height: 44px; padding: 0 16px; text-decoration: underline; text-underline-offset: 4px; }
-.ka-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 28px; border-radius: 99px; font-size: 12px; letter-spacing: 0.14em; color: #fffaf0; background: linear-gradient(90deg, #C8195E, #8B1848); box-shadow: 0 8px 18px rgba(200, 25, 94, 0.25); }
+.ka-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 24px; border-radius: 99px; font-size: 11px; letter-spacing: 0.14em; color: #fffaf0; background: linear-gradient(90deg, #C8195E, #8B1848); box-shadow: 0 8px 18px rgba(200, 25, 94, 0.25); }
 
 /* The shared scroll loses its -50% shift once framer-motion sets a transform, so centre the thread here. */
 .ka-welcome .touch-none { left: 0; right: 0; width: max-content; margin-inline: auto; }
 
-/* Welcome note: sized from the screen height so the whole message fits the 75vh scroll. */
+/* Welcome note: sized from the screen height so the whole message fits the 84svh scroll. */
 .ka-note { width: 100%; text-align: center; color: #243B1E; }
 .ka-note-title { font-size: clamp(19px, 3.2svh, 34px); line-height: 1.3; letter-spacing: 0.16em; color: #8B1848; }
-.ka-note-lead { margin-top: 0.8svh; font-size: clamp(11.5px, 1.75svh, 17px); line-height: 1.5; letter-spacing: 0.1em; color: #C8195E; text-wrap: balance; }
-.ka-note-text { margin-top: 1.1svh; font-size: clamp(12px, 2.05svh, 21px); line-height: 1.42; text-wrap: pretty; }
+.ka-note-lead { margin-top: 1.2svh; font-size: clamp(11.5px, 1.75svh, 17px); line-height: 1.5; letter-spacing: 0.1em; color: #C8195E; text-wrap: balance; }
+.ka-note-text { margin-top: 2.6svh; font-size: clamp(12px, 2.1svh, 21px); line-height: 1.5; text-wrap: pretty; }
+
+/* Ceremony name and what it is: larger than the template's defaults, which are set inline. */
+.ka-schedule h4 { font-size: 13px !important; line-height: 1.35; text-wrap: balance; }
+.ka-schedule h4 ~ p { font-size: 16px !important; line-height: 1.25; margin-top: 2px !important; font-weight: 600; }
 
 :where(.ka-root) button:focus-visible, :where(.ka-root) a:focus-visible { outline: 2px solid #8B1848; outline-offset: 3px; }
 
 @media (min-width: 600px) and (max-width: 1024px) and (max-aspect-ratio: 115/100) {
-  .ka-card { width: 380px; height: 230px; }
+  .ka-arch { width: 460px; }
+  .ka-arch-body { padding: 28px 40px 66px; }
+  .ka-card { width: 310px; }
+  .ka-heading { font-size: 24px; }
+  .ka-date-day, .ka-date-year { font-size: 27px; }
+  .ka-venue { font-size: 23px; }
+  .ka-address { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ka-petals { display: none; }
+  .ka-hero .ka-stage > img, .ka-rise, .ka-name, .ka-name > span, .ka-text h2, .ka-card-date > span { animation: none !important; opacity: 1 !important; -webkit-mask: none !important; mask: none !important; }
 }

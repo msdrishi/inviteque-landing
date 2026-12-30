@@ -10,6 +10,7 @@ import Hero from './components/Hero.jsx'
 import Details from './components/Details.jsx'
 import Welcome from './components/Welcome.jsx'
 import AddingLove from './components/AddingLove.jsx'
+import { TextIn } from './components/shared.jsx'
 import { kajalAditya as invite } from './data.js'
 import './kajal.css'
 
@@ -22,6 +23,8 @@ function buildCalendar({ day, month, year }) {
   const days = Array.from({ length: daysInMonth }, (_, i) => ({ day: i + 1, isTarget: i + 1 === Number(day), isCurrent: true }))
   return { monthName: month.toUpperCase(), year, weekDays: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], calendarDays: [...blanks, ...days] }
 }
+// Plain apostrophe, as typed in the admin form: guests' choices are matched by name.
+const RSVP_EVENTS = invite.schedule.map((event) => ({ ...event, title: event.title.replace('’', "'") }))
 const CALENDAR = buildCalendar(invite.date)
 
 export default function KajalAndAditya() {
@@ -111,12 +114,14 @@ export default function KajalAndAditya() {
         <audio ref={audioRef} src={invite.musicSrc} loop preload="metadata" />
 
         <Hero hero={invite.hero} started={hasOpened} />
-        <Details date={invite.date} venue={invite.venue} />
+        <TextIn><Details date={invite.date} venue={invite.venue} /></TextIn>
         <Welcome welcome={invite.welcome} />
-        <PinkBlossomSchedule scheduleItems={invite.schedule} fontStyles={FONT_STYLES} />
-        <PinkBlossomCalendar calendarData={CALENDAR} fontStyles={FONT_STYLES} sectionStyle={sectionStyle} bgStyle={bgStyle} />
-        <InviteQRSVP weddingCode={invite.code} events={invite.schedule} theme="pink-blossom" />
-        <AddingLove content={invite.addingLove} />
+        <TextIn className="ka-schedule">
+          <PinkBlossomSchedule scheduleItems={invite.schedule} fontStyles={FONT_STYLES} />
+        </TextIn>
+        <TextIn><PinkBlossomCalendar calendarData={CALENDAR} fontStyles={FONT_STYLES} sectionStyle={sectionStyle} bgStyle={bgStyle} /></TextIn>
+        <TextIn><InviteQRSVP weddingCode={invite.code} events={RSVP_EVENTS} theme="pink-blossom" /></TextIn>
+        <TextIn><AddingLove content={invite.addingLove} /></TextIn>
 
         {hasOpened && (
           <motion.button

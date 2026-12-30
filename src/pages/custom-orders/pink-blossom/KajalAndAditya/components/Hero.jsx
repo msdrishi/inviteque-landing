@@ -1,31 +1,36 @@
-import { motion } from 'framer-motion'
 import { ASSETS, COLORS } from '../../../../../templates/pink-blossom/theme'
 import ScrollDownIndicator from '../../../../../templates/pink-blossom/ScrollDownIndicator.jsx'
 import { Petals } from './shared.jsx'
 
-const container = { hidden: {}, visible: { transition: { staggerChildren: 0.22, delayChildren: 0.4 } } }
-const line = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 1.7, ease: [0.22, 1, 0.36, 1] } },
+// Seconds after the envelope opens. The artwork arrives first (kajal.css), then the text, one line at a time.
+const at = (seconds) => ({ '--at': `${seconds}s` })
+
+/** A name that is written from left to right, then catches a gold shine. */
+function WrittenName({ children, delay }) {
+  return (
+    <h1 className="ka-name" style={at(delay)}>
+      <span>{children}</span>
+    </h1>
+  )
 }
 
 export default function Hero({ hero, started }) {
   return (
-    <section className="ka-section" style={{ height: '100svh', backgroundColor: COLORS.ivory }}>
+    <section className={`ka-section ka-hero ${started ? 'is-started' : ''}`} style={{ height: '100svh', backgroundColor: COLORS.ivory }}>
       <div className="ka-stage">
         <img src={ASSETS.heroBg} alt="" />
-        <motion.div className="ka-hero-text ka-serif" variants={container} initial="hidden" animate={started ? 'visible' : 'hidden'}>
-          <motion.div variants={line} className="ka-ganesha" role="img" aria-label="Shri Ganesha" />
-          <motion.div variants={line} className="ka-chants" lang="hi">
+        <div className="ka-hero-text ka-serif">
+          <div className="ka-rise" style={at(1.5)}><div className="ka-ganesha" role="img" aria-label="Shri Ganesha" /></div>
+          <div className="ka-rise ka-chants" style={at(1.8)} lang="hi">
             {hero.chants.map((chant) => <span key={chant}>|| {chant} ||</span>)}
-          </motion.div>
-          <motion.p variants={line} className="ka-hosts">{hero.hosts}</motion.p>
-          <motion.p variants={line} className="ka-invite">{hero.invite}</motion.p>
-          <motion.h1 variants={line} className="ka-name">{hero.bride}</motion.h1>
-          <motion.p variants={line} className="ka-with">{hero.connector}</motion.p>
-          <motion.h1 variants={line} className="ka-name">{hero.groom}</motion.h1>
-          <motion.p variants={line} className="ka-parents">{hero.groomParents}</motion.p>
-        </motion.div>
+          </div>
+          <p className="ka-rise ka-invite" style={at(2.3)}>{hero.invite}</p>
+          <p className="ka-rise ka-parents" style={at(2.9)}>{hero.brideParents}</p>
+          <WrittenName delay={3.4}>{hero.bride}</WrittenName>
+          <p className="ka-rise ka-with" style={at(4.5)}>{hero.connector}</p>
+          <WrittenName delay={4.8}>{hero.groom}</WrittenName>
+          <p className="ka-rise ka-parents" style={at(6)}>{hero.groomParents}</p>
+        </div>
       </div>
       <Petals />
       <ScrollDownIndicator />

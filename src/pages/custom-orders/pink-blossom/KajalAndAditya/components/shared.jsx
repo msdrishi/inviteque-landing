@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 
 const EASE = [0.22, 1, 0.36, 1]
@@ -15,6 +16,36 @@ export function Reveal({ children, delay = 0, amount = 0.2, ...rest }) {
       {children}
     </motion.div>
   )
+}
+
+const WORD = {
+  hidden: { opacity: 0, y: 12, filter: 'blur(5px)' },
+  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE } },
+}
+
+/** Text that appears word by word each time it scrolls into view. */
+export function Words({ as = 'p', text, delay = 0, step = 0.05, ...rest }) {
+  const Tag = motion[as]
+  return (
+    <Tag initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }} transition={{ delayChildren: delay, staggerChildren: step }} {...rest}>
+      {text.split(' ').flatMap((word, i) => [
+        i ? ' ' : null,
+        <motion.span key={i} variants={WORD} className="inline-block">{word}</motion.span>,
+      ])}
+    </Tag>
+  )
+}
+
+/** Marks a section while it is on screen, so its heading is written in (see .ka-text in kajal.css). */
+export function TextIn({ className = '', children }) {
+  const ref = useRef(null)
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setShown(entry.isIntersecting), { rootMargin: '-22% 0px' })
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+  return <div ref={ref} className={`ka-text ${shown ? 'is-shown' : ''} ${className}`}>{children}</div>
 }
 
 export function Divider({ className = '' }) {
