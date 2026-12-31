@@ -8,13 +8,13 @@
 // link previews that read them keep showing the right details.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { API_URL } from '../../config'
 import { uploadToR2 } from '../../utils/r2Upload'
 import InvitequeLoader from '../../components/InvitequeLoader.jsx'
 import { getPack } from '../templates/registry.js'
-import { findSection, normalizeDocument, scheduleEvents } from '../core/document.js'
+import { findSection, inviteNames, normalizeDocument, scheduleEvents } from '../core/document.js'
 import { clearDraft, loadDraft, saveDraft } from '../core/draftStorage.js'
 import { dataUrlToFile, formatDateLong, formatDateShort, formatTime, parseDate, MONTHS } from '../core/utils.js'
 import { getTrack } from '../core/music.js'
@@ -22,6 +22,7 @@ import { SECTION_TYPES } from '../core/sectionRegistry.js'
 import { draftKeyFor, StepBar } from '../editor/EditorPage.jsx'
 import { DialogHost } from '../editor/Dialog.jsx'
 import { showMessage } from '../editor/dialogs.js'
+import { confirmationDetails, savePending } from '../../payments/pendingPayment.js'
 
 const RSVP_PRICE = 500
 
@@ -62,6 +63,8 @@ async function uploadLocalImages(doc, onProgress) {
 
 export function buildInviteRequest(doc, { id, code, templateId, wantsRsvp, rsvpPaid, couponCode }) {
   const hero = findSection(doc, 'hero')?.content || {}
+  const pack = getPack(templateId)
+  const second = pack?.nameJoin ? '' : hero.name2 // not a couple: the classic form leaves it empty too
   const venue = doc.sections.find((s) => s.type === 'venue' && !s.hidden)?.content || {}
   const d = parseDate(hero.date)
   const day = d ? String(d.getDate()) : ''
@@ -78,12 +81,12 @@ export function buildInviteRequest(doc, { id, code, templateId, wantsRsvp, rsvpP
     id,
     code,
     templateId,
-    coupleNames: `${hero.name1 || ''} & ${hero.name2 || ''}`.trim(),
-    coupleData: { groomName: hero.name1, brideName: hero.name2 },
-    heroData: { groomName: hero.name1, brideName: hero.name2, weddingDate: day, weddingMonth: month, weddingYear: year, weddingTime: time },
+    coupleNames: inviteNames(hero, pack),
+    coupleData: { groomName: hero.name1, brideName: second },
+    heroData: { groomName: hero.name1, brideName: second, weddingDate: day, weddingMonth: month, weddingYear: year, weddingTime: time },
     venueData: { mahalName: venue.name || '', venueAddress: venue.address || '', venueCity: hero.city || '', state: '', mapLink: venue.mapLink || '' },
     groomName: hero.name1,
-    brideName: hero.name2,
+    brideName: second,
     weddingDate: { day, month, year },
     weddingTime: time,
     mahalName: venue.name || '',
@@ -115,19 +118,10 @@ export function buildInviteRequest(doc, { id, code, templateId, wantsRsvp, rsvpP
   }
 }
 
-const loadRazorpay = () =>
-  new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true)
-    const script = document.createElement('script')
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-    script.onload = () => resolve(true)
-    script.onerror = () => resolve(false)
-    document.body.appendChild(script)
-  })
-
 export default function V2Checkout({ templateId }) {
   const pack = getPack(templateId)
   const navigate = useNavigate()
+  const location = useLocation()
   const [params] = useSearchParams()
   const code = params.get('code')
   const draftKey = draftKeyFor(templateId, code)
@@ -145,9 +139,9 @@ export default function V2Checkout({ templateId }) {
   const [couponMsg, setCouponMsg] = useState({ type: '', text: '' })
   const [checkingCoupon, setCheckingCoupon] = useState(false)
   const [busy, setBusy] = useState('')
-  // Set once the draft is stored, so paying again after closing the payment window reuses it
+  // Set once the draft is stored, so paying again after coming back from the payment page reuses it
   // instead of creating a second invitation.
-  const savedRef = useRef(null)
+  const savedRef = useRef(location.state?.saved || null)
 
   useEffect(() => {
     if (!authLoading && !user) navigate('/login')
@@ -181,14 +175,14 @@ export default function V2Checkout({ templateId }) {
     const hero = findSection(doc, 'hero')?.content || {}
     const venue = doc.sections.find((s) => s.type === 'venue' && !s.hidden)?.content || {}
     return {
-      couple: `${hero.name1 || ''} & ${hero.name2 || ''}`,
+      couple: inviteNames(hero, pack),
       date: formatDateLong(hero.date),
       time: formatTime(hero.time),
       venue: venue.name,
-      sections: doc.sections.filter((s) => !s.hidden && s.type !== 'opener' && s.type !== 'hero').map((s) => SECTION_TYPES[s.type]?.label),
+      sections: doc.sections.filter((s) => !s.hidden).map((s) => SECTION_TYPES[s.type]?.label),
       music: doc.music?.enabled === false ? 'Off' : getTrack(doc.music?.trackId)?.title,
     }
-  }, [doc])
+  }, [doc, pack])
 
   if (!pack) return <div className="p-10 text-center">Template not found.</div>
   if (authLoading || loadingInvite || !doc || !user) return <InvitequeLoader fullScreen size="md" />
@@ -261,42 +255,42 @@ export default function V2Checkout({ templateId }) {
         throw new Error('Your design could not be saved, so no payment was taken. Please try again.')
       }
       savedRef.current = { id: saved.id, code: saved.code }
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: { ...location.state, saved: savedRef.current } })
       request.id = saved.id
       request.code = saved.code
       const inviteUrl = `${window.location.origin}/templates/${templateId}/${saved.code}`
       const hero = findSection(finalDoc, 'hero')?.content || {}
       const d = parseDate(hero.date)
+      const details = (amount, isUpdate) => ({
+        orderId: saved.id,
+        inviteUrl,
+        template: { id: templateId, name: pack.name, price },
+        amount,
+        code: saved.code,
+        isUpdate,
+        draftData: {
+          groomName: hero.name1,
+          brideName: request.brideName,
+          weddingDate: d ? String(d.getDate()) : '',
+          weddingMonth: d ? MONTHS[d.getMonth()] : '',
+          weddingYear: d ? String(d.getFullYear()) : '',
+          weddingTime: formatTime(hero.time),
+          mahalName: request.mahalName,
+          hasRsvp: wantsRsvp,
+        },
+      })
       const confirmation = (amount, isUpdate) => {
         clearDraft(draftKey)
-        navigate('/payment-confirmation', {
-          state: {
-            orderId: saved.id,
-            inviteUrl,
-            template: { id: templateId, name: pack.name, price },
-            amount,
-            code: saved.code,
-            isUpdate,
-            draftData: {
-              groomName: hero.name1,
-              brideName: hero.name2,
-              weddingDate: d ? String(d.getDate()) : '',
-              weddingMonth: d ? MONTHS[d.getMonth()] : '',
-              weddingYear: d ? String(d.getFullYear()) : '',
-              weddingTime: formatTime(hero.time),
-              mahalName: request.mahalName,
-              hasRsvp: wantsRsvp,
-            },
-          },
-        })
+        navigate('/payment-confirmation', { state: details(amount, isUpdate) })
       }
 
       if (isAlreadyFullyPaid) return confirmation(0, true)
 
-      const verify = async (extra = {}) => {
+      const verify = async () => {
         const res = await fetch(`${API_URL}/api/payments/verify`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-          body: JSON.stringify({ inviteCode: saved.code, wantsRsvp, couponCode: coupon?.code || null, inviteRequest: { ...request, code: saved.code }, ...extra }),
+          body: JSON.stringify({ inviteCode: saved.code, wantsRsvp, couponCode: coupon?.code || null, inviteRequest: { ...request, code: saved.code } }),
         })
         if (!res.ok) {
           const err = await res.json().catch(() => ({}))
@@ -310,47 +304,33 @@ export default function V2Checkout({ templateId }) {
       }
 
       setBusy('Opening payment…')
+      const orderRequest = { code: saved.code, discountPercentage: coupon?.discountPercentage ?? null, amount: finalPrice, wantsRsvp, couponCode: coupon?.code || null }
       const orderRes = await fetch(`${API_URL}/api/payments/order`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
-        body: JSON.stringify({ code: saved.code, discountPercentage: coupon?.discountPercentage ?? null, amount: finalPrice, wantsRsvp, couponCode: coupon?.code || null }),
+        body: JSON.stringify(orderRequest),
       })
       if (!orderRes.ok) throw new Error('Failed to create payment order.')
       const order = await orderRes.json()
 
+      // An earlier attempt had gone through without this page noticing: show the success page, charge nothing.
+      if (order.alreadyPaid) return confirmation(finalPrice, isTemplatePaid)
       if (!order.enabled || order.free) {
         await verify()
         return confirmation(order.free ? 0 : finalPrice, isTemplatePaid)
       }
 
-      if (!(await loadRazorpay())) throw new Error('Failed to load the payment gateway. Please try again.')
-      const rzp = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'InviteQue',
+      // The payment page opens Razorpay, shows the time left and confirms the result.
+      savePending({
+        code: saved.code,
+        order,
+        orderRequest,
+        expiresAt: Date.now() + (order.expiresInSeconds || 900) * 1000,
         description: `${pack.name} invitation`,
-        image: '/assets/logo/inviteq-logo.webp',
-        order_id: order.orderId,
-        prefill: { contact: user.phoneNumber || '', email: user.email || '' },
-        theme: { color: '#0f172a' },
-        handler: async (response) => {
-          try {
-            setBusy('Confirming payment…')
-            await verify({ razorpayOrderId: response.razorpay_order_id, razorpayPaymentId: response.razorpay_payment_id, razorpaySignature: response.razorpay_signature })
-            confirmation(finalPrice, isTemplatePaid)
-          } catch (err) {
-            showMessage(err.message || 'Payment verification failed. Please contact support.', { title: 'Payment not confirmed' })
-            setBusy('')
-          }
-        },
-        modal: { ondismiss: () => setBusy('') },
+        draftKey,
+        confirmation: confirmationDetails(details(finalPrice, isTemplatePaid)),
       })
-      rzp.on('payment.failed', (resp) => {
-        // Razorpay shows the reason and a retry option in its own window.
-        console.warn('Payment attempt failed:', resp?.error?.description)
-      })
-      rzp.open()
+      navigate(`/payment-status/${saved.code}`, { state: { open: true, fromCheckout: true } })
     } catch (err) {
       console.error('V2 checkout error:', err)
       showMessage(err.message || 'Something went wrong. Please try again.', { title: 'Could not continue' })
@@ -390,7 +370,7 @@ export default function V2Checkout({ templateId }) {
             <div>
               <div className="mb-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">Sections</div>
               <div className="flex flex-wrap gap-1.5">
-                {['Tap to Open', 'Hero', ...summary.sections].map((s, i) => (
+                {summary.sections.map((s, i) => (
                   <span key={`${s}-${i}`} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                     {s}
                   </span>
@@ -466,6 +446,9 @@ export default function V2Checkout({ templateId }) {
             `Pay ₹${finalPrice.toFixed(0)} · Publish`
           )}
         </button>
+        {!isAlreadyFullyPaid && finalPrice > 0 ? (
+          <p className="mt-3 text-center text-xs text-slate-500">You will have 15 minutes to pay. If you pay in a UPI app, come back to this page to see the confirmation.</p>
+        ) : null}
       </main>
     </div>
   )

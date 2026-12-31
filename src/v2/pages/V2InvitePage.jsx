@@ -7,9 +7,10 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { API_URL } from '../../config'
 import { useAuth } from '../../context/AuthContext.jsx'
 import InviteGate from '../../components/InviteGate.jsx'
-import { firstScreenReady } from '../../lib/inviteSplash.js'
+import { firstScreenReady, preloadImage } from '../../lib/inviteSplash.js'
 import { getPack } from '../templates/registry.js'
-import { createDocument, normalizeDocument } from '../core/document.js'
+import { loadSkin } from '../templates/skins.js'
+import { createDocument, inviteNames, normalizeDocument } from '../core/document.js'
 import InviteRenderer from '../render/InviteRenderer.jsx'
 
 export default function V2InvitePage({ templateId }) {
@@ -47,13 +48,13 @@ function V2Invite({ templateId }) {
       }
       setDoc(normalizeDocument(stored, pack))
     }
-    await firstScreenReady(templateId)
+    await firstScreenReady(templateId, Promise.all([loadSkin(pack).catch(() => {}), ...(pack.art?.first || []).map(preloadImage)]))
   }
 
   useEffect(() => {
     const hero = (doc || demoDoc)?.sections.find((s) => s.type === 'hero')?.content
-    if (hero) document.title = `${hero.name1 || ''} & ${hero.name2 || ''} · Wedding Invitation`
-  }, [doc, demoDoc])
+    if (hero) document.title = `${inviteNames(hero, pack)} · ${pack?.occasion ?? 'Wedding '}Invitation`
+  }, [doc, demoDoc, pack])
 
   if (!pack) return null
   if (!code) {

@@ -9,6 +9,12 @@
 //
 // Customers can only pick from this list. No uploads (see the copyright notes).
 
+// Written this way (not `import`) so tests can load this file outside Vite as well.
+const thousandYears = new URL('../../assets/audio/bg-music-a-thousand-years.mp3', import.meta.url).href
+const anbilAvan = new URL('../../assets/audio/Anbil Avan.mp3', import.meta.url).href
+const templeBgm = new URL('../../assets/audio/tamil-temple-bgm.mp3', import.meta.url).href
+
+// `only`: a template's own song, offered just there because it is part of that design.
 export const MUSIC_LIBRARY = [
   {
     id: 'temple-dawn',
@@ -43,6 +49,9 @@ export const MUSIC_LIBRARY = [
   { id: 'piano-vows', type: 'file', title: 'Piano Vows', mood: 'Modern · soft', src: '/assets/v2/music/piano-vows.mp3' },
   { id: 'veena-blessings', type: 'file', title: 'Veena Blessings', mood: 'Carnatic · serene', src: '/assets/v2/music/veena-blessings.mp3' },
   { id: 'canon-in-d', type: 'file', title: 'Canon in D', mood: 'Classic · strings', src: '/assets/v2/music/canon-in-d.mp3' },
+  { id: 'temple-bgm', type: 'file', title: 'Temple Nadaswaram', mood: 'Traditional · festive', src: templeBgm, only: ['southern-serenade'] },
+  { id: 'anbil-avan', type: 'file', title: 'Anbil Avan', mood: 'Romantic · melody', src: anbilAvan, only: ['midnight-waltz'] },
+  { id: 'thousand-years', type: 'file', title: 'A Thousand Years', mood: 'Romantic · piano', src: thousandYears, only: ['rajasthani-vows', 'royal-heritage', 'pink-blossom', 'royal-heirloom'] },
 ]
 
 export const getTrack = (id) => MUSIC_LIBRARY.find((t) => t.id === id) || null

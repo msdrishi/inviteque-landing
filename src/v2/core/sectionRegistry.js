@@ -75,6 +75,15 @@ export const SECTION_TYPES = {
         ],
       },
     ],
+    defaults: {
+      title: 'Our Story',
+      subtitle: 'How it all began',
+      items: [
+        { year: '2022', heading: 'We met', text: 'Tell your guests how you first met.', photo: '' },
+        { year: '2024', heading: 'We grew closer', text: 'A trip, a promise, a favourite memory.', photo: '' },
+        { year: '2027', heading: 'We said yes', text: 'And now we cannot wait to celebrate with you.', photo: '' },
+      ],
+    },
   },
 
   photos: {
@@ -98,6 +107,7 @@ export const SECTION_TYPES = {
         ],
       },
     ],
+    defaults: { title: 'Our Moments', subtitle: '', cards: [{ src: '', caption: '' }, { src: '', caption: '' }, { src: '', caption: '' }] },
   },
 
   welcome: {
@@ -173,6 +183,7 @@ export const SECTION_TYPES = {
       { key: 'date', label: 'Date (leave empty to use main date)', type: 'date' },
       { key: 'note', label: 'Note', type: 'text', max: 120 },
     ],
+    defaults: { title: 'Save the Date', date: '', note: '' },
   },
 
   countdown: {
@@ -441,6 +452,18 @@ export const SECTION_TYPES = {
 
 /** Style choices for a section: a pack can bring its own, otherwise the defaults above. */
 export const getVariants = (type, pack) => pack?.variants?.[type] || SECTION_TYPES[type]?.variants || []
+
+/** Fields the editor shows: the shared ones a pack uses, plus texts only its design has. */
+export const getFields = (type, pack) => {
+  const hidden = pack?.hideFields?.[type] || []
+  const extraItems = pack?.extraItemFields?.[type] || []
+  // A field with a known key replaces the shared one (a longer limit, another label).
+  const withExtras = (fields) => [...fields.map((f) => extraItems.find((x) => x.key === f.key) || f), ...extraItems.filter((x) => !fields.some((f) => f.key === x.key))]
+  return [
+    ...(SECTION_TYPES[type]?.fields || []).filter((f) => !hidden.includes(f.key)).map((f) => (f.type === 'list' && extraItems.length ? { ...f, itemFields: withExtras(f.itemFields) } : f)),
+    ...(pack?.extraFields?.[type] || []),
+  ]
+}
 
 export const ADDABLE_TYPES = Object.entries(SECTION_TYPES)
   .filter(([, def]) => !def.locked)

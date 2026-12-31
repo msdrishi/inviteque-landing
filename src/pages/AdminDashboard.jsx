@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { templates, houseWarmingTemplates } from '../templates/templates'
 import ExpenseTracker from '../components/admin/ExpenseTracker'
 import CustomRsvpManager from '../components/admin/CustomRsvpManager'
+import FeatureFlagsPanel from '../components/admin/FeatureFlagsPanel'
 
 const logo = "/assets/logo/inviteq-logo.webp"
 import InvitequeLoader from '../components/InvitequeLoader.jsx'
@@ -2205,6 +2206,7 @@ Inviteque Team ❤️`
           {/* TAB 3: TEMPLATES */}
           {activeTab === 'templates' && (
             <div className="space-y-6">
+              <FeatureFlagsPanel token={user?.token} />
               {/* Template Analytics List */}
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
                 <div className="flex items-center justify-between">

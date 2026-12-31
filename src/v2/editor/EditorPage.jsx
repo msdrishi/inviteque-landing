@@ -16,6 +16,7 @@ import { stopMusic } from '../core/music.js'
 import InviteRenderer from '../render/InviteRenderer.jsx'
 import PhoneFrame from './PhoneFrame.jsx'
 import TextToolbar from './TextToolbar.jsx'
+import { useOverlapWarning } from './useOverlapWarning.js'
 import { DesignPanel, MusicPanel, SectionForm, SectionsPanel } from './panels.jsx'
 import { DialogHost } from './Dialog.jsx'
 import { showMessage } from './dialogs.js'
@@ -37,17 +38,17 @@ function useIsDesktop() {
 export function StepBar({ step }) {
   const steps = ['Design', 'Preview', 'Publish']
   return (
-    <ol className="flex items-center gap-1 sm:gap-2">
+    <ol className="flex flex-none items-center gap-1 sm:gap-2">
       {steps.map((label, i) => {
         const n = i + 1
         const state = n < step ? 'done' : n === step ? 'now' : 'next'
         return (
           <li key={label} className="flex items-center gap-1 sm:gap-2">
-            <span className={['grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold', state === 'now' ? 'bg-slate-900 text-white' : state === 'done' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'].join(' ')}>
+            <span className={['grid h-5 w-5 place-items-center rounded-full text-[11px] font-bold sm:h-6 sm:w-6', state === 'now' ? 'bg-slate-900 text-white' : state === 'done' ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'].join(' ')}>
               {state === 'done' ? '✓' : n}
             </span>
             <span className={['hidden text-xs font-semibold sm:inline', state === 'now' ? 'text-slate-900' : 'text-slate-400'].join(' ')}>{label}</span>
-            {n < steps.length && <span className="h-px w-4 bg-slate-300 sm:w-8" />}
+            {n < steps.length && <span className="h-px w-2 bg-slate-300 sm:w-8" />}
           </li>
         )
       })}
@@ -66,7 +67,8 @@ export default function V2EditorPage({ templateId }) {
   const [initial, setInitial] = useState(() => {
     if (!pack) return null
     const draft = loadDraft(draftKey)
-    if (draft) return normalizeDocument(draft, pack)
+    // A design that is not published yet can still get the newer text fitting; published ones keep their look.
+    if (draft) return normalizeDocument(code ? draft : { ...draft, fit: true }, pack)
     return code ? null : createDocument(pack)
   })
   const [error, setError] = useState('')
@@ -112,11 +114,15 @@ function Editor({ pack, initialDoc, draftKey, code }) {
   const imageTarget = useRef(null)
 
   // ---- autosave -----------------------------------------------------------
+  const touched = useRef(false)
   useEffect(() => {
+    // Just opening the editor is not a design in progress, so nothing is stored until the first change.
+    if (doc !== initialDoc) touched.current = true
+    if (!touched.current) return
     setSaveState('saving')
     const t = setTimeout(() => setSaveState(saveDraft(draftKey, doc) ? 'saved' : 'full'), 500)
     return () => clearTimeout(t)
-  }, [doc, draftKey])
+  }, [doc, draftKey, initialDoc])
 
   // ---- selection drives the side panel -----------------------------------
   const selectedSectionId = selection?.sectionId
@@ -219,7 +225,7 @@ function Editor({ pack, initialDoc, draftKey, code }) {
   )
 
   const openSection = doc.sections.find((s) => s.id === openSectionId)
-  const selectedIsInlineText = selection?.kind === 'layer' || (selection?.kind === 'text' && !['date', 'time', 'deadline'].some((k) => selection.key.endsWith(k)))
+  const selectedIsInlineText = selection?.kind === 'layer' || (selection?.kind === 'text' && !['date', 'time', 'deadline'].some((k) => selection.key.split('#')[0].endsWith(k)))
 
   const panel = (
     <>
@@ -255,8 +261,23 @@ function Editor({ pack, initialDoc, draftKey, code }) {
     </>
   )
 
+  const textSelected = selection?.kind === 'text' || selection?.kind === 'layer'
+  const overlapping = useOverlapWarning(doc, selection)
   const toolbar = (
-    <TextToolbar doc={doc} pack={pack} selection={selection} update={update} select={select} onEditText={selectedIsInlineText ? () => setEditRequest((n) => n + 1) : null} />
+    <TextToolbar
+      docked={!isDesktop}
+      doc={doc}
+      pack={pack}
+      selection={selection}
+      update={update}
+      select={select}
+      onEditText={() => (selectedIsInlineText ? setEditRequest((n) => n + 1) : focusField(selection.sectionId, selection.key.split('#')[0]))}
+    />
+  )
+  const overlapNote = overlapping && (
+    <p role="status" className="rounded-full bg-amber-100 px-3 py-1.5 text-center text-xs font-semibold text-amber-900 shadow">
+      This text is on top of another text. Move it or make it smaller.
+    </p>
   )
 
   return (
@@ -265,11 +286,11 @@ function Editor({ pack, initialDoc, draftKey, code }) {
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
 
       {/* Top bar */}
-      <header className="z-20 flex h-14 flex-none items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-5">
+      <header className="z-20 flex h-14 flex-none items-center justify-between gap-1 border-b border-slate-200 bg-white px-2 sm:gap-2 sm:px-5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <Link to="/" className="flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:px-3" title="Back to the Inviteque home page (your design is saved)">
+          <Link to="/" aria-label="Home" className="flex h-9 items-center gap-1 rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 sm:px-3" title="Back to the Inviteque home page (your design is saved)">
             <span aria-hidden="true">←</span>
-            <span>Home</span>
+            <span className="hidden sm:inline">Home</span>
           </Link>
           <img src="/assets/logo/inviteq-logo.webp" alt="Inviteque" className="hidden h-7 w-auto sm:block" />
           <div className="hidden min-w-0 md:block">
@@ -278,7 +299,7 @@ function Editor({ pack, initialDoc, draftKey, code }) {
           </div>
         </div>
         <StepBar step={step} />
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-none items-center sm:gap-1.5">
           {step === 1 && (
             <>
               <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)" className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30">
@@ -293,11 +314,11 @@ function Editor({ pack, initialDoc, draftKey, code }) {
             </>
           )}
           {step === 2 && (
-            <button type="button" onClick={() => goStep(1)} className="rounded-full border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 sm:px-4">
+            <button type="button" onClick={() => goStep(1)} className="mr-1 whitespace-nowrap rounded-full border border-slate-200 px-3 py-2 text-xs font-semibold hover:bg-slate-50 sm:px-4">
               ← Edit
             </button>
           )}
-          <button type="button" onClick={() => goStep(step + 1)} className="rounded-full bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow hover:bg-slate-800 sm:px-5">
+          <button type="button" onClick={() => goStep(step + 1)} className="whitespace-nowrap rounded-full bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow hover:bg-slate-800 sm:px-5">
             {step === 1 ? 'Preview →' : 'Continue →'}
           </button>
         </div>
@@ -310,26 +331,30 @@ function Editor({ pack, initialDoc, draftKey, code }) {
       {step === 2 ? (
         <PreviewStep doc={doc} pack={pack} isDesktop={isDesktop} />
       ) : (
-        <div className="flex min-h-0 flex-1">
+        <div className={`flex min-h-0 flex-1 ${isDesktop ? '' : 'flex-col'}`}>
           {isDesktop && <aside className="flex w-[380px] flex-none flex-col border-r border-slate-200 bg-slate-50">{panel}</aside>}
 
           {/* Canvas */}
           <main
-            className="relative flex min-w-0 flex-1 flex-col"
+            className="relative flex min-h-0 min-w-0 flex-1 flex-col"
             style={{ backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)', backgroundSize: '18px 18px' }}
             onPointerDown={(e) => {
               if (e.target === e.currentTarget || e.target.dataset?.canvas) select(null)
             }}
           >
-            <div className="pointer-events-none absolute left-0 right-0 top-3 z-30 flex justify-center px-3">
-              <div className="pointer-events-auto">{toolbar}</div>
-            </div>
+            {isDesktop && (
+              <div className="pointer-events-none absolute left-0 right-0 top-3 z-30 flex flex-col items-center gap-2 px-3">
+                <div className="pointer-events-auto">{toolbar}</div>
+                {overlapNote}
+              </div>
+            )}
+            {!isDesktop && overlapNote && <div className="pointer-events-none absolute inset-x-3 bottom-2 z-30 flex justify-center">{overlapNote}</div>}
             {!selection && isDesktop && (
               <div className="pointer-events-none absolute left-0 right-0 top-4 z-20 text-center text-xs font-medium text-slate-500">Click any text on the phone to edit it · drag to move · double-check on Preview</div>
             )}
             {uploading && <div className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">Optimising photo…</div>}
 
-            <div className="min-h-0 flex-1 pt-14" data-canvas="1">
+            <div className={`min-h-0 flex-1 ${isDesktop ? 'pt-14' : ''}`} data-canvas="1">
               {isDesktop ? (
                 <PhoneFrame>{(scale) => <InviteRenderer doc={doc} pack={pack} mode="edit" contained editor={{ ...editorApi, scale }} />}</PhoneFrame>
               ) : (
@@ -348,10 +373,11 @@ function Editor({ pack, initialDoc, draftKey, code }) {
             )}
           </main>
 
-          {/* Mobile: bottom bar + sheet */}
+          {/* Mobile: bottom bar + sheet. The text tools take the bar's place, so neither ever covers the invite. */}
           {!isDesktop && (
             <>
-              <nav className="fixed bottom-0 left-0 right-0 z-40 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+              {textSelected && <div className="z-40 flex-none border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">{toolbar}</div>}
+              <nav className={`z-40 flex-none border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] ${textSelected ? 'hidden' : 'flex h-[calc(57px+env(safe-area-inset-bottom))]'}`}>
                 {[
                   ['sections', '☰', 'Sections'],
                   ['design', '🎨', 'Design'],
@@ -382,7 +408,7 @@ function Editor({ pack, initialDoc, draftKey, code }) {
                       <span className="mx-auto h-1 w-10 rounded-full bg-slate-300" />
                     </div>
                     <div className="flex justify-end bg-white px-3">
-                      <button type="button" className="text-xs font-semibold text-slate-500" onClick={() => setSheetOpen(false)}>
+                      <button type="button" className="px-2 py-2 text-sm font-semibold text-slate-700" onClick={() => setSheetOpen(false)}>
                         Done
                       </button>
                     </div>
@@ -390,7 +416,6 @@ function Editor({ pack, initialDoc, draftKey, code }) {
                   </div>
                 </div>
               )}
-              <div className="h-14 flex-none" />
             </>
           )}
         </div>
@@ -407,7 +432,7 @@ function PreviewStep({ doc, pack, isDesktop }) {
   if (!isDesktop) {
     return (
       <div className="relative min-h-0 flex-1 bg-white">
-        <InviteRenderer key={replay} doc={doc} pack={pack} mode="preview" contained replayKey={replay} />
+        <InviteRenderer key={replay} doc={doc} pack={pack} mode="preview" contained desktopSim replayKey={replay} />
         <button
           type="button"
           onClick={() => setReplay((n) => n + 1)}

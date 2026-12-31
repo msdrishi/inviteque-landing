@@ -4,7 +4,8 @@ import { LotusDivider } from '../ornaments.jsx'
 
 /** Script title + lotus divider + subtitle, used by most sections. */
 export function SectionTitle({ section, titlePath = 'title', subtitlePath = 'subtitle', light = false }) {
-  const { palette } = useInvite()
+  const { palette, kit } = useInvite()
+  if (kit?.sharedTitle && !light) return <kit.Title section={section} subtitle={Boolean(subtitlePath)} />
   return (
     <Reveal style={{ textAlign: 'center', marginBottom: 28 }}>
       <EditableText

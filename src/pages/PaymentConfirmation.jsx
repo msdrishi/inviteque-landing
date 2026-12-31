@@ -274,7 +274,7 @@ export default function PaymentConfirmation() {
               </li>
               <li className="flex gap-2">
                 <span className="text-green-600">✓</span>
-                <span>A confirmation email will arrive shortly</span>
+                <span>You can find this link again anytime in your account</span>
               </li>
               <li className="flex gap-2">
                 <span className="text-green-600">✓</span>

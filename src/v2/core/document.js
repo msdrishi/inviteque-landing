@@ -2,13 +2,15 @@
 // The editor changes it; the preview and the live invite only read it.
 //
 // {
-//   v: 1, templateId,
+//   v: 1, templateId, fit,
 //   theme:  { palette, background, fontPair },
 //   music:  { trackId, enabled },
 //   sections: [{ id, type, variant, hidden, content, styles, layers }]
 // }
 //
 // styles[path] = per-text overrides { dx, dy, scale, align, color, font, hidden }
+// fit          = long names shrink to stay inside their column. Missing on designs made before this
+//                existed: those keep their exact published look.
 // layers       = free text boxes the customer added and placed anywhere
 //
 // All functions here are pure: they return a new document.
@@ -23,12 +25,18 @@ const MAX_TEXT = 2000
 /** Starting copy: the pack's own, else the section's generic copy from the registry. */
 const defaultContent = (type, pack) => pack.defaults?.[type] || SECTION_TYPES[type]?.defaults || {}
 
+// Designs whose classic version opens straight on the hero: their opening screen exists, but is
+// switched off until the customer wants one.
+const hidesOpener = (type, pack) => type === 'opener' && Boolean(pack?.optionalOpener)
+/** Can the customer switch this section on and off? */
+export const canHide = (type, pack) => !SECTION_TYPES[type]?.locked || hidesOpener(type, pack)
+
 export function createSection(type, pack) {
   return {
     id: uid(type),
     type,
     variant: getVariants(type, pack)[0]?.id || null,
-    hidden: false,
+    hidden: hidesOpener(type, pack),
     content: clone(defaultContent(type, pack)),
     styles: {},
     layers: [],
@@ -38,10 +46,16 @@ export function createSection(type, pack) {
 export function createDocument(pack) {
   return {
     v: DOC_VERSION,
+    fit: true,
     templateId: pack.id,
     theme: { ...pack.defaultTheme },
     music: { ...pack.defaultMusic },
-    sections: pack.defaultOrder.map((type) => createSection(type, pack)),
+    // An entry is a type, or { type, variant, content } where a design uses a type in two ways.
+    sections: pack.defaultOrder.map((entry) => {
+      if (typeof entry === 'string') return createSection(entry, pack)
+      const section = createSection(entry.type, pack)
+      return { ...section, variant: entry.variant || section.variant, content: { ...section.content, ...clone(entry.content || {}) } }
+    }),
   }
 }
 
@@ -89,6 +103,7 @@ export function normalizeDocument(raw, pack) {
   const theme = isObj(raw.theme) ? raw.theme : {}
   const doc = {
     v: DOC_VERSION,
+    ...(raw.fit === true ? { fit: true } : null),
     templateId: pack.id,
     theme: {
       palette: pack.palettes[theme.palette] ? theme.palette : pack.defaultTheme.palette,
@@ -112,7 +127,7 @@ export function normalizeDocument(raw, pack) {
       id: typeof s.id === 'string' ? s.id.slice(0, 40) : uid(s.type),
       type: s.type,
       variant: getVariants(s.type, pack).some((v) => v.id === s.variant) ? s.variant : getVariants(s.type, pack)[0]?.id || null,
-      hidden: def.locked ? false : s.hidden === true,
+      hidden: canHide(s.type, pack) && s.hidden === true,
       content: isObj(s.content) ? cleanValue(s.content) : clone(defaultContent(s.type, pack)),
       styles: isObj(s.styles) ? Object.fromEntries(Object.entries(s.styles).slice(0, 60).map(([k, v]) => [k.slice(0, 40), cleanStyle(v)])) : {},
       layers: Array.isArray(s.layers) ? s.layers.slice(0, 12).map(cleanLayer).filter(Boolean) : [],
@@ -146,8 +161,16 @@ export const canAdd = (doc, type) => {
   return Boolean(def && !def.locked && countOf(doc, type) < def.max)
 }
 
+/** Some heroes repeat the venue's name. It follows the Venue section until the customer writes something else there. */
+function followVenue(before, after) {
+  const [was, now] = [before, after].map((d) => d.sections.find((s) => s.type === 'venue')?.content.name)
+  const place = findSection(before, 'hero')?.content.place
+  if (was === now || !place || place !== was) return after
+  return { ...after, sections: after.sections.map((s) => (s.type === 'hero' ? { ...s, content: { ...s.content, place: now } } : s)) }
+}
+
 export function setContent(doc, sectionId, path, value) {
-  const next = mapSection(doc, sectionId, (s) => ({ ...s, content: setPath(s.content, path, value) }))
+  const next = followVenue(doc, mapSection(doc, sectionId, (s) => ({ ...s, content: setPath(s.content, path, value) })))
   if (path !== 'name1' && path !== 'name2') return next
   // The welcome message may be signed with the couple's names: keep it in step with the hero,
   // unless the customer already wrote something else there.
@@ -188,8 +211,8 @@ export function duplicateSection(doc, sectionId) {
   return { ...doc, sections }
 }
 
-export function toggleHidden(doc, sectionId) {
-  return mapSection(doc, sectionId, (s) => (SECTION_TYPES[s.type]?.locked ? s : { ...s, hidden: !s.hidden }))
+export function toggleHidden(doc, sectionId, pack) {
+  return mapSection(doc, sectionId, (s) => (canHide(s.type, pack) ? { ...s, hidden: !s.hidden } : s))
 }
 
 /** Move a section to a new index. Locked sections never move and nothing moves above them. */
@@ -275,6 +298,9 @@ export function removeLayer(doc, sectionId, layerId) {
 
 export const findSection = (doc, type) => doc.sections.find((s) => s.type === type)
 export const visibleSections = (doc) => doc.sections.filter((s) => !s.hidden)
+
+/** "Ananya & Rohan" for titles, summaries and calendars; a pack can join its two names differently. */
+export const inviteNames = (hero, pack) => [hero?.name1, hero?.name2].filter(Boolean).join(pack?.nameJoin || ' & ')
 
 export function mainDate(doc) {
   const hero = findSection(doc, 'hero')

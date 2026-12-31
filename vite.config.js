@@ -6,6 +6,13 @@ export default defineConfig({
   plugins: [
     react(),
   ],
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.test.{js,jsx}'],
+    setupFiles: './src/test/setup.js',
+    restoreMocks: true,
+    unstubGlobals: true,
+  },
   build: {
     target: 'es2020',
     sourcemap: false,

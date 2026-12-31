@@ -1,5 +1,5 @@
 // The building blocks that make every section editable "Figma style":
-//  - EditableText:  click to select, drag to move, click again to type in place
+//  - EditableText:  click to select, drag to move, click again to type in place (touch: see useDragSelect.js)
 //  - EditableImage: click to choose a photo
 //  - FreeLayers:    extra text boxes the customer added anywhere in a section
 //  - SectionFrame:  wraps a section, selectable, hosts the free layers
@@ -10,9 +10,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useInvite } from './InviteContext.js'
-import { getPath, safeImage } from '../core/utils.js'
+import { clamp, getPath, safeImage } from '../core/utils.js'
+import { fontFor } from '../core/fonts.js'
 import { setContent, setTextStyle, updateLayer } from '../core/document.js'
 import { SECTION_TYPES } from '../core/sectionRegistry.js'
+import { useDragSelect, useTapSelect } from './useDragSelect.js'
+import { useFitText } from './useFitText.js'
+import { MOVE_HANDLE } from './textGeometry.js'
 
 /**
  * Text split into spans that fade in one after another (guests only, never in the editor).
@@ -27,7 +31,7 @@ export function resolveTextStyle(ctx, { role = 'body', size = 16, st = {} }) {
   const font = st.font || role
   const roleScale = font === 'script' ? ctx.fonts.scriptScale || 1 : font === 'body' ? ctx.fonts.bodyScale || 1 : 1
   const out = {
-    fontFamily: ctx.fonts[font] || ctx.fonts.body,
+    fontFamily: fontFor(ctx.fonts, font),
     fontSize: Math.round(size * roleScale * (st.scale || 1) * 10) / 10,
   }
   if (st.align) out.textAlign = st.align
@@ -35,42 +39,15 @@ export function resolveTextStyle(ctx, { role = 'body', size = 16, st = {} }) {
   return out
 }
 
-/** Pointer logic shared by texts and layers: tap = select / tap again = edit, drag = move. */
-function useDragSelect({ selected, onSelect, onDragMove, onDragEnd, onTapSelected }) {
-  const start = useRef(null)
-  return {
-    onPointerDown(e) {
-      if (e.button !== 0) return
-      e.stopPropagation()
-      start.current = { x: e.clientX, y: e.clientY, moved: false, wasSelected: selected }
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId)
-      } catch {
-        /* ignore */
-      }
-      if (!selected) onSelect()
-    },
-    onPointerMove(e) {
-      const s = start.current
-      if (!s) return
-      const mx = e.clientX - s.x
-      const my = e.clientY - s.y
-      if (!s.moved && Math.hypot(mx, my) < 5) return
-      s.moved = true
-      e.preventDefault()
-      onDragMove(mx, my)
-    },
-    onPointerUp(e) {
-      const s = start.current
-      start.current = null
-      if (!s) return
-      if (s.moved) onDragEnd(e.clientX - s.x, e.clientY - s.y)
-      else if (s.wasSelected) onTapSelected()
-    },
-    onPointerCancel() {
-      start.current = null
-    },
-  }
+/** Moves the selected text on touch screens, where dragging the text itself would fight with scrolling. */
+function MoveHandle(handlers) {
+  return (
+    <span className={MOVE_HANDLE} aria-hidden="true" title="Drag to move" {...handlers}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+      </svg>
+    </span>
+  )
 }
 
 function placeCaretAtEnd(el) {
@@ -138,6 +115,8 @@ function InlineEditor({ Tag, initial, style, className, multiline, maxLength, on
  *  size:     base font size in px
  *  display:  optional formatted value (dates); such texts are moved/styled in place
  *            but their value is changed in the side panel.
+ *            One value shown in pieces uses "date#day", "date#month"...: each piece is styled on its
+ *            own and all of them are changed in the "date" field.
  */
 export function EditableText({ sectionId, path, as: Tag = 'div', role = 'body', size = 16, style, className = '', multiline = false, display, maxLength, anim }) {
   const ctx = useInvite()
@@ -165,17 +144,25 @@ export function EditableText({ sectionId, path, as: Tag = 'div', role = 'body', 
 
   const handlers = useDragSelect({
     selected,
+    scale: ctx.editor?.scale || 1,
     onSelect: () => ctx.editor.select({ sectionId, kind: 'text', key: path }),
-    onDragMove: (mx, my) => setDrag({ dx: (st.dx || 0) + mx / ctx.editor.scale, dy: (st.dy || 0) + my / ctx.editor.scale }),
-    onDragEnd: (mx, my) => {
+    onDrag: (mx, my) => setDrag({ dx: (st.dx || 0) + mx, dy: (st.dy || 0) + my }),
+    onDrop: (mx, my) => {
       setDrag(null)
-      ctx.editor.update((d) => setTextStyle(d, sectionId, path, { dx: Math.round((st.dx || 0) + mx / ctx.editor.scale), dy: Math.round((st.dy || 0) + my / ctx.editor.scale) }))
+      ctx.editor.update((d) => setTextStyle(d, sectionId, path, { dx: Math.round((st.dx || 0) + mx), dy: Math.round((st.dy || 0) + my) }))
     },
-    onTapSelected: () => (editableInline ? setEditing(true) : ctx.editor.focusField?.(sectionId, path)),
+    onCancel: () => setDrag(null),
+    onTapSelected: () => (editableInline ? setEditing(true) : ctx.editor.focusField?.(sectionId, path.split('#')[0])),
   })
 
-  if (st.hidden) return null
   const shown = display !== undefined ? display : value
+  const fit = Boolean(ctx.doc.fit)
+  const typography = resolveTextStyle(ctx, { role, size, st })
+  const textRef = useRef(null)
+  // Paragraphs keep their size and break an overlong word; single lines (names, titles) shrink.
+  const fittedSize = useFitText(textRef, { enabled: fit && !multiline && !st.hidden && !editing, size: typography.fontSize, font: typography.fontFamily, text: String(shown) })
+
+  if (st.hidden) return null
   // Empty texts take no space in the editor either, so it matches the published invite exactly.
   if (!editing && !String(shown).trim()) return null
 
@@ -184,14 +171,20 @@ export function EditableText({ sectionId, path, as: Tag = 'div', role = 'body', 
   const computed = {
     whiteSpace: multiline ? 'pre-line' : undefined,
     ...style,
-    ...resolveTextStyle(ctx, { role, size, st }),
+    ...typography,
+  }
+  if (fit) {
+    computed.overflowWrap = 'break-word'
+    computed.minWidth ??= 0
+    computed.maxWidth ??= '100%'
+    if (fittedSize) computed.fontSize = fittedSize
   }
   if (Tag === 'span') computed.display = 'inline-block'
   if (dx || dy) computed.transform = `translate(${dx}px, ${dy}px) ${style?.transform || ''}`
 
   if (!isEdit) {
     return (
-      <Tag className={className} style={computed}>
+      <Tag ref={textRef} className={className} style={computed}>
         {anim ? <Glyphs text={String(shown)} by={anim} /> : shown}
       </Tag>
     )
@@ -217,12 +210,15 @@ export function EditableText({ sectionId, path, as: Tag = 'div', role = 'body', 
 
   return (
     <Tag
+      ref={textRef}
+      data-fitted={fittedSize ? '' : undefined}
       className={`${className} v2-editable${selected ? ' is-selected' : ''}${drag ? ' is-dragging' : ''}`}
       style={computed}
       title={selected ? (editableInline ? 'Click to type · drag to move' : 'Drag to move · change in the panel') : 'Click to select'}
-      {...handlers}
+      {...handlers.text}
     >
       {shown}
+      {selected && <MoveHandle {...handlers.handle} />}
     </Tag>
   )
 }
@@ -244,8 +240,9 @@ export function EditableImage({ sectionId, path, className, style, placeholder, 
       style={{ ...style, position: 'relative' }}
       role="button"
       title="Click to choose a photo"
-      onPointerDown={(e) => {
-        e.stopPropagation()
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={() => {
+        // Not on pointer down: a swipe that starts on a photo must scroll, not open the photo picker.
         ctx.editor.select({ sectionId })
         ctx.editor.pickImage(sectionId, path)
       }}
@@ -261,7 +258,7 @@ function FreeLayer({ section, layer }) {
   const isEdit = ctx.mode === 'edit' && ctx.editor
   const [editing, setEditing] = useState(false)
   const [drag, setDrag] = useState(null)
-  const rectRef = useRef(null)
+  const layerRef = useRef(null)
   const selection = ctx.editor?.selection
   const selected = Boolean(isEdit && selection?.kind === 'layer' && selection.key === layer.id)
 
@@ -274,22 +271,22 @@ function FreeLayer({ section, layer }) {
     if (selected && editRequest) setEditing(true)
   }, [editRequest]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Position is stored in % of the section, so convert with the section's own size.
+  const moved = (mx, my) => {
+    const box = layerRef.current.offsetParent
+    return { x: layer.x + (mx / box.offsetWidth) * 100, y: layer.y + (my / box.offsetHeight) * 100 }
+  }
   const handlers = useDragSelect({
     selected,
     onSelect: () => ctx.editor.select({ sectionId: section.id, kind: 'layer', key: layer.id }),
-    onDragMove: (mx, my) => {
-      if (!rectRef.current) return
-      const r = rectRef.current
-      setDrag({ x: layer.x + (mx / r.width) * 100, y: layer.y + (my / r.height) * 100 })
-    },
-    onDragEnd: (mx, my) => {
-      const r = rectRef.current
+    scale: ctx.editor?.scale || 1,
+    onDrag: (mx, my) => setDrag(moved(mx, my)),
+    onDrop: (mx, my) => {
+      const { x, y } = moved(mx, my)
       setDrag(null)
-      if (!r) return
-      const x = Math.min(98, Math.max(2, layer.x + (mx / r.width) * 100))
-      const y = Math.min(99, Math.max(1, layer.y + (my / r.height) * 100))
-      ctx.editor.update((d) => updateLayer(d, section.id, layer.id, { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }))
+      ctx.editor.update((d) => updateLayer(d, section.id, layer.id, { x: Math.round(clamp(x, 2, 98) * 10) / 10, y: Math.round(clamp(y, 1, 99) * 10) / 10 }))
     },
+    onCancel: () => setDrag(null),
     onTapSelected: () => setEditing(true),
   })
 
@@ -309,6 +306,7 @@ function FreeLayer({ section, layer }) {
     whiteSpace: 'pre-line',
     zIndex: 5,
     ...resolveTextStyle(ctx, { role: layer.font || 'heading', size: 20, st: layer }),
+    ...(ctx.doc.fit ? { overflowWrap: 'break-word' } : null),
   }
 
   if (!isEdit) return layer.text?.trim() ? <div style={style}>{layer.text}</div> : null
@@ -332,14 +330,12 @@ function FreeLayer({ section, layer }) {
   return (
     <div
       className={`v2-editable v2-layer${selected ? ' is-selected' : ''}${drag ? ' is-dragging' : ''}`}
+      ref={layerRef}
       style={style}
-      {...handlers}
-      onPointerDown={(e) => {
-        rectRef.current = e.currentTarget.offsetParent.getBoundingClientRect() // the full section box
-        handlers.onPointerDown(e)
-      }}
+      {...handlers.text}
     >
       {layer.text?.trim() ? layer.text : <span className="v2-placeholder">Your text</span>}
+      {selected && <MoveHandle {...handlers.handle} />}
     </div>
   )
 }
@@ -362,10 +358,11 @@ export function SectionFrame({ section, children, style, className = '' }) {
   const isEdit = ctx.mode === 'edit' && ctx.editor
   const selected = isEdit && ctx.editor.selection?.sectionId === section.id
   const def = SECTION_TYPES[section.type]
+  const tap = useTapSelect(() => ctx.editor.select({ sectionId: section.id }))
 
   if (!isEdit) {
     return (
-      <section className={className} style={{ position: 'relative', ...style }} data-v2-section={section.type}>
+      <section className={className} style={{ position: 'relative', ...ctx.kit?.sectionStyle, ...style }} data-v2-section={section.type}>
         {children}
         <FreeLayers section={section} />
       </section>
@@ -375,9 +372,9 @@ export function SectionFrame({ section, children, style, className = '' }) {
   return (
     <section
       className={`${className} v2-frame${selected ? ' is-selected' : ''}${section.hidden ? ' is-hidden' : ''}`}
-      style={{ position: 'relative', ...style }}
+      style={{ position: 'relative', ...ctx.kit?.sectionStyle, ...style }}
       data-v2-section-id={section.id}
-      onPointerDown={() => ctx.editor.select({ sectionId: section.id })}
+      {...tap}
     >
       <span className="v2-frame-label">
         {def?.icon} {def?.label}

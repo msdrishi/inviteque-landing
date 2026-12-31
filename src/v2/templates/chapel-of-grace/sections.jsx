@@ -20,12 +20,13 @@ const nameSize = (...names) => {
 }
 
 function Hero({ section }) {
-  const { palette, opened } = useInvite()
+  const { palette, opened, doc } = useInvite()
   const c = section.content
   const id = section.id
   const size = nameSize(c.name1, c.name2)
   const when = [formatDateLong(c.date), c.time ? `at ${formatTime(c.time)}` : ''].filter(Boolean).join(', ')
-  const name = { color: palette.primary, lineHeight: 1.05, '--step': '90ms' }
+  // Text fitting shrinks a long name to this width, so it stays between the painted lilies.
+  const name = { color: palette.primary, lineHeight: 1.05, '--step': '90ms', ...(doc.fit ? { maxWidth: 226, margin: '0 auto' } : null) }
   const line = { ...caps, color: palette.text, lineHeight: 1.6 }
   return (
     <ArtSection section={section} pad="88px 52px 200px">
@@ -394,9 +395,9 @@ function Note({ section }) {
 }
 
 /** Lent to the shared sections (families, FAQs, gifts…) so their titles match this design. */
-export const CHAPEL_KIT = { Title }
+export const KIT = { Title }
 
-export const CHAPEL_SECTIONS = {
+export const SECTIONS = {
   opener: GateOpener,
   hero: Hero,
   story: Story,

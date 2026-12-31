@@ -9,6 +9,7 @@ import { uploadToR2 } from '../utils/r2Upload'
 const logo = "/assets/logo/inviteq-logo.webp"
 import InvitequeLoader from '../components/InvitequeLoader.jsx'
 import { fadeUp } from '../motionVariants'
+import { confirmationDetails, savePending } from '../payments/pendingPayment.js'
 import { templates, houseWarmingTemplates } from '../templates/templates'
 import royalPalaceMapping from '../royalPalaceCloudinaryMapping.json'
 import everlastingVowsMapping from '../everlastingVowsCloudinaryMapping.json'
@@ -431,6 +432,12 @@ export default function Payment() {
       inviteRequest.id = savedInvite.id
       inviteRequest.code = savedInvite.code
 
+      // Coming back to this page must continue the same invitation, not create (and charge for) a second one.
+      navigate(`${location.pathname}${location.search}`, {
+        replace: true,
+        state: { ...location.state, templateId, draftData: { ...resolvedDraft, id: savedInvite.id, code: savedInvite.code } },
+      })
+
       // If already fully paid and no RSVP upgrade is needed, bypass payment entirely
       if (isAlreadyFullyPaid) {
         navigate('/payment-confirmation', {
@@ -483,19 +490,20 @@ export default function Payment() {
       }
 
       // 2. Call backend to create Razorpay Order
+      const orderRequest = {
+        code: savedInvite.code,
+        discountPercentage: appliedCoupon ? appliedCoupon.discountPercentage : null,
+        amount: finalPrice,
+        wantsRsvp: Boolean(draftData.hasRsvp),
+        couponCode: appliedCoupon ? appliedCoupon.code : null
+      }
       const orderRes = await fetch(`${API_URL}/api/payments/order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${user?.token}`
         },
-        body: JSON.stringify({
-          code: savedInvite.code,
-          discountPercentage: appliedCoupon ? appliedCoupon.discountPercentage : null,
-          amount: finalPrice,
-          wantsRsvp: Boolean(draftData.hasRsvp),
-          couponCode: appliedCoupon ? appliedCoupon.code : null
-        })
+        body: JSON.stringify(orderRequest)
       })
 
       if (!orderRes.ok) {
@@ -503,6 +511,14 @@ export default function Payment() {
       }
 
       const orderData = await orderRes.json()
+
+      const confirmation = { orderId: savedInvite.id, inviteUrl, draftData: resolvedDraft, template, amount: finalPrice, code: savedInvite.code, isUpdate: isTemplatePaid }
+
+      // An earlier attempt had gone through without this page noticing: show the success page, charge nothing.
+      if (orderData.alreadyPaid) {
+        navigate('/payment-confirmation', { state: confirmation })
+        return
+      }
 
       // Server computed nothing to charge (e.g. 100% coupon) -> complete without Razorpay
       if (orderData.enabled && orderData.free) {
@@ -573,99 +589,16 @@ export default function Payment() {
         return
       }
 
-      // 4. Payments are enabled -> Load Razorpay SDK and open modal
-      const loadRazorpay = () => {
-        return new Promise((resolve) => {
-          if (window.Razorpay) {
-            resolve(true)
-            return
-          }
-          const script = document.createElement('script')
-          script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-          script.onload = () => resolve(true)
-          script.onerror = () => resolve(false)
-          document.body.appendChild(script)
-        })
-      }
-
-      const isLoaded = await loadRazorpay()
-      if (!isLoaded) {
-        alert('Failed to load payment gateway SDK. Please try again.')
-        setIsProcessing(false)
-        return
-      }
-
-      const options = {
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: 'InviteQue',
+      // 4. The payment page opens Razorpay, shows the time left and confirms the result
+      savePending({
+        code: savedInvite.code,
+        order: orderData,
+        orderRequest,
+        expiresAt: Date.now() + (orderData.expiresInSeconds || 900) * 1000,
         description: 'Wedding Invitation Purchase',
-        image: logo,
-        order_id: orderData.orderId,
-        handler: async function (response) {
-          try {
-            setIsProcessing(true)
-            const verifyRes = await fetch(`${API_URL}/api/payments/verify`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${user?.token}`
-              },
-              body: JSON.stringify({
-                inviteCode: savedInvite.code,
-                razorpayOrderId: response.razorpay_order_id,
-                razorpayPaymentId: response.razorpay_payment_id,
-                razorpaySignature: response.razorpay_signature,
-                couponCode: appliedCoupon ? appliedCoupon.code : null,
-                inviteRequest: { ...inviteRequest, code: savedInvite.code, isRsvpPaid: willHaveRsvpPaid, wasRsvpPaid: willHaveRsvpPaid, couponCode: appliedCoupon ? appliedCoupon.code : null }
-              })
-            })
-
-            if (!verifyRes.ok) {
-              const errData = await verifyRes.json().catch(() => ({}))
-              throw new Error(errData.message || 'Payment verification failed.')
-            }
-
-            navigate('/payment-confirmation', {
-              state: {
-                orderId: savedInvite.id,
-                inviteUrl,
-                draftData: resolvedDraft,
-                template,
-                amount: finalPrice,
-                code: savedInvite.code,
-                isUpdate: isTemplatePaid
-              }
-            })
-          } catch (err) {
-            console.error('Verification error:', err)
-            alert('Payment verification failed. Please try again or contact support.')
-          } finally {
-            setIsProcessing(false)
-          }
-        },
-        prefill: {
-          contact: user?.phoneNumber || '',
-          email: user?.email || ''
-        },
-        theme: {
-          color: '#0f172a'
-        },
-        modal: {
-          // User closed the checkout without paying: re-enable the button
-          ondismiss: () => setIsProcessing(false)
-        }
-      }
-
-      const rzp = new window.Razorpay(options)
-      rzp.on('payment.failed', (resp) => {
-        console.error('Razorpay payment failed:', resp?.error)
-        setIsProcessing(false)
-        alert(resp?.error?.description || 'Payment failed. No money was taken; please try again.')
+        confirmation: confirmationDetails(confirmation)
       })
-      rzp.open()
-      // Keep the button disabled while the Razorpay modal is open; handler/ondismiss/failed reset it.
+      navigate(`/payment-status/${savedInvite.code}`, { state: { open: true, fromCheckout: true } })
       return
 
     } catch (error) {
@@ -893,6 +826,12 @@ export default function Payment() {
               </p>
             </motion.div>
           </div>
+
+          {!isAlreadyFullyPaid && finalPrice > 0 && (
+            <p className="text-center text-xs text-iqText/60">
+              You will have 15 minutes to pay. If you pay in a UPI app, come back to this page to see the confirmation.
+            </p>
+          )}
 
           {/* Payment Actions */}
           <motion.div

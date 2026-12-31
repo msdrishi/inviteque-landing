@@ -15,7 +15,7 @@ import { Welcome, Venue, Schedule, Note } from './sections/Details.jsx'
 import { Calendar, Countdown } from './sections/Dates.jsx'
 import { Rsvp, Footer } from './sections/RsvpFooter.jsx'
 import { ScratchReveal, Family, Video, LiveStream, Registry, Travel, Faq, Hashtag, Contact } from './sections/Extras.jsx'
-import { CHAPEL_KIT, CHAPEL_SECTIONS } from '../templates/chapel-of-grace/sections.jsx'
+import { useSkin } from '../templates/skins.js'
 import '../v2.css'
 
 const SECTION_COMPONENTS = {
@@ -41,28 +41,23 @@ const SECTION_COMPONENTS = {
   contact: Contact,
 }
 
-// Packs may bring their own section designs; anything missing uses the shared ones.
-const SKINS = { 'chapel-of-grace': CHAPEL_SECTIONS }
-// Small design pieces a skin lends to the shared sections (e.g. its own section titles).
-const KITS = { 'chapel-of-grace': CHAPEL_KIT }
-
 // Every invite is laid out at exactly this width and then zoomed to the real
 // screen. Lines wrap the same everywhere, so a text the customer dragged stays
 // in the same place on every phone and on desktop.
 const DESIGN_WIDTH = 390
 const MAX_WIDTH = 480
 
-function useDesignZoom(hostRef, capped) {
+function useDesignZoom(hostRef) {
   const [zoom, setZoom] = useState(1)
   useLayoutEffect(() => {
     const el = hostRef.current
     if (!el) return
-    const fit = () => setZoom((capped ? Math.min(el.clientWidth, MAX_WIDTH) : el.clientWidth) / DESIGN_WIDTH || 1)
+    const fit = () => setZoom(Math.min(el.clientWidth, MAX_WIDTH) / DESIGN_WIDTH || 1)
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [hostRef, capped])
+  }, [hostRef])
   return zoom
 }
 
@@ -99,19 +94,27 @@ export function pageBackground(palette, background) {
   }
 }
 
-export default function InviteRenderer({ doc, pack, mode = 'live', editor = null, contained = false, inviteCode = null, groupSlug = null, replayKey = 0, skipOpener = false, desktopSim = false, demo = false }) {
+export default function InviteRenderer(props) {
+  const skin = useSkin(props.pack)
+  return skin ? <Invite {...props} skin={skin} /> : null
+}
+
+function Invite({ doc, pack, skin, mode = 'live', editor = null, contained = false, inviteCode = null, groupSlug = null, replayKey = 0, skipOpener = false, desktopSim = false, demo = false }) {
   const palette = pack.palettes[doc.theme.palette] || Object.values(pack.palettes)[0]
   const background = pack.backgrounds[doc.theme.background] || Object.values(pack.backgrounds)[0]
   const fonts = resolveFonts(doc.theme.fontPair)
-  const components = { ...SECTION_COMPONENTS, ...SKINS[pack.skin] }
+  const components = { ...SECTION_COMPONENTS, ...skin.sections }
   const OpenerView = components.opener
-  const [opened, setOpened] = useState(mode === 'edit' || skipOpener)
+  const opener = doc.sections.find((s) => s.type === 'opener' && !s.hidden)
+  const noOpener = mode === 'edit' || skipOpener || !opener
+  const [tapped, setOpened] = useState(false)
+  const opened = tapped || noOpener
   // True from the moment the opening animation ends, while it is still fading out,
   // so the hero text can start straight away instead of after the fade.
   const [revealed, setRevealed] = useState(false)
   const [musicOn, setMusicOn] = useState(false)
   const hostRef = useRef(null)
-  const zoom = useDesignZoom(hostRef, !contained || desktopSim)
+  const zoom = useDesignZoom(hostRef)
 
   // Replaying the opener (preview step) closes the invite again.
   useEffect(() => {
@@ -137,12 +140,11 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
   }, [contained, opened])
 
   const ctx = useMemo(
-    () => ({ doc, pack, palette, fonts, background, mode, demo, zoom, kit: KITS[pack.skin] || null, opened: opened || revealed, editor: editor && { ...editor, scale: (editor.scale || 1) * zoom }, inviteCode, groupSlug }),
-    [doc, pack, palette, fonts, background, mode, demo, zoom, opened, revealed, editor, inviteCode, groupSlug]
+    () => ({ doc, pack, palette, fonts, background, mode, demo, zoom, kit: skin.kit, opened: opened || revealed, editor: editor && { ...editor, scale: (editor.scale || 1) * zoom }, inviteCode, groupSlug }),
+    [doc, pack, skin, palette, fonts, background, mode, demo, zoom, opened, revealed, editor, inviteCode, groupSlug]
   )
 
-  const opener = doc.sections.find((s) => s.type === 'opener')
-  const body = doc.sections.filter((s) => (mode === 'edit' ? true : !s.hidden && s.type !== 'opener'))
+  const body = doc.sections.filter((s) => (s.type === 'opener' ? mode === 'edit' && !s.hidden : mode === 'edit' || !s.hidden))
 
   const startMusic = () => {
     if (doc.music?.enabled !== false && playTrack(doc.music?.trackId)) setMusicOn(true)
@@ -153,6 +155,19 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
       setMusicOn(false)
     } else startMusic()
   }
+
+  // Browsers only play music after a touch. Without an opening screen the first one starts it.
+  const firstTouch = useRef(null)
+  useEffect(() => {
+    firstTouch.current = (e) => (opener || musicOn || e.target.closest('.v2-music-btn') ? null : startMusic())
+  })
+  useEffect(() => {
+    const host = hostRef.current
+    if (mode === 'edit' || opener) return
+    const onTouch = (e) => firstTouch.current(e)
+    host.addEventListener('pointerup', onTouch, { once: true })
+    return () => host.removeEventListener('pointerup', onTouch)
+  }, [mode, opener])
 
   const vars = {
     '--v2-script': fonts.script,
@@ -177,6 +192,8 @@ export default function InviteRenderer({ doc, pack, mode = 'live', editor = null
   // What shows beside the phone-width column on desktop.
   const sides = pack.art?.backdrop
     ? { backgroundColor: palette.bg, backgroundImage: `url(${pack.art.backdrop})`, backgroundSize: '480px auto', backgroundPosition: 'top center' }
+    : pack.art?.side
+    ? { backgroundColor: pack.art.side }
     : { backgroundColor: palette.deep, backgroundImage: patternUrl('mandala', alpha(palette.accent, 0.1)) }
   const showOpener = mode !== 'edit' && !opened && opener
 

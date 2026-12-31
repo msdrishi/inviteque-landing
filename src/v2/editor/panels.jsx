@@ -3,7 +3,7 @@
 // new panel code.
 
 import { useEffect, useState } from 'react'
-import { getVariants, SECTION_TYPES, ADDABLE_TYPES } from '../core/sectionRegistry.js'
+import { getFields, getVariants, SECTION_TYPES, ADDABLE_TYPES } from '../core/sectionRegistry.js'
 import { FONT_PAIRS } from '../core/fonts.js'
 import { MUSIC_LIBRARY, isTrackAvailable, playTrack, stopMusic } from '../core/music.js'
 import {
@@ -17,17 +17,19 @@ import {
   setTextStyle,
   setVariant,
   toggleHidden,
+  canHide,
+  inviteNames,
 } from '../core/document.js'
 import { getPath, safeImage, uid } from '../core/utils.js'
 import { pageBackground } from '../render/InviteRenderer.jsx'
 import { askConfirm } from './dialogs.js'
 
 const inputCls =
-  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
+  'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-800 sm:text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100'
 
 function sectionSummary(section, pack) {
   const c = section.content || {}
-  if (section.type === 'hero') return [c.name1, c.name2].filter(Boolean).join(' & ')
+  if (section.type === 'hero') return inviteNames(c, pack)
   if (section.type === 'opener') return getVariants('opener', pack).find((v) => v.id === section.variant)?.label
   if (section.type === 'venue') return c.name
   if (section.type === 'schedule') return `${(c.events || []).length} events`
@@ -46,7 +48,7 @@ export function SectionsPanel({ doc, pack, selection, update, select, onOpen, sc
 
   return (
     <div className="flex flex-col gap-2 p-4">
-      <p className="mb-1 text-xs leading-relaxed text-slate-500">Click a section to edit it. Drag ⋮⋮ to reorder. Tap-to-open and Hero are always part of the invite.</p>
+      <p className="mb-1 text-xs leading-relaxed text-slate-500">Click a section to edit it. Use ↑ ↓ to change the order, or drag ⋮⋮ with a mouse. {canHide('opener', pack) ? 'Hero is' : 'Tap-to-open and Hero are'} always part of the invite.</p>
       {doc.sections.map((s, index) => {
         const def = SECTION_TYPES[s.type]
         const active = selection?.sectionId === s.id
@@ -81,7 +83,7 @@ export function SectionsPanel({ doc, pack, selection, update, select, onOpen, sc
               s.hidden ? 'bg-slate-50' : '',
             ].join(' ')}
           >
-            <span className={['w-5 select-none text-center text-slate-300', def.locked ? '' : 'cursor-grab hover:text-slate-500'].join(' ')} title={def.locked ? 'Fixed position' : 'Drag to reorder'}>
+            <span className={['w-5 flex-none select-none text-center text-slate-300', def.locked ? '' : 'hidden sm:inline', def.locked ? '' : 'cursor-grab hover:text-slate-500'].join(' ')} title={def.locked ? 'Fixed position' : 'Drag to reorder'}>
               {def.locked ? '🔒' : '⋮⋮'}
             </span>
             <button
@@ -99,9 +101,20 @@ export function SectionsPanel({ doc, pack, selection, update, select, onOpen, sc
                 <span className="block truncate text-[11px] text-slate-400">{sectionSummary(s, pack) || def.description}</span>
               </span>
             </button>
+            {def.locked && canHide(s.type, pack) ? (
+              <IconBtn title={s.hidden ? 'Show on invite' : 'Hide from invite'} onClick={() => update((d) => toggleHidden(d, s.id, pack))}>
+                {s.hidden ? '🙈' : '👁'}
+              </IconBtn>
+            ) : null}
             {!def.locked && (
-              <span className="flex items-center gap-0.5">
-                <IconBtn title={s.hidden ? 'Show on invite' : 'Hide from invite'} onClick={() => update((d) => toggleHidden(d, s.id))}>
+              <span className="flex flex-none items-center sm:gap-0.5">
+                <IconBtn title={`Move ${def.label} up`} disabled={index <= 2} onClick={() => update((d) => moveSection(d, s.id, index - 1))}>
+                  ↑
+                </IconBtn>
+                <IconBtn title={`Move ${def.label} down`} disabled={index === doc.sections.length - 1} onClick={() => update((d) => moveSection(d, s.id, index + 1))}>
+                  ↓
+                </IconBtn>
+                <IconBtn title={s.hidden ? 'Show on invite' : 'Hide from invite'} onClick={() => update((d) => toggleHidden(d, s.id, pack))}>
                   {s.hidden ? '🙈' : '👁'}
                 </IconBtn>
                 {canAdd(doc, s.type) && (
@@ -173,13 +186,15 @@ export function SectionsPanel({ doc, pack, selection, update, select, onOpen, sc
   )
 }
 
-function IconBtn({ children, title, onClick, danger }) {
+function IconBtn({ children, title, onClick, danger, disabled }) {
   return (
     <button
       type="button"
       title={title}
+      aria-label={title}
+      disabled={disabled}
       onClick={onClick}
-      className={['grid h-7 w-7 place-items-center rounded-lg text-xs transition', danger ? 'text-slate-400 hover:bg-red-50 hover:text-red-600' : 'text-slate-500 hover:bg-slate-100'].join(' ')}
+      className={['grid h-10 w-8 place-items-center rounded-lg text-xs transition disabled:opacity-25 sm:h-7 sm:w-7', danger ? 'text-slate-400 hover:bg-red-50 hover:text-red-600' : 'text-slate-500 hover:bg-slate-100'].join(' ')}
     >
       {children}
     </button>
@@ -338,9 +353,26 @@ function ListField({ field, hidden, section, update, pickImage }) {
   )
 }
 
+/** Texts taken off the invite that have no field of their own above, so they can still be brought back. */
+function RemovedTexts({ section, fields, update }) {
+  const own = (path) => !path.includes('#') && fields.some((f) => (f.type === 'list' ? path.startsWith(`${f.key}.`) : f.key === path))
+  const removed = Object.entries(section.styles || {}).filter(([path, st]) => st.hidden && !own(path))
+  if (!removed.length) return null
+  return (
+    <button
+      type="button"
+      className="rounded-xl bg-amber-50 p-3 text-left text-xs font-semibold text-amber-900 hover:bg-amber-100"
+      onClick={() => update((d) => removed.reduce((next, [path]) => setTextStyle(next, section.id, path, { hidden: undefined }), d))}
+    >
+      {removed.length === 1 ? '1 text was' : `${removed.length} texts were`} removed from this section. Show again
+    </button>
+  )
+}
+
 export function SectionForm({ pack, section, update, onBack, pickImage, onAddText }) {
   const def = SECTION_TYPES[section.type]
   const hidden = pack.hideFields?.[section.type] || []
+  const fields = getFields(section.type, pack)
   return (
     <div className="flex flex-col gap-4 p-4">
       <div className="flex items-center gap-2">
@@ -374,13 +406,15 @@ export function SectionForm({ pack, section, update, onBack, pickImage, onAddTex
         </div>
       ) : null}
 
-      {def.fields.filter((f) => !hidden.includes(f.key)).map((field) =>
+      {fields.map((field) =>
         field.type === 'list' ? (
           <ListField key={field.key} field={field} hidden={hidden} section={section} update={update} pickImage={pickImage} />
         ) : (
           <Field key={field.key} field={field} section={section} path={field.key} update={update} pickImage={pickImage} />
         )
       )}
+
+      <RemovedTexts section={section} fields={fields} update={update} />
 
       <div className="rounded-xl bg-indigo-50/70 p-3 text-xs leading-relaxed text-indigo-900">
         <b>Tip:</b> click any text on the phone to select it, click again to type, or drag it to move it.
@@ -454,7 +488,7 @@ export function DesignPanel({ doc, pack, update }) {
                 className={['rounded-xl border px-3 py-2.5 text-left transition', doc.theme.fontPair === id ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200 hover:border-slate-300'].join(' ')}
               >
                 <span className="block truncate text-[28px] leading-tight text-slate-800" style={{ fontFamily: f.script }}>
-                  {hero.name1 || 'Ananya'} &amp; {hero.name2 || 'Rohan'}
+                  {inviteNames(hero, pack) || 'Ananya & Rohan'}
                 </span>
                 <span className="block text-sm text-slate-600" style={{ fontFamily: f.heading }}>
                   {f.label}
@@ -502,7 +536,7 @@ export function MusicPanel({ doc, update }) {
       <div className={enabled ? '' : 'pointer-events-none opacity-40'}>
         <h4 className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500">Choose a track</h4>
         <div className="flex flex-col gap-2">
-          {MUSIC_LIBRARY.map((t) => {
+          {MUSIC_LIBRARY.filter((t) => !t.only || t.only.includes(doc.templateId)).map((t) => {
             const ok = available[t.id]
             const selected = doc.music?.trackId === t.id
             return (

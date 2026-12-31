@@ -138,7 +138,7 @@ export const CHAPEL_OF_GRACE = {
     },
     calendar: { title: 'Save the Date', date: '', note: 'We cannot wait to see you there' },
     countdown: { title: 'Until We Say I Do', date: '', time: '', doneMessage: 'Just married! Thank you for celebrating with us.' },
-    rsvp: { title: 'RSVP', subtitle: 'It will be a joy to have you with us', deadline: '2026-12-31' },
+    rsvp: { title: 'RSVP', subtitle: 'It will be a joy to have you with us', deadline: '' }, // no default date: it would pass, and guests would see it
     note: { title: 'A Little Note', text: 'Write anything here: a Bible verse, gift wishes, travel tips or a few lines from your heart.' },
   },
 }

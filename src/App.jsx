@@ -5,14 +5,16 @@ import { DraftProvider } from './context/DraftContext.jsx'
 import Landing from './pages/Landing.jsx'
 import { API_URL } from './config'
 import InvitequeLoader from './components/InvitequeLoader.jsx'
+import PendingPaymentBanner from './payments/PendingPaymentBanner.jsx'
 import InviteGate from './components/InviteGate.jsx'
 import { firstScreenReady } from './lib/inviteSplash.js'
+import { V2_MANIFEST } from './v2/manifest.js'
+import { BuilderRoute, CheckoutRoute, InviteRoute } from './v2/pages/VersionedRoutes.jsx'
 
 // Lazy load major pages
-const TemplateRoute = lazy(() => import('./pages/TemplateRoute.jsx'))
-const Builder = lazy(() => import('./pages/Builder.jsx'))
 const Payment = lazy(() => import('./pages/Payment.jsx'))
 const PaymentConfirmation = lazy(() => import('./pages/PaymentConfirmation.jsx'))
+const PaymentStatus = lazy(() => import('./payments/PaymentStatus.jsx'))
 const Login = lazy(() => import('./pages/Login.jsx'))
 const Signup = lazy(() => import('./pages/Signup.jsx'))
 const LoginSuccess = lazy(() => import('./pages/LoginSuccess.jsx'))
@@ -53,10 +55,9 @@ const CustomRajasthaniVowsRishikaAndJaskaran = invitePage('rajasthaniVows', () =
 const CustomSouthernSerenadeRajeshAndSahithya = invitePage('southernSerenade', () => import('./pages/custom-orders/southern-serenade/RajeshAndSahithya/index.jsx'))
 
 // V2 template engine (live editor). Separate from the classic templates above.
-const V2EditorPage = lazy(() => import('./v2/editor/EditorPage.jsx'))
-const V2Checkout = lazy(() => import('./v2/checkout/V2Checkout.jsx'))
 const V2InvitePage = lazy(() => import('./v2/pages/V2InvitePage.jsx'))
-const V2_TEMPLATE_IDS = ['eternal-bloom', 'chapel-of-grace']
+// Templates that also have a classic version are not listed here: VersionedRoutes.jsx picks per invite.
+const V2_ONLY_IDS = Object.keys(V2_MANIFEST).filter((id) => V2_MANIFEST[id].v2Only)
 
 const PageLoader = () => <InvitequeLoader fullScreen={true} size="md" />
 
@@ -145,6 +146,7 @@ export default function App() {
         <ScrollToTop />
         <AnalyticsTracker />
         <BootSplashRemover />
+        <PendingPaymentBanner />
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Landing />} />
@@ -154,19 +156,18 @@ export default function App() {
             <Route path="/account" element={<Account />} />
             <Route path="/account/:code" element={<InviteDetails />} />
             <Route path="/account/:code/rsvp" element={<CustomerRsvpDashboard />} />
-            <Route path="/builder/:templateId" element={<Builder />} />
+            <Route path="/builder/:templateId" element={<BuilderRoute />} />
+            <Route path="/builder/:templateId/checkout" element={<CheckoutRoute />} />
 
             {/* V2 templates: static paths win over the dynamic classic routes */}
-            {V2_TEMPLATE_IDS.flatMap((id) => [
-              <Route key={`${id}-b`} path={`/builder/${id}`} element={<V2EditorPage templateId={id} />} />,
-              <Route key={`${id}-c`} path={`/builder/${id}/checkout`} element={<V2Checkout templateId={id} />} />,
-              ...['template', 'templates'].flatMap((prefix) => [
+            {V2_ONLY_IDS.flatMap((id) =>
+              ['template', 'templates'].flatMap((prefix) => [
                 <Route key={`${id}-${prefix}-d`} path={`/${prefix}/${id}`} element={<V2InvitePage templateId={id} />} />,
                 <Route key={`${id}-${prefix}-l`} path={`/${prefix}/${id}/:code`} element={<V2InvitePage templateId={id} />} />,
                 <Route key={`${id}-${prefix}-r`} path={`/${prefix}/${id}/:code/rsvp`} element={<CustomerRsvpDashboard />} />,
                 <Route key={`${id}-${prefix}-g`} path={`/${prefix}/${id}/:code/:groupSlug`} element={<V2InvitePage templateId={id} />} />,
               ]),
-            ])}
+            )}
 
             {/* Custom Client Template Routes (Pavitra & Sri) */}
             <Route path="/template/midnight-waltz/Pavitra-Sri" element={<CustomMidnightWaltzPavitraSri />} />
@@ -263,13 +264,14 @@ export default function App() {
 
 
             {/* Standard & Multi-Link Templates */}
-            <Route path="/templates/:templateId" element={<TemplateRoute />} />
-            <Route path="/templates/:templateId/:code" element={<TemplateRoute />} />
-            <Route path="/templates/:templateId/:code/:groupSlug" element={<TemplateRoute />} />
-            <Route path="/template/:templateId" element={<TemplateRoute />} />
-            <Route path="/template/:templateId/:code" element={<TemplateRoute />} />
-            <Route path="/template/:templateId/:code/:groupSlug" element={<TemplateRoute />} />
+            <Route path="/templates/:templateId" element={<InviteRoute />} />
+            <Route path="/templates/:templateId/:code" element={<InviteRoute />} />
+            <Route path="/templates/:templateId/:code/:groupSlug" element={<InviteRoute />} />
+            <Route path="/template/:templateId" element={<InviteRoute />} />
+            <Route path="/template/:templateId/:code" element={<InviteRoute />} />
+            <Route path="/template/:templateId/:code/:groupSlug" element={<InviteRoute />} />
             <Route path="/payment" element={<Payment />} />
+            <Route path="/payment-status/:code" element={<PaymentStatus />} />
             <Route path="/payment-confirmation" element={<PaymentConfirmation />} />
 
             {/* Admin console routes */}

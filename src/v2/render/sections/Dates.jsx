@@ -3,7 +3,7 @@ import { useInvite } from '../InviteContext.js'
 import { EditableText, Reveal, SectionFrame } from '../editable.jsx'
 import { Heart, Mandala } from '../ornaments.jsx'
 import { SectionTitle, sectionPad } from './common.jsx'
-import { mainDate } from '../../core/document.js'
+import { inviteNames, mainDate } from '../../core/document.js'
 import { alpha, parseDate, parseDateTime, MONTHS } from '../../core/utils.js'
 
 export function googleCalendarLink(title, date, time, place) {
@@ -16,7 +16,7 @@ export function googleCalendarLink(title, date, time, place) {
 }
 
 export function Calendar({ section }) {
-  const { palette, doc, mode } = useInvite()
+  const { palette, doc, mode, pack } = useInvite()
   const main = mainDate(doc)
   const dateStr = section.content.date || main.date
   const d = parseDate(dateStr)
@@ -30,7 +30,7 @@ export function Calendar({ section }) {
     for (let i = 0; i < first; i++) cells.push(null)
     for (let i = 1; i <= days; i++) cells.push(i)
   }
-  const link = d ? googleCalendarLink(`${hero.name1 || ''} & ${hero.name2 || ''} Wedding`, dateStr, section.content.date ? '' : main.time, venue.name || hero.city) : null
+  const link = d ? googleCalendarLink(`${inviteNames(hero, pack)}${pack?.occasion === '' ? '' : ' Wedding'}`, dateStr, section.content.date ? '' : main.time, venue.name || hero.city) : null
 
   return (
     <SectionFrame section={section} style={sectionPad}>

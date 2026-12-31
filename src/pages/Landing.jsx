@@ -7,6 +7,7 @@ import { fadeUp, staggerChildren, viewportOnce } from '../motionVariants.js'
 import { useAuth } from '../context/AuthContext'
 import { useDraft } from '../context/DraftContext'
 import MobileNav from '../components/MobileNav'
+import SharedInviteCard from '../components/SharedInviteCard'
 import { LazyImage } from '../components/LazyImage'
 import { API_URL, getWhatsAppLink } from '../config'
 const tailorRomanceBg = "/assets/brand/landing-romance-bg.webp"
@@ -313,36 +314,29 @@ function ShareAnywhereVisual() {
     <div ref={containerRef} className="relative w-full">
       <div
         ref={chatRef}
-        className="relative h-64 w-full rounded-2xl bg-[#EFEAE2] border border-iqBorder overflow-y-auto p-4 flex flex-col space-y-2.5 text-left mb-8 shadow-inner select-none no-scrollbar"
+        className="relative h-[272px] w-full rounded-2xl bg-[#EFEAE2] border border-iqBorder overflow-y-auto px-4 py-3 flex flex-col space-y-2.5 text-left mb-4 shadow-inner select-none no-scrollbar"
       >
         {/* 1. Shared Invite Link Card (Starts the conversation!) */}
         {msgCount >= 1 && (
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="max-w-[80%] self-end rounded-2xl bg-[#DCF8C6] p-1 shadow-md overflow-hidden flex flex-col font-saas border border-[#c5e1b2] flex-shrink-0"
+            className="w-[206px] self-end rounded-2xl rounded-tr-none bg-[#DCF8C6] p-1 shadow-md overflow-hidden flex flex-col font-saas border border-[#c5e1b2] flex-shrink-0"
           >
-            {/* Authentic WhatsApp Rich Link Preview Card (Vertical Layout) */}
-            <div className="rounded-xl bg-[#000000]/[0.03] overflow-hidden flex flex-col items-stretch border border-black/05 flex-shrink-0 select-none text-left">
-              {/* Generic invite cover: deliberately not tied to any template or couple */}
-              <div className="w-full aspect-[16/10] bg-[#FFF6F2] flex-shrink-0 border-b border-black/05 p-1.5">
-                <div className="w-full h-full rounded-md border border-[#D4AF37]/50 flex flex-col items-center justify-center text-center text-[#7B0F1A]">
-                  <svg viewBox="0 0 48 32" className="w-9 h-6 mb-1" fill="none" stroke="#D4AF37" strokeWidth="2" aria-hidden="true">
-                    <circle cx="18" cy="20" r="10" />
-                    <circle cx="30" cy="20" r="10" />
-                    <path d="M18 10l-3.5-4 1.5-3h4l1.5 3z" strokeLinejoin="round" />
-                  </svg>
-                  <span className="text-[6px] font-bold uppercase tracking-[0.2em]">You&apos;re Invited</span>
-                  <span className="mt-0.5 text-[13px] font-serif font-bold leading-tight">We&apos;re Getting Married</span>
-                </div>
-              </div>
-              {/* Text details (bottom area) */}
-              <div className="p-2 flex flex-col justify-center text-left min-w-0">
-                <h5 className="text-[9.5px] font-bold text-iqText leading-tight truncate">Our Wedding Invitation 💍</h5>
-                <p className="text-[7.5px] text-iqText/60 mt-0.5 line-clamp-2 leading-relaxed">You are cordially invited! Click to view our details, venue map, and photos.</p>
-                <span className="text-[7px] text-iqText/40 font-medium tracking-wide mt-1 block truncate">inviteque.com</span>
+            {/* WhatsApp link preview, as guests receive it */}
+            <div className="rounded-xl overflow-hidden flex flex-col flex-shrink-0 select-none text-left bg-[#cfeeb6]">
+              <SharedInviteCard first="Aarav" second="Meera" date="12 February 2027" city="Udaipur" />
+              <div className="px-2.5 py-1.5 min-w-0">
+                <h5 className="text-[11.5px] font-bold text-iqText leading-tight">Aarav &amp; Meera are getting married</h5>
+                <span className="text-[10px] text-iqText/50 mt-0.5 block">inviteque.com</span>
               </div>
             </div>
+            <p className="px-2 pb-0.5 pt-1 text-[11px] leading-snug text-iqText">
+              You are invited 💛
+              <span className="float-right ml-2 mt-0.5 text-[9.5px] text-iqText/45">
+                10:24 <span className="text-[#34B7F1]" aria-hidden="true">✓✓</span>
+              </span>
+            </p>
           </motion.div>
         )}
 
@@ -353,7 +347,7 @@ function ShareAnywhereVisual() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             className="max-w-[78%] rounded-2xl rounded-tl-none bg-white p-2.5 shadow-sm text-[11px] text-iqText font-saas flex-shrink-0"
           >
-            Congratulations to you both! 💍 The website looks stunning.
+            Congratulations to you both! 💍 Your invitation is so beautiful.
           </motion.div>
         )}
 
@@ -742,13 +736,13 @@ export default function Landing() {
             variants={fadeUp}
             className="text-balance text-4xl font-bold tracking-tight text-iqText md:text-6xl lg:text-7xl"
           >
-            Beautiful Wedding <br className="hidden md:block" /> Websites in Minutes
+            Beautiful Digital <br className="hidden md:block" /> Wedding Invitations
           </motion.h1>
           <motion.p
             variants={fadeUp}
             className="mt-6 text-pretty text-lg font-medium leading-relaxed text-iqText/60 md:text-xl"
           >
-            Choose a template, add your details, and share <br className="hidden sm:block" /> your love story instantly.
+            Choose a design, add your names, photos and events, <br className="hidden sm:block" /> and send one link to every guest on WhatsApp.
           </motion.p>
           <motion.div variants={fadeUp} className="mt-8">
             <a
@@ -792,7 +786,7 @@ export default function Landing() {
               variants={fadeUp}
               className="mt-4 text-sm text-iqText/60 md:text-base text-balance"
             >
-              Create and share your professional wedding invitation website in minutes.
+              Design your digital wedding invitation yourself and share it the same day.
             </motion.p>
           </motion.div>
 
@@ -835,7 +829,7 @@ export default function Landing() {
               <ShareAnywhereVisual />
               <h3 className="text-xl font-extrabold text-iqText mb-2">03 — Broadcast the Magic</h3>
               <p className="text-sm text-iqText/60 max-w-[280px]">
-                Broadcast your gorgeous wedding website link instantly with friends and family across WhatsApp, Instagram, or email.
+                Send your invitation link to family and friends on WhatsApp, Instagram or email. They tap it and your invitation opens.
               </p>
             </motion.article>
           </motion.div>
@@ -1002,7 +996,7 @@ export default function Landing() {
                 </div>
                 <h3 className="text-lg font-bold text-iqText">Illustrated Couple Art</h3>
                 <p className="mt-2 text-sm text-iqText/70 leading-relaxed">
-                  Transform your couple photos into charming digital illustrations, stylized portraits, and artistic caricatures embedded in your website.
+                  Transform your couple photos into charming digital illustrations, stylized portraits, and artistic caricatures inside your invitation.
                 </p>
               </div>
               <div className="mt-4 pt-3 border-t border-[#D4AF37]/20 flex items-center gap-1.5 text-xs font-semibold text-[#8A6E1E]">
@@ -1157,7 +1151,7 @@ export default function Landing() {
                     <span className="inline md:hidden">Image/PDF</span>
                   </th>
                   <th className="px-1 md:px-6 py-3.5 md:py-4 text-center text-[#1a5f20] bg-[#f4faf4]/20">
-                    <span className="hidden md:inline">Inviteque Digital Website</span>
+                    <span className="hidden md:inline">Inviteque Digital Invitation</span>
                     <span className="inline md:hidden">Inviteque</span>
                   </th>
                 </tr>
@@ -1267,7 +1261,7 @@ export default function Landing() {
             >
               <InstantPublishingIcon />
               <h3 className="text-lg font-bold text-iqText mb-3">Instant Publishing</h3>
-              <p className="text-sm text-iqText/70">Go live in minutes. Share your gorgeous luxury wedding link immediately with zero delays.</p>
+              <p className="text-sm text-iqText/70">Go live in minutes. Share your wedding invitation link immediately with zero delays.</p>
             </motion.article>
 
             {/* Card 2 - Affordable Premium */}
@@ -1310,7 +1304,7 @@ export default function Landing() {
               Simple, Transparent Pricing
             </motion.h2>
             <motion.p variants={fadeUp} className="mt-4 text-sm text-iqText/70 md:text-base">
-              One-time payment for your perfect wedding website. No monthly subscriptions.
+              One-time payment for your perfect wedding invitation. No monthly subscriptions.
             </motion.p>
           </motion.div>
 
@@ -1332,7 +1326,7 @@ export default function Landing() {
                 <span className="text-xs font-medium text-iqText/40 mt-2">one-time flat fee</span>
               </div>
               <p className="mt-6 text-sm font-medium text-iqText/60">
-                Everything you need to create a stunning wedding invite website.
+                Everything you need to create a stunning digital wedding invitation.
               </p>
 
               <div className="mt-10 space-y-4 border-y border-iqBorder py-8 text-left">
@@ -1402,16 +1396,16 @@ export default function Landing() {
                 a: 'A wedding invite digital website offers interactive Google Maps directions so guests never get lost, 1-click calendar reminders, instant RSVP tracking, background music, and unlimited live updates if venue timing changes—all without expensive printing or courier delivery fees.',
               },
               {
-                q: 'Can I make changes to my website after it is published and shared?',
+                q: 'Can I make changes to my invitation after it is published and shared?',
                 a: 'Absolutely! We know that wedding plans can shift. You can log into your Inviteque account at any point, modify any details (such as venue location, timing, schedule, or text), and hit save. The updates will instantly reflect live for all your guests, with no reprint costs or extra fees.',
               },
               {
                 q: 'How long will my wedding invitation link remain active and hosted?',
-                a: 'Your unique wedding website remains completely hosted and active for a full 6 months from your date of publishing. This gives you and your guests plenty of time to access event details, view photos, and read your story before, during, and after your big day.',
+                a: 'Your wedding invitation remains completely hosted and active for a full 6 months from your date of publishing. This gives you and your guests plenty of time to access event details, view photos, and read your story before, during, and after your big day.',
               },
               {
-                q: 'Is my wedding website optimized for mobile phones?',
-                a: 'Yes, 100%! All our premium templates are designed mobile-first. Since over 90% of guests open invitations on their smartphones, we ensure your wedding invite website is incredibly fast, fully responsive, and looks spectacular on all devices including iOS, Android, tablets, and desktops.',
+                q: 'Is my wedding invitation optimized for mobile phones?',
+                a: 'Yes, 100%! All our premium templates are designed mobile-first. Since over 90% of guests open invitations on their smartphones, we ensure your wedding invitation is incredibly fast, fully responsive, and looks spectacular on all devices including iOS, Android, tablets, and desktops.',
               },
               {
                 q: 'How do guests find the venue location map?',
@@ -1426,12 +1420,12 @@ export default function Landing() {
                 a: 'No. We believe in complete transparency. There are absolutely no subscriptions, hidden fees, or monthly hosting costs. You pay a simple, one-time flat fee of ₹1,999 per template, which includes 6 months of premium hosting and unlimited updates.',
               },
               {
-                q: 'Can I upload our personal photos to the website?',
+                q: 'Can I upload our personal photos to the invitation?',
                 a: 'Yes! Our premium templates include gorgeous cinematic story timelines and high-resolution photo galleries. You can upload your beautiful pre-wedding photoshoot or personal couple images directly from your phone or computer to showcase them to your guests.',
               },
               {
-                q: 'What happens to the watermark on my website?',
-                a: 'A clean, minimal preview watermark is displayed on all drafts and unpaid templates. As soon as you complete the secure payment, the watermark is instantly and automatically removed, leaving you with a polished, premium wedding website.',
+                q: 'What happens to the watermark on my invitation?',
+                a: 'A clean, minimal preview watermark is displayed on all drafts and unpaid templates. As soon as you complete the secure payment, the watermark is instantly and automatically removed, leaving you with a polished, premium wedding invitation.',
               },
               {
                 q: 'How secure is the checkout process?',
