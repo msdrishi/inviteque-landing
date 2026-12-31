@@ -57,12 +57,12 @@ export const kajalAditya = {
     { time: '10:30 AM', title: 'Shades of Sunshine', description: 'Haldi', iconSrc: haldi },
     { time: '4:30 PM', title: 'The Groom’s Welcome', description: 'Baraat', iconSrc: barat },
     { time: '6:00 PM', title: 'The Union of Two Hearts', description: 'Varmala & Vows', iconSrc: varmala },
-    { time: '7:30 PM', title: 'A Toast to Forever', description: 'Love, cocktails & dance', iconSrc: toast },
+    { time: '7:30 PM', title: 'A Toast to Forever', description: 'Love, Cocktails & Dance', iconSrc: toast },
   ],
 
   addingLove: {
     title: 'Adding Love',
     subtitle: 'to the celebration',
-    names: ['Saroj Bahal', 'Swedha Singh Bahal', 'Racheet Bahal', 'Siddharth Singh', 'Rohit Verencar'],
+    names: ['Saroj Bahal', 'Swedha Singh Bahal', 'Racheet Bahal', 'Siddharth Singh', 'Rohit Verenkar'],
   },
 }

@@ -86,7 +86,8 @@
 
 /* Ceremony name and what it is: larger than the template's defaults, which are set inline. */
 .ka-schedule h4 { font-size: 13px !important; line-height: 1.35; text-wrap: balance; }
-.ka-schedule h4 ~ p { font-size: 16px !important; line-height: 1.25; margin-top: 2px !important; font-weight: 600; }
+.ka-schedule h4 ~ p { font-size: 21px !important; line-height: 1.2 !important; margin-top: 4px !important; font-weight: 700; text-wrap: balance; }
+@media (max-width: 350px) { .ka-schedule h4 ~ p { font-size: 18px !important; } }
 
 :where(.ka-root) button:focus-visible, :where(.ka-root) a:focus-visible { outline: 2px solid #8B1848; outline-offset: 3px; }
 
